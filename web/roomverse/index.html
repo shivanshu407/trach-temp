@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Into the Room-Verse</title>
+<meta name="claude:search" content="Into the Room-Verse is a roommate preference survey for hostel students, told as a comic-book day in a 3D dorm room. Students walk from morning to bedtime saying what they usually do and what they could live with, using choice tiles, a traffic-light tolerance ruler and most/least picks, while the room lighting and camera follow along. It ends with an editable house rules card and a share code that matches two or three roommates into suggested rooms with a draft agreement.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0a1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="app" data-view="loading">
+
+  <!-- ===== HUD: who you are, progress-only XP, the day track ===== -->
+  <header class="hud" id="hud" aria-label="Progress">
+    <div class="hud-id">
+      <span class="hud-name" id="hudName">Into the Room-Verse</span>
+      <span class="hud-rank" id="hudRank">Spider-Rookie</span>
+      <span class="xpbar" id="xpBar" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="xpFill"></i></span>
+    </div>
+    <div class="hud-day" id="hudDay">
+      <p class="hud-chapter"><b id="hudChapter">Morning</b> <span id="hudLeft">About 6 min left</span></p>
+      <ol class="track" id="track" aria-label="Your day"></ol>
+    </div>
+    <button class="btn-icon hud-mute" id="muteBtn" type="button" aria-pressed="false" aria-label="Mute sound effects"></button>
+  </header>
+
+  <!-- ===== Stage: the 3D room (never covered by the panel) ===== -->
+  <section class="stage" id="stage" aria-label="Your room">
+    <div class="stage-flat" aria-hidden="true">
+      <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="fbDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.4" fill="#ff2bd6" opacity=".22"/></pattern>
+          <pattern id="fbDots2" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.8" fill="#00e5ff" opacity=".25"/></pattern>
+          <pattern id="fbHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="12" stroke="#0e0a1f" stroke-width="3" opacity=".35"/></pattern>
+        </defs>
+        <rect width="1600" height="1000" fill="#2a2052"/>
+        <rect width="1600" height="1000" fill="url(#fbDots)"/>
+        <polygon points="0,760 1600,760 1600,1000 0,1000" fill="#1c1438"/>
+        <polygon points="0,760 1600,760 1600,1000 0,1000" fill="url(#fbHatch)"/>
+        <g stroke="#0e0a1f" stroke-width="4" opacity=".7"><line x1="800" y1="760" x2="-200" y2="1000"/><line x1="800" y1="760" x2="400" y2="1000"/><line x1="800" y1="760" x2="1200" y2="1000"/><line x1="800" y1="760" x2="1800" y2="1000"/></g>
+        <line x1="0" y1="760" x2="1600" y2="760" stroke="#0e0a1f" stroke-width="8"/>
+        <g transform="translate(600 150)">
+          <rect x="-14" y="-14" width="428" height="378" fill="#0e0a1f"/>
+          <rect width="400" height="350" fill="#2f5bff"/>
+          <rect width="400" height="350" fill="url(#fbDots2)"/>
+          <circle cx="300" cy="80" r="46" fill="#ffe11a" stroke="#0e0a1f" stroke-width="6"/>
+          <circle cx="282" cy="66" r="44" fill="#2f5bff"/>
+          <path d="M0 350V220h40v-40h34v70h30V150h44v110h26v-60h48v150h30V190h40v70h30v-90h36v180z" fill="#0e0a1f"/>
+          <g fill="#ffe11a"><rect x="52" y="196" width="10" height="12"/><rect x="118" y="172" width="10" height="12"/><rect x="118" y="214" width="10" height="12"/><rect x="190" y="228" width="10" height="12"/><rect x="262" y="210" width="10" height="12"/><rect x="340" y="196" width="10" height="12"/><rect x="340" y="236" width="10" height="12"/></g>
+          <rect x="192" y="0" width="16" height="350" fill="#0e0a1f"/><rect x="0" y="167" width="400" height="16" fill="#0e0a1f"/>
+          <path d="M-40 -20h110c-20 120-10 260 10 400h-120z" fill="#ff2bd6" stroke="#0e0a1f" stroke-width="7"/>
+          <path d="M440 -20H330c20 120 10 260-10 400h120z" fill="#ff2bd6" stroke="#0e0a1f" stroke-width="7"/>
+        </g>
+        <g transform="translate(800 70)" stroke="#0e0a1f" stroke-width="6">
+          <line x1="0" y1="-80" x2="0" y2="0"/>
+          <ellipse cx="-150" cy="10" rx="140" ry="20" fill="#00e5ff"/><ellipse cx="150" cy="10" rx="140" ry="20" fill="#00e5ff"/>
+          <circle cx="0" cy="8" r="30" fill="#ffe11a"/>
+        </g>
+        <g stroke="#0e0a1f" stroke-width="7" stroke-linejoin="round">
+          <rect x="40" y="540" width="420" height="200" rx="14" fill="#fff8ec"/>
+          <path d="M150 560h310v180H150z" fill="#2f5bff"/>
+          <rect x="60" y="520" width="110" height="70" rx="22" fill="#fff8ec"/>
+          <rect x="20" y="460" width="40" height="320" fill="#ff1f3d"/>
+          <rect x="40" y="730" width="430" height="44" fill="#1c1438"/>
+          <rect x="1140" y="540" width="420" height="200" rx="14" fill="#fff8ec"/>
+          <path d="M1140 560h310v180H1140z" fill="#ff2bd6"/>
+          <rect x="1430" y="520" width="110" height="70" rx="22" fill="#fff8ec"/>
+          <rect x="1540" y="460" width="40" height="320" fill="#00e5ff"/>
+          <rect x="1130" y="730" width="430" height="44" fill="#1c1438"/>
+        </g>
+        <g transform="translate(500 640)" stroke="#0e0a1f" stroke-width="6"><rect x="-6" y="40" width="130" height="100" fill="#1c1438"/><circle cx="58" cy="10" r="44" fill="#ffe11a"/><path d="M58 10V-16M58 10l18 12" fill="none"/></g>
+        <g transform="translate(700 820)" stroke="#0e0a1f" stroke-width="6" stroke-linejoin="round"><path d="M0 0h200l-20 150H20z" fill="#ff1f3d"/><path d="M30 0c10-50 60-40 70-10 20-40 70-30 80 10" fill="#fff8ec"/></g>
+        <g transform="translate(980 600)" stroke="#0e0a1f" stroke-width="6"><rect width="80" height="160" fill="#1c1438"/><circle cx="40" cy="45" r="22" fill="#ff2bd6"/><circle cx="40" cy="115" r="28" fill="#ff2bd6"/></g>
+        <g stroke="#fff8ec" stroke-width="3" opacity=".35"><line x1="800" y1="330" x2="-100" y2="200"/><line x1="800" y1="330" x2="-60" y2="420"/><line x1="800" y1="330" x2="1700" y2="230"/><line x1="800" y1="330" x2="1700" y2="440"/></g>
+      </svg>
+    </div>
+    <canvas id="room" class="room-canvas" aria-label="Interactive 3D dorm room. It follows the survey; you never need to touch it."></canvas>
+    <div class="stage-fx" aria-hidden="true"></div>
+
+    <div class="ov" id="overlay">
+      <div class="ov-logo" id="ovLogo" aria-hidden="true">
+        <span class="logo-into">Into the</span>
+        <span class="logo-line logo-room" data-text="ROOM-">ROOM-</span>
+        <span class="logo-line logo-verse" data-text="VERSE">VERSE</span>
+      </div>
+      <div class="ov-cap" id="ovCap" hidden><span class="ov-clock" id="ovClock"></span><span class="ov-scene" id="ovScene"></span></div>
+      <div class="ov-chapter" id="ovChapter" aria-hidden="true"></div>
+      <div class="ov-bursts" id="ovBursts" aria-hidden="true"></div>
+      <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+      <p class="ov-offline" id="ovOffline" hidden>3D room offline on this device. Every question still works.</p>
+      <div class="ov-bottom">
+        <div class="ov-views" id="views" role="group" aria-label="Camera view">
+          <button type="button" class="ov-btn" data-zone="overview" aria-pressed="false">Whole room</button>
+          <button type="button" class="ov-btn" data-zone="bedA" aria-pressed="false">Your side</button>
+          <button type="button" class="ov-btn" data-zone="bedB" aria-pressed="false">Their side</button>
+        </div>
+        <button type="button" class="ov-btn ov-ring" id="ringBtn" hidden>Ring alarm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Panel: one screen at a time; scrolls inside, primary bar is sticky ===== -->
+  <section class="panel" id="panel" aria-label="Survey">
+    <div class="panel-scroll" id="panelScroll">
+      <main class="page" id="page" tabindex="-1">
+        <h1 class="sr-only">Into the Room-Verse</h1>
+        <p class="loading-note">Opening a portal to your room&hellip;</p>
+      </main>
+    </div>
+    <div class="panel-bar" id="bar">
+      <button class="btn btn-ghost" id="backBtn" type="button" aria-keyshortcuts="ArrowLeft" hidden><span>Back</span></button>
+      <span class="bar-gap"></span>
+      <button class="btn btn-go" id="primaryBtn" type="button" aria-keyshortcuts="Enter"><span>Start</span></button>
+    </div>
+  </section>
+
+  <div class="glitch-layer" id="glitchLayer" aria-hidden="true"></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+  <div class="loader" id="loader" role="status">
+    <div class="loader-burst" aria-hidden="true"><span>LOADING</span></div>
+    <p class="loader-text">Opening a portal to the Room-Verse&hellip;</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
