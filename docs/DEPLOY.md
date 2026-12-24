@@ -94,6 +94,16 @@ Trach speaks plain HTTP and expects a proxy in front of it. [Caddy](https://cadd
 gets and renews the certificate by itself. `/etc/caddy/Caddyfile`:
 
 ```caddy
+{
+	# Drop callers who connect and then stall, so they can't use up Trach's 600 connections.
+	servers {
+		timeouts {
+			read_header 5s
+			read_body 10s
+		}
+	}
+}
+
 rooms.college.edu {
 	encode gzip
 	header Strict-Transport-Security "max-age=31536000"

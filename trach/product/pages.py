@@ -14,7 +14,7 @@ import numpy as np
 
 from ..chemistry import shared_interests
 from ..instrument.items import CONTENT
-from ..model import INTENSITY, N_LEVELS, T, TOPICS
+from ..model import INTENSITY, N_LEVELS, T, TOPICS, UNKNOWN
 from ..scoring import Scorer
 
 EASY, SOME = 2.5, 6.0       # largest single burden in the room, compromise units
@@ -37,12 +37,13 @@ def first_name(name: str) -> str:
     return next((w for w in words if len(w) > 1 and not w.endswith(".")), words[0] if words else name)
 
 
-def rules_for(norms) -> list[dict]:
-    """House rules in plain words. Topics where the room needs no rule are left out."""
+def rules_for(norms, habits) -> list[dict]:
+    """House rules in plain words. Left out: topics where the room needs no rule, and topics where
+    nobody told us their habit (``habits``: members x topics), since that rule would be a guess."""
     out = []
     for t, topic in enumerate(TOPICS):
         n = int(norms[t])
-        if n < 0:
+        if n < 0 or (np.asarray(habits)[:, t] == UNKNOWN).all():
             continue
         if not INTENSITY[t]:
             text = f"Fan or AC {FAN_WORDS[n]} at night, unless you both agree to change it"
@@ -51,7 +52,7 @@ def rules_for(norms) -> list[dict]:
         else:
             phrase = CONTENT[topic.key].norm_phrase[n]
             text = phrase[0].upper() + phrase[1:]
-        out.append({"topic": topic.key, "level": n, "text": text})
+        out.append({"topic": topic.key, "text": text})
     return out
 
 
@@ -71,7 +72,7 @@ def room_page(scorer: Scorer, group: tuple[int, ...], names: list[str]) -> dict:
                 mine.append(f"You said you could {CONTENT[TOPICS[t].key].flex_opts[int(gs.norms[0, t])]}")
         promises.append(mine)
     talk = [TOPICS[t].key for t in sorted(touched, key=lambda t: -float(gs.tol[0, :, t].max() + gs.change[0, :, t].max()))]
-    return {"names": [first_name(n) for n in names], "rules": rules_for(gs.norms[0]), "promises": promises,
+    return {"names": [first_name(n) for n in names], "rules": rules_for(gs.norms[0], c.behaviour[list(group)]), "promises": promises,
             "shared": shared_interests(c.interests, group, scorer._bits) if scorer._bits is not None else [],
             "talk": [{"topic": k, "question": STARTERS[k]} for k in (talk or ["guests", "late_activity"])[:3]]}
 

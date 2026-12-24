@@ -84,9 +84,17 @@ def assert_complete(r):
     assert all(r["persona"][k].strip() for k in ("id", "name", "line", "blurb"))
     assert len(r["traits"]) == len(TRAIT_KEYS) and len({t["key"] for t in r["traits"]}) == len(TRAIT_KEYS)
     for k, n in (("strengths", 3), ("watch", 3), ("tips", 3), ("easy", 2), ("need", 2)):
-        assert len(r[k]) == n == len(set(r[k])), k
+        assert 1 <= len(r[k]) == len(set(r[k])) <= n, k
+    assert len(r["strengths"]) == len(r["watch"]) == len(r["tips"])
     assert r["footprint_note"] and r["note"] and r["careers"]["note"]
     assert all(s.strip() for s in strings({k: r[k] for k in ("traits", "strengths", "watch", "tips", "easy", "need", "footprint")}))
+
+
+def test_a_balanced_student_is_not_given_leanings_they_never_showed():
+    r = build_report(score_deck({}, []))
+    leaning = {end[part] for ends in content.POLES.values() for side, end in ends.items() if side != "0" for part in content.BALANCED}
+    for k in ("strengths", "watch", "tips", "easy", "need"):
+        assert len(r[k]) == 1 and not set(r[k]) & leaning, k
 
 
 def test_the_report_is_complete_for_every_combination_of_traits():
@@ -123,7 +131,7 @@ def test_no_report_text_calls_anyone_bad():
         texts |= set(strings(r))
     for a, b in product(TYPES, TYPES):
         texts |= set(strings(build_report(score_deck({}, [[a, b] if a != b else [a]]))))
-    texts |= set(strings([content.FOOTPRINT_WORDS, content.POLES, content.PERSONAS]))
+    texts |= set(strings([content.FOOTPRINT_WORDS, content.BALANCED, content.POLES, content.PERSONAS]))
     hits = {t: m.group(0) for t in texts if (m := UNKIND.search(t))}
     assert not hits, hits
 

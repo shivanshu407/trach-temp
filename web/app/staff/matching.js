@@ -169,7 +169,7 @@
                 editable && !r.locked && h('button', { type: 'button', class: 'btn plain small', 'aria-label': 'Move or swap ' + m.name, onclick: function () { place(m, key); } }, 'Move or swap'));
             })),
             r.attention.length > 0 && h('div', { class: 'block call' }, h('h3', {}, 'Needs attention'), h('ul', { class: 'plain' }, r.attention.map(function (t) { return h('li', {}, t, advice(t)); }))),
-            quiet(r) ? h('p', { class: 'block' }, "We can't say how this room will go until everyone in it has answered. The house rules below are a starting point.") : r.why && h('div', { class: 'block' }, h('h3', {}, 'Why this room works'), h('dl', { class: 'whys' }, r.why.map(function (w) { return h('div', {}, h('dt', {}, w.label), h('dd', {}, w.text)); }))),
+            quiet(r) ? h('p', { class: 'block' }, "We can't say how this room will go until everyone in it has answered.") : r.why && h('div', { class: 'block' }, h('h3', {}, 'Why this room works'), h('dl', { class: 'whys' }, r.why.map(function (w) { return h('div', {}, h('dt', {}, w.label), h('dd', {}, w.text)); }))),
             r.rules && h('div', { class: 'block' }, h('h3', {}, 'House rules'), h('ul', { class: 'rules' }, r.rules.map(function (t) { return h('li', {}, t.text); }))),
             r.talk && h('div', { class: 'block' }, h('h3', {}, 'Worth talking about early'), h('ul', { class: 'plain' }, r.talk.map(function (t) { return h('li', {}, t.question); }))),
             lock && h('div', { class: 'row end' }, lock)], keep);

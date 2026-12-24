@@ -433,7 +433,7 @@
         else {
           var old = {}, fresh = {}, keys = [];
           p.page.rules.forEach(function (x) { old[x.topic] = x.text; keys.push(x.topic); });
-          R.rulesFor(s.norms).forEach(function (x) { fresh[x.topic] = x.text; if (keys.indexOf(x.topic) < 0) keys.push(x.topic); });
+          R.rulesFor(s.norms, g.map(function (i) { return c.cohort.rows[i].behaviour; })).forEach(function (x) { fresh[x.topic] = x.text; if (keys.indexOf(x.topic) < 0) keys.push(x.topic); });
           changes = keys.filter(function (k) { return old[k] !== fresh[k]; }).map(function (k) { return { label: G.TOPICS[G.KEYS.indexOf(k)].label, old: old[k] || 'No rule', new: fresh[k] || 'No rule' }; });
         }
       }

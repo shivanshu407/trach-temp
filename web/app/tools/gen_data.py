@@ -38,7 +38,7 @@ def build() -> dict[Path, str]:
             "types": c.TYPES, "quests": c.QUESTS, "order": c.QUEST_ORDER, "picks": c.QUEST_PICKS, "prompt": c.QUEST_PROMPT,
             "seconds": c.DECK_SECONDS}
     persona = {"traits": [asdict(t) for t in c.TRAITS], "keys": {x.id: [x.trait, x.plus_side] for x in c.CARDS},
-               "personas": c.PERSONAS, "poles": c.POLES, "typeInfo": c.TYPE_INFO, "footprint": c.FOOTPRINT,
+               "personas": c.PERSONAS, "poles": c.POLES, "balanced": c.BALANCED, "typeInfo": c.TYPE_INFO, "footprint": c.FOOTPRINT,
                "footprintWords": c.FOOTPRINT_WORDS, "footprintNote": c.FOOTPRINT_NOTE, "reportNote": c.REPORT_NOTE,
                "careerNote": c.CAREER_NOTE, "types": c.TYPES,
                "rules": {"thirds": s.CARD_THIRDS, "fastMs": s.FAST_MS, "sameSpot": s.SAME_SPOT_SHARE, "low": s.LOW_QUALITY},

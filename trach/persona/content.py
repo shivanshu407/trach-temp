@@ -264,6 +264,13 @@ POLES: dict[str, dict[str, dict[str, str]]] = {
     },
 }
 
+# For a student whose picks lean no particular way.
+BALANCED = dict(strength="You picked both sides about equally. What you do depends on the day and the people.",
+                watch="Others may not know what you'd like unless you say it.",
+                tip="This week, say one thing you'd like before someone asks.",
+                easy="You're used to going either way on most room decisions.",
+                need="A roommate who asks what you'd like, and waits for the answer.")
+
 TYPE_INFO: dict[str, dict] = {
     "R": dict(name="Maker", line="You like things you can touch, fix and test.",
               paths=("Mechanical or civil engineering", "Robotics and hardware", "Architecture and construction",

@@ -174,6 +174,12 @@ def test_a_hostel_where_nobody_answered_still_gets_rooms():
     assert svc.student_state(token(svc, 1))["room"]["roommates"]
 
 
+def test_a_room_where_nobody_answered_gets_no_invented_house_rules():
+    svc, hid = college(4, answered=0), 1
+    d = svc.match("w", hid)
+    assert d["rooms"] and all(svc.room(hid, r["room"])["rules"] == [] for r in d["rooms"])
+
+
 def test_when_no_two_students_can_share_nobody_is_forced_together():
     svc = college(4)
     for i in range(1, 5):                   # each up late, none can take it from another

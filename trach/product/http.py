@@ -25,7 +25,7 @@ from .service import Service
 WEB = Path(__file__).resolve().parents[2] / "web"
 ROOTS = {"app": WEB / "app", "engine": WEB / "roomverse" / "js"}      # /static/<root>/...
 ENGINE_FILES = {"game.js"}
-MAX_BODY, BODY_SECONDS = 2_000_000, 30
+MAX_BODY, BODY_SECONDS = 2_000_000, 15
 MAX_CONNECTIONS = 600
 PUBLIC = {".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".webp", ".ico", ".woff2", ".txt"}
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "

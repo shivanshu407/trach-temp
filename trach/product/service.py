@@ -780,7 +780,7 @@ class Service:
         done = self.s.one("SELECT 1 FROM checkins WHERE student_id = ?", st["id"])
         opens = date.fromisoformat(self.settings()["move_in"]) + timedelta(days=14)
         return {"number": r["room"], "roommates": [n for k, n in enumerate(page["names"]) if k != me],
-                "shared": page["shared"], "rules": page["rules"], "promises": [] if st["sealed"] else page["promises"][me], "talk": page["talk"],
+                "shared": [] if st["sealed"] else page["shared"], "rules": page["rules"], "promises": [] if st["sealed"] else page["promises"][me], "talk": page["talk"],
                 "version": r["version"], "agreed": ag.get(st["id"]) == r["version"],
                 "all_agreed": all(ag.get(m) == r["version"] for m in members),
                 "checkin": {"done": bool(done), "open": date.today() >= opens, "opens": opens.isoformat(),
@@ -885,7 +885,7 @@ class Service:
                     attention.append("What's happening doesn't fit someone's limit")
                 else:
                     old = {x["topic"]: x["text"] for x in json.loads(r["page"])["rules"]}
-                    new = {x["topic"]: x["text"] for x in pages.rules_for(gs.norms[0])}
+                    new = {x["topic"]: x["text"] for x in pages.rules_for(gs.norms[0], scorer.c.behaviour[list(group)])}
                     changed = [{"label": TOPICS[TOPIC_INDEX[k]].label, "old": old.get(k, "No rule"), "new": new.get(k, "No rule")}
                                for k in dict.fromkeys([*old, *new]) if old.get(k) != new.get(k)]
             if changed and sum(names[x]["answered"] for x in m if x in names) == 1:       # as in ``room``

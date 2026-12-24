@@ -83,7 +83,7 @@
     draw({ light: 'afternoon', levels: { guests: 1, food: 1, clutter: 1 } });
     screen('survey', [h('h1', {}, 'Hi ' + state.name + '. Let’s find your roommate.'),
       h('p', { class: 'lead', style: 'margin:12px 0 6px' }, 'You’ll walk through one ordinary day in the hostel. It takes about ' + minutes() + ' minutes, and there are no right answers.'),
-      h('p', { class: 'lead' }, 'At the end you open a report about you: how you come across, what you’re good at, and directions to explore. It’s yours alone.'),
+      h('p', { class: 'lead' }, 'At the end you open a report about you: how you come across, what comes easily to you, and directions to explore. It’s yours alone.'),
       h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: promise }, 'Start')),
       h('p', { class: 'hint' }, 'Open until ' + TR.day(state.dates.closes) + '. You can stop and come back.')]);
   }
@@ -363,7 +363,7 @@
         return h('div', { class: 'dial' }, h('b', {}, t.label + ': ' + t.side.toLowerCase()), h('div', { class: 'ends' }, h('span', {}, t.minus), h('span', {}, t.plus)),
           h('div', { class: 'track' }, h('i', { style: 'left:' + (6 + (t.score + 1) * 44) + '%' })), h('p', {}, t.text));
       })),
-      sec('Three things you’re good at, and their flip sides', h('ul', { class: 'flip' }, r.strengths.map(function (s, i) { return row(i, s, r.watch[i], r.tips[i]); }))),
+      sec('What comes easily, and the flip side', h('ul', { class: 'flip' }, r.strengths.map(function (s, i) { return row(i, s, r.watch[i], r.tips[i]); }))),
       sec('What a roommate would notice', [h('ul', { class: 'foot5' }, r.footprint.map(function (f) {
         return h('li', {}, h('b', {}, f.label), h('span', { class: 'bar', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(function (i) { return h('i', { class: f.level !== null && i <= f.level ? 'f' : '' }); })), h('em', {}, f.word));
       })), h('p', { class: 'note' }, r.footprint_note)]),

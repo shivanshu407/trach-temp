@@ -65,9 +65,10 @@
   var CLEAR = 0.25, N_POINTS = 3;
   function buildReport(deck, behaviour) {
     var tr = deck.traits;
-    var top = range(KEYS.length).sort(function (a, b) { return Math.abs(tr[KEYS[b]]) - Math.abs(tr[KEYS[a]]) || a - b; }).slice(0, N_POINTS).map(function (i) { return KEYS[i]; });
+    var clearly = function (k) { return Math.abs(tr[k]) >= CLEAR; };
+    var top = range(KEYS.length).sort(function (a, b) { return Math.abs(tr[KEYS[b]]) - Math.abs(tr[KEYS[a]]) || a - b; }).map(function (i) { return KEYS[i]; }).filter(clearly).slice(0, N_POINTS);
     var pole = function (k) { return P.poles[k][tr[k] > 0 ? '+' : '-']; };
-    var say = function (what) { return function (k) { return pole(k)[what]; }; };
+    var say = function (what, keys) { return keys.length ? keys.map(function (k) { return pole(k)[what]; }) : [P.balanced[what]]; };
     var picked = range(P.types.length).sort(function (a, b) { return deck.types[P.types[b]] - deck.types[P.types[a]] || a - b; })
       .map(function (i) { return P.types[i]; }).filter(function (t) { return deck.types[t] > 0; }).slice(0, 3);
     var paths = [];
@@ -79,8 +80,8 @@
         return { key: t.key, label: t.label, minus: t.minus, plus: t.plus, score: s, side: clear ? (s > 0 ? t.plus : t.minus) : 'A bit of both',
           text: clear ? pole(t.key).strength : P.poles[t.key]['0'] };
       }),
-      strengths: top.map(say('strength')), watch: top.map(say('watch')), tips: top.map(say('tip')),
-      easy: top.slice(0, 2).map(say('easy')), need: ['close', 'voice'].map(say('need')),
+      strengths: say('strength', top), watch: say('watch', top), tips: say('tip', top),
+      easy: say('easy', top.slice(0, 2)), need: say('need', ['close', 'voice'].filter(clearly)),
       footprint: behaviour ? footprint(behaviour).map(function (f) { f.word = f.level === null ? 'not sure' : P.footprintWords[f.level]; return f; }) : [],
       footprint_note: P.footprintNote,
       careers: { types: picked.map(function (c) { return { code: c, name: P.typeInfo[c].name, line: P.typeInfo[c].line }; }), paths: paths,
@@ -137,12 +138,12 @@
 
   function up(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function firstName(n) { var w = n.split(/\s+/).filter(Boolean); return w.filter(function (x) { return x.length > 1 && x.slice(-1) !== '.'; })[0] || w[0] || n; }
-  function rulesFor(norms) {
+  function rulesFor(norms, habits) {
     var out = [];
     G.TOPICS.forEach(function (t, i) {
       var n = norms[i];
-      if (n < 0 || (INTENSITY[i] && n >= TOP[i])) return;
-      out.push({ topic: t.key, level: n, text: INTENSITY[i] ? up(X.CONTENT[t.key].norm_phrase[n]) : 'Fan or AC ' + P.fanWords[n] + ' at night, unless you both agree to change it' });
+      if (n < 0 || habits.every(function (b) { return b[i] === G.UNKNOWN; }) || (INTENSITY[i] && n >= TOP[i])) return;
+      out.push({ topic: t.key, text: INTENSITY[i] ? up(X.CONTENT[t.key].norm_phrase[n]) : 'Fan or AC ' + P.fanWords[n] + ' at night, unless you both agree to change it' });
     });
     return out;
   }
@@ -153,7 +154,7 @@
     var touched = range(T).filter(function (t) { return maxOver(gs.change, t) > 0 || maxOver(gs.tol, t) > 0; });
     var heat = function (t) { return maxOver(gs.tol, t) + maxOver(gs.change, t); };
     var talk = touched.slice().sort(function (a, b) { return heat(b) - heat(a) || a - b; }).map(function (t) { return G.KEYS[t]; });
-    return { names: names.map(firstName), rules: rulesFor(gs.norms),
+    return { names: names.map(firstName), rules: rulesFor(gs.norms, g.map(function (i) { return cohort.rows[i].behaviour; })),
       promises: g.map(function (_, k) { return range(T).filter(function (t) { return gs.change[k][t] > 0; }).map(function (t) { return 'You said you could ' + X.CONTENT[G.KEYS[t]].flex_opts[gs.norms[t]]; }); }),
       shared: cohort.shared(g), talk: (talk.length ? talk : ['guests', 'late_activity']).slice(0, 3).map(function (k) { return { topic: k, question: P.starters[k] }; }) };
   }

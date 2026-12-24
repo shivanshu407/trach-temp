@@ -2,7 +2,7 @@
 data (web/app/shared/persona.js); tests compare the two."""
 from __future__ import annotations
 
-from .content import (CAREER_NOTE, FOOTPRINT_NOTE, FOOTPRINT_WORDS, PERSONAS, POLES, REPORT_NOTE, TRAITS,
+from .content import (BALANCED, CAREER_NOTE, FOOTPRINT_NOTE, FOOTPRINT_WORDS, PERSONAS, POLES, REPORT_NOTE, TRAITS,
                       TYPE_INFO, TYPES)
 from .score import DeckResult, footprint
 
@@ -16,9 +16,11 @@ def persona_key(traits: dict[str, float]) -> str:
 
 def build_report(deck: DeckResult, behaviour=None) -> dict:
     tr = deck.traits
-    # Strongest traits first; ties keep the order of TRAITS.
+    # Strongest traits first; ties keep the order of TRAITS. A trait without a clear lean isn't
+    # written up as one, and someone without any clear lean gets the lines for that.
     order = sorted(range(len(TRAITS)), key=lambda i: (-abs(tr[TRAITS[i].key]), i))
-    top = [TRAITS[i].key for i in order[:N_POINTS]]
+    top = [TRAITS[i].key for i in order if abs(tr[TRAITS[i].key]) >= CLEAR][:N_POINTS]
+    lines = lambda part, keys: [pole(k)[part] for k in keys] or [BALANCED[part]]  # noqa: E731
     pole = lambda k: POLES[k]["+" if tr[k] > 0 else "-"]  # noqa: E731
     rows = []
     for t in TRAITS:
@@ -39,11 +41,11 @@ def build_report(deck: DeckResult, behaviour=None) -> dict:
     return {
         "persona": PERSONAS[persona_key(tr)],
         "traits": rows,
-        "strengths": [pole(k)["strength"] for k in top],
-        "watch": [pole(k)["watch"] for k in top],
-        "tips": [pole(k)["tip"] for k in top],
-        "easy": [pole(k)["easy"] for k in top[:2]],
-        "need": [pole(k)["need"] for k in ("close", "voice")],
+        "strengths": lines("strength", top),
+        "watch": lines("watch", top),
+        "tips": lines("tip", top),
+        "easy": lines("easy", top[:2]),
+        "need": lines("need", [k for k in ("close", "voice") if abs(tr[k]) >= CLEAR]),
         "footprint": feet, "footprint_note": FOOTPRINT_NOTE,
         "careers": {"types": [{"code": c, "name": TYPE_INFO[c]["name"], "line": TYPE_INFO[c]["line"]} for c in picked],
                     "paths": paths, "tries": [TYPE_INFO[c]["try_"] for c in picked[:2]], "note": CAREER_NOTE},
