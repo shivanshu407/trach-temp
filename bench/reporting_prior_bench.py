@@ -24,7 +24,7 @@ from trach.synth import make_rooms
 
 OUT = Path(__file__).with_name("reporting_prior_results.json")
 N = 600
-Q = np.array([0.25, 0.05, 0.30, 0.25, 0.45, 0.10, 0.20, 0.0])   # TOPICS order
+Q = np.array([0.25, 0.05, 0.30, 0.25, 0.45, 0.10, 0.20, 0.0, 0.15])   # TOPICS order
 W = World(alpha=-3.1, idealise=Q)
 
 

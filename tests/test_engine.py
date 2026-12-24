@@ -219,6 +219,26 @@ def test_shortlist_matches_exhaustive_on_small_cohort():
     assert sh.solve.cost <= ex.cost * 1.02
 
 
+def test_a_different_draft_leaves_no_more_students_without_a_room():
+    from collections import Counter
+    from trach.candidates import pair_candidates, score_all_pairs, shortlist, triple_candidates
+    n = 120
+    c = make_cohort(n, seed=3)
+    rbs = dict(Counter(x.capacity for x in make_rooms(n)))
+    sc = Scorer(c)
+    pt = score_all_pairs(sc)
+    near = shortlist(pt, 16)
+    cand = build_candidates(c, pair_candidates(sc, near), triple_candidates(sc, pt, near, 12))
+    first = solve(n, cand, rbs, time_limit=20)
+    drafts = [first]
+    for _ in range(3):
+        drafts.append(solve(n, cand, rbs, time_limit=20, max_cost=int(first.cost * 1.02),
+                            forbid=[set(d.chosen.tolist()) for d in drafts]))
+    assert [d.placed for d in drafts] == [first.placed] * 4
+    assert all(d.cost <= first.cost * 1.02 for d in drafts)
+    assert len({tuple(sorted(map(tuple, d.groups))) for d in drafts}) == 4
+
+
 def test_determinism():
     c = make_cohort(150, seed=10)
     rooms = make_rooms(150)

@@ -1,44 +1,44 @@
 {
   "rich pool: 600 students": {
-    "rules_v1": 0.14247573849941636,
-    "oracle_severities": 0.1469519905667743,
-    "robust_scoring": 0.1328646022713744,
-    "severity_gain_pts": -0.44762520673579387,
-    "severity_gain_sd_pts": 0.44249423864880066,
-    "robust_gain_pts": 0.9611136228041967,
-    "robust_gain_sd_pts": 0.2785516521456169,
+    "rules_v1": 0.14909157832285239,
+    "oracle_severities": 0.15215984062299256,
+    "robust_scoring": 0.14326282981585542,
+    "severity_gain_pts": -0.30682623001401854,
+    "severity_gain_sd_pts": 0.09069152953517727,
+    "robust_gain_pts": 0.5828748506996974,
+    "robust_gain_sd_pts": 0.44797195971797354,
     "past_firm_limit": {
-      "rules_v1": 0.11190104166666667,
-      "oracle_severities": 0.12166666666666667,
-      "robust_scoring": 0.08630208333333335
+      "rules_v1": 0.1196875,
+      "oracle_severities": 0.12911458333333334,
+      "robust_scoring": 0.09440104166666667
     }
   },
   "scarce pool: 120 students": {
-    "rules_v1": 0.15595710262002915,
-    "oracle_severities": 0.1591015508945132,
-    "robust_scoring": 0.15270215731162678,
-    "severity_gain_pts": -0.31444482744840474,
-    "severity_gain_sd_pts": 1.1832785426968826,
-    "robust_gain_pts": 0.32549453084023683,
-    "robust_gain_sd_pts": 1.7592238391367339,
+    "rules_v1": 0.1692466999315579,
+    "oracle_severities": 0.17043577531637086,
+    "robust_scoring": 0.15313899869243144,
+    "severity_gain_pts": -0.11890753848129709,
+    "severity_gain_sd_pts": 1.7055330300760478,
+    "robust_gain_pts": 1.6107701239126464,
+    "robust_gain_sd_pts": 1.033264364294324,
     "past_firm_limit": {
-      "rules_v1": 0.11028645833333332,
-      "oracle_severities": 0.130078125,
-      "robust_scoring": 0.08697916666666666
+      "rules_v1": 0.12760416666666666,
+      "oracle_severities": 0.13658854166666667,
+      "robust_scoring": 0.08125
     }
   },
   "scarce pool: 120 students, firm limits x2": {
-    "rules_v1": 0.22722292347867407,
-    "oracle_severities": 0.21651627686590041,
-    "robust_scoring": 0.21678315429015982,
-    "severity_gain_pts": 1.0706646612773625,
-    "severity_gain_sd_pts": 0.6471252726514782,
-    "robust_gain_pts": 1.0439769188514227,
-    "robust_gain_sd_pts": 0.805971162938519,
+    "rules_v1": 0.21379363538888002,
+    "oracle_severities": 0.20471900796002784,
+    "robust_scoring": 0.20148960443409386,
+    "severity_gain_pts": 0.9074627428852191,
+    "severity_gain_sd_pts": 2.1260615567429695,
+    "robust_gain_pts": 1.2304030954786174,
+    "robust_gain_sd_pts": 1.0421619730324498,
     "past_firm_limit": {
-      "rules_v1": 0.23567708333333331,
-      "oracle_severities": 0.23255208333333335,
-      "robust_scoring": 0.19739583333333333
+      "rules_v1": 0.20416666666666666,
+      "oracle_severities": 0.20104166666666667,
+      "robust_scoring": 0.15807291666666667
     }
   }
 }

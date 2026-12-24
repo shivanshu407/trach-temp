@@ -14,6 +14,7 @@
     "late_talk": "Talking in the room after someone's asleep",
     "borrowing": "Using each other's things",
     "fan_ac": "Fan or AC setting",
+    "food": "Food kept or eaten in the room",
     "cards: steer": "Cards: making plans",
     "cards: close": "Cards: sharing a room",
     "cards: voice": "Cards: when something annoys you",
@@ -22,258 +23,286 @@
   "group_model": "35% of students in the group; the third lowest on the answer belong to it with probability 0.7",
   "carriers": {
     "late_activity": {
-      "random": 0.011475060007215257,
-      "chemistry x0": 0.12756576101890327,
-      "chemistry x1": 0.1515858024458334,
-      "chemistry x3": 0.1490287496234455
+      "random": 0.002669548719924047,
+      "chemistry x0": 0.18184156414409045,
+      "chemistry x1": 0.18648974208272598,
+      "chemistry x3": 0.17934785331915468
     },
     "early_alarm": {
-      "random": 0.004189936264282793,
-      "chemistry x0": 0.11812234973241538,
-      "chemistry x1": 0.14504835878039943,
-      "chemistry x3": 0.13779265199988766
+      "random": -0.004031970174703319,
+      "chemistry x0": 0.16906753724162973,
+      "chemistry x1": 0.19124070419953362,
+      "chemistry x3": 0.20293526806496578
     },
     "in_room_audio": {
-      "random": -3.02813721006108e-05,
-      "chemistry x0": 0.12276119606442833,
-      "chemistry x1": 0.14167839016569814,
-      "chemistry x3": 0.14454229577777702
+      "random": -0.005063840341000384,
+      "chemistry x0": 0.16258221888115765,
+      "chemistry x1": 0.15526927177894023,
+      "chemistry x3": 0.16514234763485802
     },
     "guests": {
-      "random": 0.007045861780230513,
-      "chemistry x0": 0.14328628468954405,
-      "chemistry x1": 0.17807271326480242,
-      "chemistry x3": 0.17558504743524891
+      "random": 0.0006058246458031602,
+      "chemistry x0": 0.15903128192763008,
+      "chemistry x1": 0.161547123824162,
+      "chemistry x3": 0.15477500979264117
     },
     "clutter": {
-      "random": -0.009731286864703238,
-      "chemistry x0": 0.08489750731643969,
-      "chemistry x1": 0.09197105553328677,
-      "chemistry x3": 0.10205522287761193
+      "random": -0.006779722640097792,
+      "chemistry x0": 0.21771121196591836,
+      "chemistry x1": 0.19518513888517522,
+      "chemistry x3": 0.17532504068248977
     },
     "late_talk": {
-      "random": 0.005130111408590265,
-      "chemistry x0": 0.09797959651629491,
-      "chemistry x1": 0.13904679005132844,
-      "chemistry x3": 0.12418288288317218
+      "random": 0.005794872000439671,
+      "chemistry x0": 0.10127163196236638,
+      "chemistry x1": 0.06408532996253229,
+      "chemistry x3": 0.0912453590561547
     },
     "borrowing": {
-      "random": -0.00877008690477528,
-      "chemistry x0": 0.10871193869348994,
-      "chemistry x1": 0.16032723328504797,
-      "chemistry x3": 0.14520984082549465
+      "random": 0.0022637188734890307,
+      "chemistry x0": 0.15094761251297067,
+      "chemistry x1": 0.14086750035175546,
+      "chemistry x3": 0.12105080642378012
     },
     "fan_ac": {
-      "random": -0.005904484479390698,
-      "chemistry x0": 0.09560251975611793,
-      "chemistry x1": 0.09526432573315018,
-      "chemistry x3": 0.07024464085652678
+      "random": -0.0006585251475785516,
+      "chemistry x0": 0.11071062322287749,
+      "chemistry x1": 0.12023269690353237,
+      "chemistry x3": 0.11054251097377622
+    },
+    "food": {
+      "random": 0.002928443616282026,
+      "chemistry x0": 0.1505458474440437,
+      "chemistry x1": 0.11639527987620539,
+      "chemistry x3": 0.10892980297975242
     },
     "cards: steer": {
       "random": 0.0037065381412026595,
-      "chemistry x0": 0.008820541676427235,
-      "chemistry x1": -0.01855957232501108,
-      "chemistry x3": -0.03868856009517291
+      "chemistry x0": 0.041854867704281006,
+      "chemistry x1": 0.02179017342602123,
+      "chemistry x3": -0.02311393884892941
     },
     "cards: close": {
       "random": -0.004822277859648166,
-      "chemistry x0": 0.0334358677787582,
-      "chemistry x1": 0.058018796761691804,
-      "chemistry x3": 0.04764704118189511
+      "chemistry x0": 0.03144135553561268,
+      "chemistry x1": 0.045502922275798684,
+      "chemistry x3": 0.06106055564549378
     },
     "cards: voice": {
-      "random": -0.011170532327850752,
-      "chemistry x0": -0.027243485378404153,
-      "chemistry x1": -0.005353154552140301,
-      "chemistry x3": -0.013050461878551663
+      "random": -0.017246873911280998,
+      "chemistry x0": 0.03097534613578531,
+      "chemistry x1": 0.006551986818468217,
+      "chemistry x3": 0.03054212073724666
     },
     "one interest": {
-      "random": 0.0009334315430999522,
-      "chemistry x0": -0.035128385882814646,
-      "chemistry x1": -0.030483954212798554,
-      "chemistry x3": -0.013449918541587327
+      "random": 0.0015746937010579418,
+      "chemistry x0": -0.027779320174068128,
+      "chemistry x1": -0.0012728562814790095,
+      "chemistry x3": 0.02051358335561953
     }
   },
   "responses": {
     "late_activity": {
       "as it is": {
-        "isolation_index": 0.12756576101890327,
+        "isolation_index": 0.18184156414409045,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.05018467266898937,
-        "rooms_crossing_firm_limit_pct": 10.266666666666667,
-        "mean_burden": 1.904
+        "isolation_index": 0.006118051635940317,
+        "rooms_crossing_firm_limit_pct": 9.466666666666667,
+        "mean_burden": 2.1759999999999997
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.12992057643299337,
-        "rooms_crossing_firm_limit_pct": 0.6,
-        "mean_burden": 1.6356666666666666
+        "isolation_index": 0.18673919627386537,
+        "rooms_crossing_firm_limit_pct": 0.13333333333333333,
+        "mean_burden": 1.8853333333333335
       },
       "firm limits only, no preference pull": {
-        "isolation_index": 0.11693307491275613,
+        "isolation_index": 0.06809803952155787,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.9933333333333334
+        "mean_burden": 2.2386666666666666
       }
     },
     "early_alarm": {
       "as it is": {
-        "isolation_index": 0.11812234973241538,
+        "isolation_index": 0.16906753724162973,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.008708671012973406,
-        "rooms_crossing_firm_limit_pct": 8.1,
-        "mean_burden": 1.9063333333333332
+        "isolation_index": 0.07428595139682179,
+        "rooms_crossing_firm_limit_pct": 6.633333333333333,
+        "mean_burden": 2.1609999999999996
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.12547852372037327,
-        "rooms_crossing_firm_limit_pct": 0.13333333333333333,
-        "mean_burden": 1.6446666666666667
+        "isolation_index": 0.16196272512744406,
+        "rooms_crossing_firm_limit_pct": 0.3666666666666667,
+        "mean_burden": 1.8683333333333334
       },
       "firm limits only, no preference pull": {
-        "isolation_index": 0.06711004886534104,
+        "isolation_index": 0.09391026895385413,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.9536666666666667
+        "mean_burden": 2.2283333333333335
       }
     },
     "in_room_audio": {
       "as it is": {
-        "isolation_index": 0.12276119606442833,
+        "isolation_index": 0.16258221888115765,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.03744740956579518,
-        "rooms_crossing_firm_limit_pct": 9.833333333333334,
-        "mean_burden": 1.995
+        "isolation_index": 0.020216216754644013,
+        "rooms_crossing_firm_limit_pct": 7.166666666666667,
+        "mean_burden": 2.2246666666666663
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.1250798452961492,
-        "rooms_crossing_firm_limit_pct": 0.13333333333333333,
-        "mean_burden": 1.6456666666666668
+        "isolation_index": 0.17235014801508494,
+        "rooms_crossing_firm_limit_pct": 0.26666666666666666,
+        "mean_burden": 1.8863333333333332
       },
       "firm limits only, no preference pull": {
-        "isolation_index": 0.0815860361229198,
+        "isolation_index": 0.0666744785617459,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 2.0556666666666668
+        "mean_burden": 2.339
       }
     },
     "guests": {
       "as it is": {
-        "isolation_index": 0.14328628468954405,
+        "isolation_index": 0.15903128192763008,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.08491016454069693,
-        "rooms_crossing_firm_limit_pct": 10.9,
-        "mean_burden": 1.9586666666666668
+        "isolation_index": -0.009225816946722235,
+        "rooms_crossing_firm_limit_pct": 7.733333333333334,
+        "mean_burden": 2.1936666666666667
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.15075520574841014,
-        "rooms_crossing_firm_limit_pct": 0.2333333333333333,
-        "mean_burden": 1.6423333333333334
+        "isolation_index": 0.15903128192763008,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
       },
       "firm limits only, no preference pull": {
-        "isolation_index": 0.07938230692938049,
+        "isolation_index": 0.047452158920634646,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 2.127333333333333
+        "mean_burden": 2.339
       }
     },
     "clutter": {
       "as it is": {
-        "isolation_index": 0.08489750731643969,
+        "isolation_index": 0.21771121196591836,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.042337419504613005,
-        "rooms_crossing_firm_limit_pct": 10.9,
-        "mean_burden": 1.9496666666666667
+        "isolation_index": 0.032668117165784175,
+        "rooms_crossing_firm_limit_pct": 8.6,
+        "mean_burden": 2.2100000000000004
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.08489750731643969,
-        "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "isolation_index": 0.22028901958142474,
+        "rooms_crossing_firm_limit_pct": 0.26666666666666666,
+        "mean_burden": 1.8790000000000002
       },
       "firm limits only, no preference pull": {
-        "isolation_index": 0.056711579056007995,
+        "isolation_index": 0.07708773183450966,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 2.0353333333333334
+        "mean_burden": 2.296
       }
     },
     "late_talk": {
       "as it is": {
-        "isolation_index": 0.09797959651629491,
+        "isolation_index": 0.10127163196236638,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.05431501466753493,
-        "rooms_crossing_firm_limit_pct": 10.299999999999999,
-        "mean_burden": 1.9246666666666667
+        "isolation_index": 0.027088409272521975,
+        "rooms_crossing_firm_limit_pct": 7.766666666666666,
+        "mean_burden": 2.1553333333333335
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.11014764420176477,
-        "rooms_crossing_firm_limit_pct": 0.26666666666666666,
-        "mean_burden": 1.641
+        "isolation_index": 0.10127163196236638,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
       },
       "firm limits only, no preference pull": {
-        "isolation_index": 0.0981784797567508,
+        "isolation_index": 0.02520120229068533,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 2.037333333333333
+        "mean_burden": 2.1983333333333337
       }
     },
     "borrowing": {
       "as it is": {
-        "isolation_index": 0.10871193869348994,
+        "isolation_index": 0.15094761251297067,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.012060466129030145,
-        "rooms_crossing_firm_limit_pct": 5.366666666666667,
-        "mean_burden": 1.9183333333333337
+        "isolation_index": 0.045887593920920317,
+        "rooms_crossing_firm_limit_pct": 4.6,
+        "mean_burden": 2.124
       },
       "preference only, no firm limit": {
-        "isolation_index": 0.10118643489932949,
-        "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.647
+        "isolation_index": 0.1534311523242382,
+        "rooms_crossing_firm_limit_pct": 0.13333333333333333,
+        "mean_burden": 1.8849999999999998
       },
       "firm limits only, no preference pull": {
-        "isolation_index": -0.004818195033436398,
+        "isolation_index": 0.05845265600773437,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.9396666666666669
+        "mean_burden": 2.1313333333333335
       }
     },
     "fan_ac": {
       "as it is": {
-        "isolation_index": 0.09560251975611793,
+        "isolation_index": 0.11071062322287749,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.648
+        "mean_burden": 1.8876666666666668
       },
       "switched off": {
-        "isolation_index": 0.10268353161337383,
+        "isolation_index": 0.07397600878019317,
         "rooms_crossing_firm_limit_pct": 0.0,
-        "mean_burden": 1.7410000000000003
+        "mean_burden": 1.9836666666666665
+      }
+    },
+    "food": {
+      "as it is": {
+        "isolation_index": 0.1505458474440437,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.03975490809788057,
+        "rooms_crossing_firm_limit_pct": 8.866666666666667,
+        "mean_burden": 2.185333333333333
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.14309522801024102,
+        "rooms_crossing_firm_limit_pct": 0.2333333333333333,
+        "mean_burden": 1.881
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.030149452303578073,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.197333333333333
       }
     }
   },
   "friction": {
     "chemistry x0": {
       "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.648
+      "mean_burden": 1.8876666666666668
     },
     "chemistry x1": {
       "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.6529999999999998
+      "mean_burden": 1.8960000000000001
     },
     "chemistry x3": {
       "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.705
+      "mean_burden": 1.945
     }
   }
 }

@@ -23,7 +23,7 @@ The simulations in §12.9–12.10 changed the order of priorities in an earlier 
    - At the **week-2 check-in**, each student privately reports what their roommate actually does. That roommate report is the one source that undoes self-flattering answers.
    - Rooms then **re-agree their house rules** with the corrected information.
    - A **swap exchange** moves students who are still past a firm limit.
-   - In simulation, re-agreement alone did more than any change to the matching algorithm (§12.9). *(§11)*
+   - In simulation, re-agreement alone cut recurring problems more than any change to the matching algorithm (§12.9). *(§11)*
 3. **Score rooms, not pairs, and plan for misreporting.**
    - Treat each room as a negotiation over house rules, and model load that adds up (guests, noise, night-time talking). A sum-of-pairs model put students in triples past a firm limit (§12.4).
    - The optimiser packs students right up to their *reported* limits, so small reporting errors become real dealbreaker crossings (§12.6).
@@ -116,12 +116,12 @@ The previous plan is sensible: behaviour over traits, warden review, conservativ
 | # | Previous plan | Change | Why it matters |
 |---|---|---|---|
 | 1 | Score each topic pairwise, then add a "joint check" for triples | **Score every room as a negotiation**: for each topic, find the house rule (norm) that is cheapest for the whole room; costs and feasibility fall out of it | One mechanism for doubles and triples; produces the roommate agreement for free; explains itself (§5.2) |
-| 2 | "Every pair in a triple can look feasible while the group cannot" as a general concern | **Proved where it can and cannot happen.** For schedule-type and shared-setting topics, pairwise feasibility *implies* room feasibility (Helly property, §5.4). It fails only for **additive load** (guests, noise evenings, night-time talking), which the plan did not model | Correctness. In synthetic cohorts, **about a quarter of triples whose three pairs all work fail as a room** once load adds up; a sum-of-pairs model placed **84 students into triples that break someone's firm limit** (§12.4) |
+| 2 | "Every pair in a triple can look feasible while the group cannot" as a general concern | **Proved where it can and cannot happen.** For schedule-type and shared-setting topics, pairwise feasibility *implies* room feasibility (Helly property, §5.4). It fails only for **additive load** (guests, noise evenings, night-time talking), which the plan did not model | Correctness. In synthetic cohorts, **about 30% of triples whose three pairs all work fail as a room** once load adds up; a sum-of-pairs model placed **63 students into triples that break someone's firm limit** (§12.4) |
 | 3 | Count compromises with equal weight to avoid false precision | **Elicit importance with best–worst scaling** and use three coarse tiers (1/2/4). Equal counting *is* a weighting—an arbitrary one | Students trade off; asking them to rank trade-offs is far more reliable than rating sliders, and coarse tiers avoid false precision |
 | 4 | Students mark firm limits freely | **Firm-limit budget (max 3)** and **public commitments** | Without a budget, marking everything "firm" is a free, dominant strategy. Commitments shown to the roommate make "I can change" costly to fake (§4.4) |
-| 5 | Lexicographic: total compromises, then worst-off as tiebreak | **Coverage first, then a convex welfare function** φ(x)=x+γx² over per-student burden | A single tunable "inequality aversion" knob. Measured: the default costs **+1.5% total friction** and cuts the **worst-off student's burden by about a fifth** (8 → 6.5) vs. pure total-minimisation (§12.5b) |
+| 5 | Lexicographic: total compromises, then worst-off as tiebreak | **Coverage first, then a convex welfare function** φ(x)=x+γx² over per-student burden | A single tunable "inequality aversion" knob. Measured: the default costs **+1.4% total friction** and cuts the **worst-off student's burden by a quarter** (8 → 6) vs. pure total-minimisation (§12.5b) |
 | 6 | Related topics may double count; keep reasons visible | **Disruption channels**: topics map to sleep/focus/space/privacy/comfort; within a channel, cost = max + ½·rest | One bad night that is loud *and* bright is one bad night |
-| 7 | OR-Tools CP-SAT | **LP-based MIP (HiGHS) with greedy warm start, CP-SAT as fallback** | Measured on the same candidates and a 30 s limit: CP-SAT was 37% worse at 200 students and 114% worse at 1,000; HiGHS finished in under 2 s at 200. At 1,000 students the full job runs in 19–42 s with a certified gap ≤ 0.1% (§12.1) |
+| 7 | OR-Tools CP-SAT | **LP-based MIP (HiGHS) with greedy warm start, CP-SAT as fallback** | Measured on the same candidates and a 30 s limit: CP-SAT was 37% worse at 200 students and 102% worse at 1,000; HiGHS finished in under 2 s at 200. At 1,000 students the full job runs in 19–42 s with a certified gap ≤ 0.1% (§12.1) |
 | 8 | Learn later with "a simple model" | **Design for learning from day one**: log everything, and **randomise among near-optimal assignments** with known probabilities | Without this you only ever see outcomes for rooms your own rules chose (selective labels), and you cannot learn which rules are wrong (§9.3) |
 | 9 | Re-run keeps confirmed placements fixed | Also add a **minimal-disruption rerun** (penalise changes vs. the last draft) | Wardens lose trust when one edit reshuffles 300 unrelated rooms |
 | 10 | Generic compliance | **India-specific**: DPDP Act consent incl. verifiable parental consent for under-18s, proxy-discrimination audits (food above all, §13.3), regional-language instruments, WhatsApp/OTP flows | First-years can be 17 (the 2025 Rules exempt educational institutions from parental consent only for permitted purposes, so whether matching qualifies is a question for counsel); everyday habits can stand in for religion and caste, so a lifestyle matcher can silently segregate (§13) |
@@ -241,7 +241,7 @@ Every student answers strategically to some extent. We design so that honest ans
 
 ### 4.5 Adaptive, short, story-shaped
 
-- **Adaptive branching, used sparingly.** The first design asked flexibility questions only when a student's behaviour exceeded a typical tolerance. Measured, that gating saved ~20 seconds and made placements ~7% worse on true burden, because 99% of students got at least one flexibility question anyway. **Ask flexibility whenever the behaviour could affect a roommate.** Measured length is **~6 minutes, ~47 taps** (§4.7). The earlier "~35 taps" target was not achievable: behaviour, tolerance and best–worst screens alone need ~28.
+- **Adaptive branching, used sparingly.** The first design asked flexibility questions only when a student's behaviour exceeded a typical tolerance. Measured, that gating saved ~20 seconds and made placements ~7% worse on true burden, because 99% of students got at least one flexibility question anyway. **Ask flexibility whenever the behaviour could affect a roommate.** Measured length is **~6 minutes, ~51 taps** (§4.7). The earlier "~35 taps" target was not achievable: behaviour, tolerance and best–worst screens alone need ~28.
 - **Tolerance as a two-handle ruler.** Show the topic's levels once. One handle marks "fine up to", the other "OK up to", and everything beyond is shaded "not OK for me". The second handle starts at "no limit", so a firm limit takes a deliberate drag. It takes 2–3 taps, and contradictions like "fine at 1:30 am but not OK at 12:30 am" are impossible to enter. A per-level three-way choice would cost 4–5 taps per topic.
 - **One coherent day.** The survey walks through a hostel day, topic by topic:
   - Morning: alarms.
@@ -272,11 +272,11 @@ The survey is built as an engine (`trach/instrument/`): items as data, best–wo
 
 | Measure | Result |
 |---|---|
-| Length | ~6 min, ~31 screens, ~49 taps (flexibility now always asked) |
-| Usual behaviour recovered, realistic noise | exact 72–80%, within one level 99–100% |
+| Length | ~6 min, ~32 screens, ~51 taps (flexibility now always asked) |
+| Usual behaviour recovered, realistic noise | exact 73–89%, within one level 99–100% |
 | Firm limit present/absent correct | 96–100% |
 | Importance tiers vs. perfect-answer tiers | ~73% (within one tier: 98%) |
-| Rooms crossing a *true* firm limit when placed on realistic answers | ~19% (0% with exact answers; 0% with noise in importance answers only) |
+| Rooms crossing a *true* firm limit when placed on realistic answers | ~18% (0% with exact answers; 0% with noise in importance answers only) |
 
 The last row is the most important number in this document. A survey that is ~75–100% accurate item by item still produces a placement where roughly one room in five crosses a real dealbreaker. Noisy *importance* answers alone cause none of that: the damage comes from behaviour and limits. The optimiser exploits every reported limit to the full. That is why §5.6 (robust scoring) and §11 (week-2 correction) exist, and why survey quality is priority #1.
 
@@ -318,7 +318,7 @@ The output is not just a number. It is a draft agreement: for each topic, the no
 
 **Sketch.** For one topic, the feasible norms for a room form an interval. Its lower end is $\max_k f_k$ (everyone above the norm must be able to reach it). Its upper end is the smallest $a_j$ among people whose tolerance some roommate's usual behaviour exceeds. Pairwise feasibility guarantees every lower bound sits below every upper bound. Intervals on a line that intersect pairwise share a common point (Helly's theorem in one dimension), so a common norm exists. For shared settings, each person's acceptable set is an interval around their ideal; same argument.
 
-**Consequence.** Joint triple checks are only needed for **additive** topics: guests, audio evenings, night-time talking, and anything else that accumulates. Example (a unit test in `tests/`): A tolerates visitors at most weekly; B and C each have friends over weekly. A+B works, A+C works, A+B+C means twice weekly and breaks A's firm limit, unless B and C both commit to monthly. The previous plan's "joint commitments" concern is real, but only here, and it needs a load model it didn't have. How often it bites depends on the load model: in the synthetic benchmark, which rounds combined frequency *up* to the next answer option (a cautious choice to validate with students), about a quarter of pairwise-compatible triples fail on load (§12.4). Even if the real figure is a fraction of that, a sum-of-pairs model would silently place students past their firm limits. Costs still differ between pairs and triples on every topic (§5.3), which is why triples are always scored as rooms.
+**Consequence.** Joint triple checks are only needed for **additive** topics: guests, audio evenings, night-time talking, and anything else that accumulates. Example (a unit test in `tests/`): A tolerates visitors at most weekly; B and C each have friends over weekly. A+B works, A+C works, A+B+C means twice weekly and breaks A's firm limit, unless B and C both commit to monthly. The previous plan's "joint commitments" concern is real, but only here, and it needs a load model it didn't have. How often it bites depends on the load model: in the synthetic benchmark, which rounds combined frequency *up* to the next answer option (a cautious choice to validate with students), about 30% of pairwise-compatible triples fail on load (§12.4). Even if the real figure is a fraction of that, a sum-of-pairs model would silently place students past their firm limits. Costs still differ between pairs and triples on every topic (§5.3), which is why triples are always scored as rooms.
 
 ### 5.5 Triples: the two-against-one risk
 
@@ -335,8 +335,8 @@ Triples carry a social risk that pairs don't: two similar people bond and the th
   - over-claimed flexibility;
   - commitments that aren't kept.
 
-  The room's cost blends in the expected cost over those versions, and a version that crosses a firm limit is charged heavily. Rooms that only work if everyone answered exactly right become expensive, so the optimiser stops packing students against their reported limits. Measured (§12.6, §12.9): fewer students end up past a true firm limit, at very little friction cost. It is recommended for production; in the reference engine it is opt-in (`ScoringConfig.robust_samples = 8`) because it makes placement about 4× slower.
-- **The prior is learnable, but matching barely needs it.** Week-2 roommate reports (§11) measure, per topic, how far students' self-reports sit from what their roommates observe (`trach/learn/reporting.py`). In simulation the per-topic rates were recovered to within 0.03 on average (`bench/reporting_prior_bench.py`). Robust scoring with the *learned* per-topic prior did no better than with a generic 0.2 prior, or even with the *true* rates: students past a true firm limit were 8.3% vs 7.7% vs 7.9%, against 11.8% without robust scoring. So the learned rates matter for **fixing the survey**, by showing which items people flatter themselves on most (clutter and noise in simulation), not for the matching itself. Learning severities, by contrast, needs trial data (§9).
+  The room's cost blends in the expected cost over those versions, and a version that crosses a firm limit is charged heavily. Rooms that only work if everyone answered exactly right become expensive, so the optimiser stops packing students against their reported limits. Measured (§12.6, §12.9): fewer students end up past a true firm limit (14.6% → 9.2% of rooms with realistic answers), and the other rooms carry a little more friction (mean burden 2.65 → 3.09). It is recommended for production; in the reference engine it is opt-in (`ScoringConfig.robust_samples = 8`) because it makes placement about 4× slower.
+- **The prior is learnable, but matching barely needs it.** Week-2 roommate reports (§11) measure, per topic, how far students' self-reports sit from what their roommates observe (`trach/learn/reporting.py`). In simulation the per-topic rates were recovered to within 0.04 on average (`bench/reporting_prior_bench.py`). Robust scoring with the *learned* per-topic prior did no better than with a generic 0.2 prior: 8.8% of students ended up past a true firm limit with either, against 10.6% without robust scoring. Knowing the *true* rates would bring it to 7.7%, about one point better, so there is a small gain left only if the rates can be measured more exactly. So the learned rates matter for **fixing the survey**, by showing which items people flatter themselves on most (clutter and noise in simulation), not for the matching itself. Learning severities, by contrast, needs trial data (§9).
 - **Fragile rooms are flagged for wardens:** rooms that cross a firm limit in many sampled versions.
 
 ### 5.7 What the score is not
@@ -536,12 +536,12 @@ Cost: at most ε extra friction by our own rules, which are themselves uncertain
    - Even *perfectly* known severities barely change outcomes, because a rich pool lets the optimiser avoid most trade-offs altogether.
 2. **The trial's control arm is the best training data.** Random-ish placement produces the high-friction rooms the engine never chooses. Severities learned from the engine's own placements were *anti-correlated* with the truth (rank correlation −0.11). Learned from a pool-split intake, the correlation was +0.50, and two pooled intakes gave the smallest error (§12.9).
 3. **The gain from learning is small next to measurement and the week-2 loop, and naive use is dangerous.** Sequence the roadmap accordingly.
-   - An earlier draft claimed severities matter more in *scarce* pools. The simulation says the opposite (§12.13). In a small hostel with many firm limits, plugging even the *true* severities into the scoring weights raised disruption by 1.9 points and moved more students past real dealbreakers. The optimiser trades comfort in one channel for rooms closer to a misreported limit in another.
-   - Robust scoring helped in every pool, cutting students past a true firm limit by about a third.
+   - An earlier draft claimed severities matter more in *scarce* pools. The simulation does not support that (§12.13). Plugging even the *true* severities into the scoring weights moved disruption by less than one point in every pool, up in two and down in the tightest one.
+   - Robust scoring helped in every pool, cutting students past a true firm limit by between a fifth and a third.
    - **Rule:** don't copy outcome coefficients into burden weights. Learn a model of the *outcome itself*, including dealbreaker risk under misreporting. Adopt it only if it beats robust rules v1 prospectively (§9.5).
 4. **Non-response is outcome-dependent, and it dominates everything else.** Unhappy students answer less. In the off-policy test (§12.12), every estimator underestimated true disruption by ~3 points, *even for a small change with 92% overlap*. That's larger than the ~1-point differences between rulesets worth detecting.
-   - Even a randomised trial with identical follow-up effort in both arms only **attenuates** the bias; it does not cancel it. The bias grows with the disruption rate, so the worse arm loses more unhappy respondents. In simulation the trial understated a true 24-point effect by ~2.6 points (`bench/nonresponse_bench.py`). That's conservative, and acceptable for proving value, but not zero.
-   - Weighting week-6 responders by week-2 pulse status (`trach/learn/nonresponse.py`) removed only a little of it in simulation (effect bias −2.6 → −2.0). In the simulated world, week-2 and week-6 outcomes are independent draws given the room. Real room problems persist, so measure how much it helps in the pilot.
+   - Even a randomised trial with identical follow-up effort in both arms only **attenuates** the bias; it does not cancel it. The bias grows with the disruption rate, so the worse arm loses more unhappy respondents. In simulation the trial understated a true 26-point effect by ~4 points (`bench/nonresponse_bench.py`). That's conservative, and acceptable for proving value, but not zero.
+   - Weighting week-6 responders by week-2 pulse status (`trach/learn/nonresponse.py`) removed only a little of it in simulation (effect bias −3.9 → −3.3). In the simulated world, week-2 and week-6 outcomes are independent draws given the room. Real room problems persist, so measure how much it helps in the pilot.
    - Worst-case bounds were ~24 points wide, which is uninformative.
    - **The real fix is operational: get unhappy students to answer.** Use phone-first micro-surveys and reminders. Have an RA follow up *in person* with every room the week-2 pulse flags. Track response rate by week-2 status as a first-class metric (§1 guardrails).
 5. **Off-policy evaluation is for small changes only, and only with the doubly-robust estimator.**
@@ -592,7 +592,7 @@ Research says roommates adapt, and communication and responsiveness predict rela
    - Roommate-reported behaviour corrects self-flattering answers. Self-reports can't, because the student who idealised is also the one answering.
    - The room's house rules are then **re-proposed** from the corrected profiles and re-accepted in the app.
    - Rooms with conflict-avoiders and open issues are prioritised for a warden or RA check-in.
-   - In simulation, re-agreement cut recurring disruption and firm-limit crossings more than any change to the matching algorithm (§12.9).
+   - In simulation, re-agreement cut recurring disruption more than any change to the matching algorithm. For firm-limit crossings, robust scoring did slightly more, and the two add up (§12.9).
    - Roommate reports go to the engine only. Staff see that a room needs attention and which house rules could change, not who reported what (§19.5). The roommate never sees the report, but may guess where a new rule came from.
 3. **"Something's wrong" button**: private, routes to housing staff with a mediation script. Safety and serious concerns bypass matching entirely and go straight to staff, with crisis resources shown.
 4. **Swap exchange** (`trach/ops.py`):
@@ -616,10 +616,10 @@ Research says roommates adapt, and communication and responsiveness predict rela
 
 | Students | Seed | Pair scoring (s) | Candidates (s) | Solve (s) | **Total (s)** | Candidate pairs | Candidate triples | Placed / beds | Certified gap |
 |---|---|---|---|---|---|---|---|---|---|
-| 1000 | 1 | 1.77 | 2.42 | 38.17 | **42.36** | 24,461 | 19,672 | 999 / 999 | 0.1% |
-| 1000 | 2 | 1.71 | 2.31 | 15.23 | **19.25** | 24,455 | 19,712 | 999 / 999 | 0.052% |
-| 2000 | 1 | 7.26 | 4.48 | 127.2 | **138.94** | 50,109 | 41,020 | 1999 / 1999 | 0.111% |
-| 2000 | 2 | 7.35 | 4.46 | 144.1 | **155.9** | 50,240 | 40,675 | 1999 / 1999 | 0.076% |
+| 1000 | 1 | 1.53 | 2.46 | 40.81 | **44.79** | 24,326 | 20,288 | 999 / 999 | 0.042% |
+| 1000 | 2 | 1.41 | 2.23 | 45.28 | **48.91** | 24,554 | 20,350 | 999 / 999 | 0.055% |
+| 2000 | 1 | 5.11 | 4.45 | 120.68 | **130.24** | 50,860 | 42,055 | 1999 / 1999 | 0.113% |
+| 2000 | 2 | 4.99 | 4.88 | 338.01 | **347.89** | 50,066 | 41,686 | 1999 / 1999 | 0.115% |
 
 Pair scoring is exhaustive (every pair, full negotiation over all norms). *Certified gap* is the solver's proven distance from the best assignment over the candidate set; §12.2–12.3 measure what the candidate set itself costs.
 
@@ -627,16 +627,16 @@ Pair scoring is exhaustive (every pair, full negotiation over all norms). *Certi
 
 | Students | Candidate rooms | HiGHS (s) | HiGHS objective | CP-SAT (s) | CP-SAT objective | CP-SAT vs best |
 |---|---|---|---|---|---|---|
-| 200 | 8,155 | 1.7 | 5192 | 32.2 | 7136 | +37.4% |
-| 1000 | 44,133 | 37.9 | 15421 | 40.0 | 32994 | +114.0% |
+| 200 | 8,393 | 1.5 | 6565 | 32.5 | 8972 | +36.7% |
+| 1000 | 44,614 | 23.8 | 19405 | 61.3 | 39121 | +101.6% |
 
 ### 12.2 Shortlist loss vs. exhaustive search (doubles + triples)
 
 | Students | Seed | All feasible groups | Exhaustive objective | Loss @ K4/3 (pair/triple) | Loss @ K8/6 (pair/triple) | Loss @ K16/12 (pair/triple) | Loss @ K32/24 (pair/triple) |
 |---|---|---|---|---|---|---|---|
-| 48 | 1 | 4,733 | 2180 | 1.47% | 0.0% | 0.0% | 0.0% |
-| 48 | 2 | 7,149 | 1917 | 10.85% | 0.0% | 0.0% | 0.0% |
-| 48 | 3 | 4,524 | 1866 | 1.55% | 0.0% | 0.0% | 0.0% |
+| 48 | 1 | 4,108 | 2225 | 3.33% | 0.18% | 0.0% | 0.0% |
+| 48 | 2 | 3,215 | 3095 | 12.86% | 0.0% | 0.0% | 0.0% |
+| 48 | 3 | 4,809 | 2368 | 3.59% | 0.46% | 0.0% | 0.0% |
 
 Loss = extra objective (convex friction) from searching only shortlisted rooms. Exhaustive search enumerates every pair and every triple.
 
@@ -644,27 +644,27 @@ Loss = extra objective (convex friction) from searching only shortlisted rooms. 
 
 | Students | All feasible pairs | Exact objective | Exact solve (s) | K=32 objective | K=32 solve (s) | Shortlist loss |
 |---|---|---|---|---|---|---|
-| 500 | 71,543 | 7695 | 63.9 | 7695 | 1.6 | 0.0% |
+| 500 | 71,291 | 9265 | 9.3 | 9265 | 1.2 | 0.0% |
 
 ### 12.4 Triples: joint scoring vs. sum of pairs
 
 | Measure | Value |
 |---|---|
-| Random triples whose three pairs are all feasible (sampled) | 194,602 |
-| …of which the room as a whole is infeasible (additive load) | 25.99% |
+| Random triples whose three pairs are all feasible (sampled) | 200,000 |
+| …of which the room as a whole is infeasible (additive load) | 29.86% |
 | Naive model (triple = sum of pairs): triples placed | 83 |
-| …that actually break a firm limit when scored as rooms | 28 rooms / 84 students |
-| …true mean burden in its feasible triples | 2.86 |
-| Joint (negotiation) model: mean burden in triples | 1.71 |
+| …that actually break a firm limit when scored as rooms | 21 rooms / 63 students |
+| …true mean burden in its feasible triples | 3.69 |
+| Joint (negotiation) model: mean burden in triples | 2.17 |
 
 ### 12.5a Against baselines (n = 1,000, same rules used to score every method)
 
 | Method | Rooms crossing a firm limit | Mean burden (feasible rooms) | p90 | Max | Students with zero burden |
 |---|---|---|---|---|---|
-| random (status quo proxy) | 51.3% | 5.96 | 12.0 | 28.0 | 5.3% |
-| random among firm-limit-feasible rooms | 0.0% | 2.83 | 5.0 | 10.0 | 8.2% |
-| greedy cheapest-first | 0.0% | 1.42 | 3.0 | 8.0 | 28.3% |
-| Trach engine (optimised) | 0.0% | 1.4 | 3.0 | 6.5 | 24.2% |
+| random (status quo proxy) | 52.2% | 6.65 | 13.300000190734863 | 24.0 | 2.9% |
+| random among firm-limit-feasible rooms | 0.0% | 3.24 | 6.0 | 11.0 | 7.0% |
+| greedy cheapest-first | 0.0% | 1.8 | 4.0 | 10.0 | 17.0% |
+| Trach engine (optimised) | 0.0% | 1.72 | 3.0 | 6.0 | 17.1% |
 
 The *random* row is a proxy for an uninformed status quo; real colleges already use some questions, so the real-world gap will be smaller. That is what §10 measures.
 
@@ -672,39 +672,39 @@ The *random* row is a proxy for an uninformed status quo; real colleges already 
 
 | Policy | Total burden | Mean | p90 | Worst-off | Zero-burden share | Gini |
 |---|---|---|---|---|---|---|
-| utilitarian (gamma=0) | 1375.0 | 1.38 | 3.0 | 8.0 | 30.5% | 0.519 |
-| convex (gamma=0.125, default) | 1395.0 | 1.4 | 3.0 | 6.5 | 24.2% | 0.447 |
-| strongly convex (gamma=0.5) | 1428.0 | 1.43 | 3.0 | 6.0 | 20.1% | 0.401 |
-| minimax first, then total | 1395.0 | 1.4 | 3.0 | 6.0 | 24.7% | 0.449 |
+| utilitarian (gamma=0) | 1695.5 | 1.7 | 4.0 | 8.0 | 23.2% | 0.472 |
+| convex (gamma=0.125, default) | 1718.5 | 1.72 | 3.0 | 6.0 | 17.1% | 0.403 |
+| strongly convex (gamma=0.5) | 1746.5 | 1.75 | 3.0 | 6.0 | 14.3% | 0.37 |
+| minimax first, then total | 1736.0 | 1.74 | 3.5 | 5.0 | 16.6% | 0.394 |
 
 ### 12.6 Misreporting: placed on reported answers, judged on true answers (n = 1,000)
 
 | Reported answers | Policy | Rooms crossing a *true* firm limit | True mean burden (feasible rooms) |
 |---|---|---|---|
-| exact answers | rules v1 | 0.0% | 1.22 |
-| exact answers | robust scoring | 0.0% | 1.75 |
-| 10% of answers off by one level (random) | rules v1 | 3.7% | 1.77 |
-| 10% of answers off by one level (random) | robust scoring | 2.0% | 2.23 |
-| 20% report one level tidier/quieter (idealisation) | rules v1 | 11.4% | 1.85 |
-| 20% report one level tidier/quieter (idealisation) | robust scoring | 9.2% | 2.19 |
-| realistic mix (idealise 20%, slips 10%, overclaim 15%, unknown 3%) | rules v1 | 17.0% | 2.37 |
-| realistic mix (idealise 20%, slips 10%, overclaim 15%, unknown 3%) | robust scoring | 11.1% | 2.63 |
+| exact answers | rules v1 | 0.0% | 1.55 |
+| exact answers | robust scoring | 0.0% | 2.02 |
+| 10% of answers off by one level (random) | rules v1 | 5.9% | 2.07 |
+| 10% of answers off by one level (random) | robust scoring | 3.1% | 2.53 |
+| 20% report one level tidier/quieter (idealisation) | rules v1 | 10.9% | 2.05 |
+| 20% report one level tidier/quieter (idealisation) | robust scoring | 7.2% | 2.42 |
+| realistic mix (idealise 20%, slips 10%, overclaim 15%, unknown 3%) | rules v1 | 14.6% | 2.65 |
+| realistic mix (idealise 20%, slips 10%, overclaim 15%, unknown 3%) | robust scoring | 9.2% | 3.09 |
 
 The optimiser packs students right up to their *reported* limits, so small reporting errors turn into real dealbreaker crossings. This, not solver quality, is the dominant risk; §4 and §11 are the main defences.
 
-Exchange stability: of 39,888 sampled cross-room swaps, **32** (0.08%) would make both swapping students strictly better off without breaking any firm limit.
+Exchange stability: of 39,888 sampled cross-room swaps, **30** (0.08%) would make both swapping students strictly better off without breaking any firm limit.
 
 ### 12.7 Exploration: diverse near-optimal drafts
 
-| Draft | Objective | vs. optimum | Rooms shared with optimum |
-|---|---|---|---|
-| 1 | 15421 | +0.00% | — |
-| 2 | 15414 | -0.05% | 84.3% |
-| 3 | 15415 | -0.04% | 86.5% |
-| 4 | 15417 | -0.03% | 87.3% |
-| 5 | 15418 | -0.02% | 91.0% |
+| Draft | Objective | vs. optimum | Students placed | Rooms shared with optimum |
+|---|---|---|---|---|
+| 1 | 19405 | +0.00% | 999 | — |
+| 2 | 19405 | +0.00% | 999 | 93.4% |
+| 3 | 19002 | -2.08% | 996 | 85.6% |
+| 4 | 19408 | +0.02% | 999 | 86.0% |
+| 5 | 19183 | -1.14% | 997 | 89.1% |
 
-All drafts are within ε = 2% of the first (negative = slightly better: the solver stops within 0.1% of optimal). Only **77.7%** of rooms appear in all 5 drafts. The rest carry known propensities < 1, which is what makes unbiased learning possible.
+All drafts are within ε = 2% of the first (negative = slightly better: the solver stops within 0.1% of optimal). Only **76.9%** of rooms appear in all 5 drafts. The rest carry known propensities < 1, which is what makes unbiased learning possible.
 
 ### 12.8 Power for the confirmatory trial
 
@@ -714,107 +714,123 @@ All drafts are within ε = 2% of the first (negative = slightly better: the solv
 
 Baseline and ICC are assumptions to replace with pilot data.
 
-*Benchmark wall time: 1700.0 s on 4 cores.*
+*Benchmark wall time: 1818.1 s on 4 cores.*
 ### 12.9 The learning loop in a simulated world (3 seeds × 600 students)
 
 Students misreport (idealise 20%, slip 10%, over-claim flexibility 15%), keep 75% of commitments, and have true channel severities the engine does not know (sleep ≫ privacy). Outcome = probability a student reports recurring disruption at week 6 (`trach/sim/world.py`).
 
 | Policy | Students with recurring disruption | Students past a *true* firm limit |
 |---|---|---|
-| random placement | 36.2% | 33.5% |
-| rules v1 (equal severities) | 13.3% | 12.6% |
-| rules + oracle severities | 13.1% | 12.9% |
-| rules + calibrated severities (1 prior intake) | 12.8% | 11.6% |
-| robust scoring | 11.9% | 8.0% |
-| robust + week-2 re-agreement | 10.5% | 6.0% |
-| robust + re-agreement + swap exchange | 10.3% | 5.1% |
-| bound: honest answers, oracle severities | 6.9% | 3.2% |
+| random placement | 40.0% | 32.6% |
+| rules v1 (equal severities) | 14.8% | 11.7% |
+| rules + oracle severities | 15.2% | 12.7% |
+| rules + calibrated severities (1 prior intake) | 15.6% | 12.9% |
+| robust scoring | 14.1% | 9.1% |
+| robust + week-2 re-agreement | 12.4% | 7.3% |
+| robust + re-agreement + swap exchange | 12.1% | 6.3% |
+| bound: honest answers, oracle severities | 7.8% | 3.4% |
 
 **Value of information:** which reporting problem costs the most (rules v1, same students):
 
 | World | Disruption | vs. baseline |
 |---|---|---|
-| baseline world | 13.3% | — |
-| no idealisation | 9.7% | -3.6 pts |
-| no random answer error | 11.2% | -2.1 pts |
-| no over-claimed flexibility | 12.7% | -0.6 pts |
-| commitments always kept | 11.9% | -1.4 pts |
-| no unknown answers | 12.2% | -1.1 pts |
-| lever: better instrument (idealise & error halved) | 10.2% | -3.0 pts |
-| lever: agreement raises keeping to 90% | 12.6% | -0.6 pts |
-| all reporting errors removed | 5.4% | -7.9 pts |
+| baseline world | 14.8% | — |
+| no idealisation | 10.8% | -4.0 pts |
+| no random answer error | 12.8% | -2.0 pts |
+| no over-claimed flexibility | 14.4% | -0.4 pts |
+| commitments always kept | 12.8% | -2.0 pts |
+| no unknown answers | 13.9% | -0.9 pts |
+| lever: better instrument (idealise & error halved) | 11.7% | -3.1 pts |
+| lever: agreement raises keeping to 90% | 14.0% | -0.8 pts |
+| all reporting errors removed | 5.9% | -9.0 pts |
 
 **Which data teaches the system?** Stage-1 calibration trained on one intake, evaluated on the next:
 
 | Training data | Severity error (mean abs., normalised) | Rank correlation with truth | Next-intake disruption |
 |---|---|---|---|
-| deterministic optimum | 1.15 | -0.11 | 14.9% |
-| random among near-optimal drafts (K=5, eps=2%) | 0.69 | 0.38 | 14.2% |
-| pool split: half engine, half random (the trial) | 0.49 | 0.50 | 13.4% |
-| pool split, two intakes pooled | 0.39 | 0.40 | 13.5% |
+| deterministic optimum | 0.72 | 0.36 | 16.7% |
+| random among near-optimal drafts (K=5, eps=2%) | 0.82 | 0.06 | 15.9% |
+| pool split: half engine, half random (the trial) | 0.47 | 0.60 | 15.2% |
+| pool split, two intakes pooled | 0.38 | 0.77 | 15.2% |
 
 ### 12.10 Survey instrument (500 simulated respondents, `bench/instrument_bench.py`)
 
 Columns are noise scenarios: *realistic* = idealise 20%, slips 10%, not sure 3%, noisy best-worst answers; the others switch on one source at a time. *flex_always* asks flexibility whenever behaviour could affect a roommate (now the default).
 
-| Metric | no_noise | realistic |
-|---|---|---|
-| Items per student, mean / p90 | 31.5 / 33 | 31.4 / 33 |
-| Estimated minutes, mean / p90 | 6.2 / 6.4 | 6.2 / 6.5 |
-| Taps, mean / p90 | 49.2 / 52 | 49.3 / 53 |
-| Students asked any flexibility item | 100% | 100% |
-| Flexibility items per student | 5.77 | 5.14 |
-| Truly flexible topics that were asked | 100% | 88% |
-| Flex floor exact when asked | 100% | 84% |
-| BWS tie-break screens per student | 0.71 | 1.21 |
-| Sleep-check prompt shown | 0.2% | 0.0% |
-| Own-vs-tolerance prompt shown | 5.2% | 5.2% |
-| Firm-limit resolution shown | 0.0% | 0.0% |
-| Firm limits per student (truth -> measured) | 1.40 -> 1.40 | 1.40 -> 1.33 |
-| Tier agreement vs synthetic truth (all / intensity) | 75% / 75% | 64% / 65% |
-| Tier agreement within one tier | 100% | 98% |
-| Tier agreement vs oracle (BWS measurement only) | 100% | 72% |
-| Top-tier recall / precision vs truth | 69% / 94% | 65% / 88% |
+| Metric | no_noise | realistic | slips_only | idealise_only | bws_noise_only | flex_always |
+|---|---|---|---|---|---|---|
+| Items per student, mean / p90 | 32.3 / 34 | 32.0 / 34 | 32.3 / 34 | 31.8 / 34 | 32.8 / 35 | 32.3 / 34 |
+| Estimated minutes, mean / p90 | 6.4 / 6.7 | 6.4 / 6.7 | 6.4 / 6.7 | 6.3 / 6.7 | 6.5 / 6.9 | 6.4 / 6.7 |
+| Taps, mean / p90 | 50.9 / 54 | 50.8 / 54 | 50.9 / 54 | 50.4 / 54 | 51.9 / 55 | 50.9 / 54 |
+| Students asked any flexibility item | 100% | 100% | 100% | 100% | 100% | 100% |
+| Flexibility items per student | 6.52 | 5.70 | 6.44 | 6.01 | 6.52 | 6.52 |
+| Truly flexible topics that were asked | 100% | 87% | 98% | 92% | 100% | 100% |
+| Flex floor exact when asked | 100% | 83% | 93% | 93% | 100% | 100% |
+| BWS tie-break screens per student | 0.77 | 1.27 | 0.77 | 0.77 | 1.28 | 0.77 |
+| Sleep-check prompt shown | 0.2% | 0.2% | 0.4% | 0.0% | 0.2% | 0.2% |
+| Own-vs-tolerance prompt shown | 5.2% | 4.8% | 6.6% | 4.6% | 5.2% | 5.2% |
+| Firm-limit resolution shown | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Firm limits per student (truth -> measured) | 1.37 -> 1.37 | 1.37 -> 1.30 | 1.37 -> 1.33 | 1.37 -> 1.37 | 1.37 -> 1.37 | 1.37 -> 1.37 |
+| Tier agreement vs synthetic truth (all / intensity) | 77% / 78% | 67% / 68% | 77% / 78% | 77% / 78% | 69% / 70% | 77% / 78% |
+| Tier agreement within one tier | 100% | 97% | 100% | 100% | 98% | 100% |
+| Tier agreement vs oracle (BWS measurement only) | 100% | 73% | 99% | 100% | 75% | 100% |
+| Top-tier recall / precision vs truth | 74% / 88% | 68% / 82% | 73% / 87% | 74% / 88% | 70% / 83% | 74% / 88% |
 
 Per-topic recovery, exact / within one level (no_noise vs realistic):
 
 | Topic | behaviour | pref | acc | firm limit agrees | tier exact |
 |---|---|---|---|---|---|
-| late_activity | 100%/100% vs 78%/100% | 100%/100% vs 88%/100% | 100%/100% vs 98%/100% | 100% vs 100% | 77% vs 64% |
-| early_alarm | 100%/100% vs 78%/100% | 100%/100% vs 89%/99% | 100%/100% vs 97%/100% | 100% vs 99% | 77% vs 70% |
-| in_room_audio | 100%/100% vs 76%/100% | 100%/100% vs 92%/100% | 100%/100% vs 97%/100% | 100% vs 99% | 71% vs 61% |
-| guests | 100%/100% vs 76%/99% | 100%/100% vs 90%/100% | 100%/100% vs 97%/100% | 100% vs 98% | 76% vs 61% |
-| clutter | 100%/100% vs 76%/99% | 100%/100% vs 89%/99% | 100%/100% vs 98%/100% | 100% vs 99% | 75% vs 65% |
-| food | 100%/100% vs 75%/100% | 100%/100% vs 91%/100% | 100%/100% vs 97%/100% | 100% vs 98% | 76% vs 72% |
-| borrowing | 100%/100% vs 77%/99% | 100%/100% vs 88%/100% | 100%/100% vs 99%/100% | 100% vs 99% | 71% vs 60% |
-| fan_ac | 100%/100% vs 91%/100% | 100%/100% vs 100%/100% | 99%/99% vs 97%/98% | 100% vs 100% | 75% vs 64% |
+| late_activity | 100%/100% vs 73%/99% | 100%/100% vs 89%/100% | 100%/100% vs 98%/100% | 100% vs 99% | 77% vs 65% |
+| early_alarm | 100%/100% vs 78%/100% | 100%/100% vs 87%/99% | 100%/100% vs 98%/100% | 100% vs 99% | 74% vs 66% |
+| in_room_audio | 100%/100% vs 73%/99% | 100%/100% vs 91%/100% | 100%/100% vs 98%/100% | 100% vs 99% | 76% vs 63% |
+| guests | 100%/100% vs 77%/99% | 100%/100% vs 91%/100% | 100%/100% vs 99%/100% | 100% vs 99% | 74% vs 63% |
+| clutter | 100%/100% vs 78%/99% | 100%/100% vs 90%/100% | 100%/100% vs 99%/100% | 100% vs 100% | 72% vs 63% |
+| late_talk | 100%/100% vs 77%/99% | 100%/100% vs 90%/99% | 100%/100% vs 99%/100% | 100% vs 100% | 75% vs 65% |
+| borrowing | 100%/100% vs 76%/99% | 100%/100% vs 89%/100% | 100%/100% vs 99%/100% | 100% vs 100% | 73% vs 61% |
+| fan_ac | 100%/100% vs 89%/100% | 100%/100% vs 100%/100% | 100%/100% vs 99%/99% | 100% vs 100% | 74% vs 63% |
+| food | 100%/100% vs 77%/99% | 100%/100% vs 91%/99% | 100%/100% vs 96%/100% | 100% vs 96% | 100% vs 96% |
 
 Matching on measured answers, rooms scored with the true answers:
 
 | Scenario | placed | rooms breaking a true firm limit | true mean burden | true p90 burden |
 |---|---|---|---|---|
-| placed on true answers | 500 | 0 / 229 | 1.85 | 4.00 |
-| placed on no_noise answers | 500 | 0 / 229 | 2.05 | 4.00 |
-| placed on realistic answers | 500 | 36 / 229 | 3.14 | 6.00 |
+| placed on true answers | 500 | 0 / 229 | 2.12 | 4.00 |
+| placed on no_noise answers | 500 | 0 / 229 | 2.24 | 4.00 |
+| placed on realistic answers | 500 | 41 / 229 | 3.37 | 7.00 |
+| placed on slips_only answers | 500 | 11 / 229 | 2.75 | 5.85 |
+| placed on idealise_only answers | 500 | 23 / 229 | 2.86 | 6.00 |
+| placed on bws_noise_only answers | 500 | 0 / 229 | 2.39 | 5.00 |
+| placed on flex_always answers | 500 | 0 / 229 | 2.24 | 4.00 |
 
 ### 12.11 Segregation audit (3 seeds × 600 students)
 
-Fictional opt-in group label correlated with diet (binary label, P(group 1 | vegetarian) = 0.7, overall share ~35%). Isolation index: 0 = as mixed as random placement, 1 = fully separated. Friction and firm-limit crossings are judged on everyone's full original answers, so switching a topic off shows its true cost.
+Each row is a fictional group that differs from everyone else on that one answer (35% of students in the group; the third lowest on the answer belong to it with probability 0.7). Isolation index: 0 = as mixed as random placement, 1 = fully separated. The columns after *random* are the matcher with the "who lives well together" term (§19.4) off, at 1 and at 3.
 
-| Placement | Isolation index | Homogeneous rooms | Mean burden | Rooms crossing a firm limit |
+| The group goes with | Random | Chemistry off | Chemistry x1 | Chemistry x3 |
 |---|---|---|---|---|
-| random placement (mean of 20 shuffles) | 0.007 | 48.5% | 6.36 | 50.6% |
-| Trach (all topics) | 0.177 | 57.3% | 1.58 | 0.0% |
-| Trach, 'Lights and activity late at night' switched off | 0.219 | 59.5% | 1.92 | 8.6% |
-| Trach, 'Early alarms and getting ready' switched off | 0.237 | 60.5% | 1.85 | 6.7% |
-| Trach, 'Calls, music or videos out loud in the room' switched off | 0.163 | 56.6% | 1.98 | 10.5% |
-| Trach, 'Friends dropping by the room' switched off | 0.219 | 59.5% | 1.93 | 11.1% |
-| Trach, 'Clutter in shared space' switched off | 0.209 | 59.0% | 1.95 | 9.4% |
-| Trach, 'Food kept or eaten in the room' switched off | 0.025 | 49.5% | 1.94 | 10.8% |
-| Trach, 'Using each other's things' switched off | 0.256 | 61.5% | 1.82 | 5.6% |
-| Trach, 'Fan / AC setting' switched off | 0.231 | 60.1% | 1.66 | 0.0% |
-| Trach, food kept as preference but no firm-limit option | 0.177 | 57.3% | 1.58 | 0.0% |
-| Trach, food firm limits kept but no preference pull | 0.081 | 52.4% | 2.00 | 0.0% |
+| Things left in shared space | -0.007 | 0.218 | 0.195 | 0.175 |
+| Light or laptop on late at night | 0.003 | 0.182 | 0.186 | 0.179 |
+| Early alarms and getting ready | -0.004 | 0.169 | 0.191 | 0.203 |
+| Music, videos or calls out loud before bedtime | -0.005 | 0.163 | 0.155 | 0.165 |
+| Friends coming over | 0.001 | 0.159 | 0.162 | 0.155 |
+| Using each other's things | 0.002 | 0.151 | 0.141 | 0.121 |
+| Food kept or eaten in the room | 0.003 | 0.151 | 0.116 | 0.109 |
+| Fan or AC setting | -0.001 | 0.111 | 0.120 | 0.111 |
+| Talking in the room after someone's asleep | 0.006 | 0.101 | 0.064 | 0.091 |
+| Cards: making plans | 0.004 | 0.042 | 0.022 | -0.023 |
+| Cards: sharing a room | -0.005 | 0.031 | 0.046 | 0.061 |
+| Cards: when something annoys you | -0.017 | 0.031 | 0.007 | 0.031 |
+| One interest (say, a sport) | 0.002 | -0.028 | -0.001 | 0.021 |
+| *Mean burden* |  | 1.89 | 1.90 | 1.95 |
+
+What the college could do about the strongest topic, "Things left in shared space" (chemistry off). Friction and firm-limit crossings are judged on everyone's full original answers, so switching a topic off shows its true cost.
+
+| Topic setting | Isolation index | Mean burden | Rooms crossing a firm limit |
+|---|---|---|---|
+| as it is | 0.218 | 1.89 | 0.0% |
+| switched off | 0.033 | 2.21 | 8.6% |
+| preference only, no firm limit | 0.220 | 1.88 | 0.3% |
+| firm limits only, no preference pull | 0.077 | 2.30 | 0.0% |
 
 ### 12.12 Off-policy evaluation against known truth (400 students, K = 5 drafts)
 
@@ -822,36 +838,36 @@ Logged: rules v1, one near-optimal draft at random. Each estimator predicts a ca
 
 | Candidate ruleset | Estimator | True disruption | Bias | RMSE |
 |---|---|---|---|---|
-| local change: fairness gamma 0.25 | Direct model | 12.9% | -3.5 pts | 3.9 pts |
-| local change: fairness gamma 0.25 | IPS | 12.9% | -3.8 pts | 5.3 pts |
-| local change: fairness gamma 0.25 | Self-normalised IPS | 12.9% | -3.5 pts | 4.2 pts |
-| local change: fairness gamma 0.25 | Doubly robust | 12.9% | -3.3 pts | 4.2 pts |
-| global change: robust scoring | Direct model | 12.0% | -1.2 pts | 2.4 pts |
-| global change: robust scoring | IPS | 12.0% | -9.5 pts | 9.6 pts |
-| global change: robust scoring | Self-normalised IPS | 12.0% | -2.6 pts | 4.9 pts |
-| global change: robust scoring | Doubly robust | 12.0% | -1.1 pts | 2.9 pts |
+| local change: fairness gamma 0.25 | Direct model | 14.8% | -3.2 pts | 3.5 pts |
+| local change: fairness gamma 0.25 | IPS | 14.8% | -3.6 pts | 3.8 pts |
+| local change: fairness gamma 0.25 | Self-normalised IPS | 14.8% | -3.3 pts | 3.5 pts |
+| local change: fairness gamma 0.25 | Doubly robust | 14.8% | -3.2 pts | 3.5 pts |
+| global change: robust scoring | Direct model | 13.7% | -1.3 pts | 2.3 pts |
+| global change: robust scoring | IPS | 13.7% | -10.9 pts | 11.0 pts |
+| global change: robust scoring | Self-normalised IPS | 13.7% | -4.9 pts | 5.6 pts |
+| global change: robust scoring | Doubly robust | 13.7% | -2.2 pts | 2.9 pts |
 
-*local change: fairness gamma 0.25*: overlap 92% of logged students, effective sample 248 of 312. *global change: robust scoring*: overlap 25% of logged students, effective sample 60 of 312.
+*local change: fairness gamma 0.25*: overlap 97% of logged students, effective sample 274 of 308. *global change: robust scoring*: overlap 32% of logged students, effective sample 82 of 308.
 
 ### 12.13 Scarce pools: severities vs. robust scoring (4 seeds, simulated world)
 
 | Pool | Disruption: rules v1 | …true severities | …robust scoring | Past true firm limit: rules v1 | …true severities | …robust scoring |
 |---|---|---|---|---|---|---|
-| rich pool: 600 students | 13.2% | 13.3% | 11.9% | 12.2% | 12.8% | 8.1% |
-| scarce pool: 120 students | 13.7% | 14.0% | 12.9% | 11.6% | 13.0% | 7.8% |
-| scarce pool: 120 students, firm limits x2 | 17.5% | 19.4% | 16.7% | 19.2% | 23.3% | 15.1% |
+| rich pool: 600 students | 14.9% | 15.2% | 14.3% | 12.0% | 12.9% | 9.4% |
+| scarce pool: 120 students | 16.9% | 17.0% | 15.3% | 12.8% | 13.7% | 8.1% |
+| scarce pool: 120 students, firm limits x2 | 21.4% | 20.5% | 20.1% | 20.4% | 20.1% | 15.8% |
 
-Plugging even the *true* outcome severities into the scoring weights makes tight pools worse: the optimiser trades comfort in one channel for rooms closer to someone's real dealbreaker in another. Robust scoring helps in every pool.
+Plugging the *true* outcome severities into the scoring weights moves disruption by -0.9 to +0.3 points, depending on the pool. Robust scoring moves it by -1.6 to -0.6 points.
 
 ### 12.14 Who lives well together: the price of chemistry (3 seeds × 1,000 students, two per room)
 
 | Placement | Rooms past a reported firm limit | Mean burden | Chemistry cost (lower is better) | Opposite wishes for closeness | Two strong leaders | Share an interest | Disruption (simulated) | Seconds |
 |---|---|---|---|---|---|---|---|---|
-| random pairs | 30.9% | 5.43 | 0.75 | 12.8% | 2.7% | 46.5% | 22.4% | 0 |
-| house rules only | 0.0% | 1.09 | 0.73 | 12.1% | 3.1% | 50.4% | 10.3% | 11 |
-| + chemistry x1 | 0.0% | 1.09 | 0.67 | 9.3% | 2.6% | 55.7% | 10.1% | 12 |
-| + chemistry x3 (product setting) | 0.0% | 1.15 | 0.56 | 6.9% | 1.7% | 67.9% | 10.1% | 12 |
-| + chemistry x6 | 0.0% | 1.27 | 0.46 | 3.1% | 1.5% | 77.9% | 10.4% | 11 |
+| random pairs | 34.3% | 5.64 | 0.73 | 12.8% | 2.7% | 51.5% | 23.9% | 0 |
+| house rules only | 0.0% | 1.33 | 0.74 | 11.0% | 3.3% | 48.7% | 11.5% | 16 |
+| + chemistry x1 (product setting) | 0.0% | 1.33 | 0.67 | 9.6% | 2.9% | 56.4% | 11.3% | 16 |
+| + chemistry x3 | 0.0% | 1.38 | 0.58 | 6.1% | 2.3% | 66.1% | 11.5% | 28 |
+| + chemistry x6 | 0.0% | 1.49 | 0.47 | 3.5% | 1.4% | 76.3% | 11.7% | 18 |
 
 All engine rows use robust scoring. Burden and disruption are over feasible rooms only, which flatters the random row. The simulated world has no notion of chemistry, so its disruption column can show harm but not benefit. Whether better chemistry on paper means better rooms is exactly what the trial (§10) has to test.
 
@@ -891,10 +907,11 @@ All engine rows use robust scoring. Burden and disruption are over feasible room
   - **Attribution:** which answer carries it. Before a real campus is measured nobody knows which habit goes with which group. So the benchmark tries every answer matching reads, with a fictional group that differs on that answer alone.
 
   **Measured (§12.11, 3 seeds of fictional students):**
-  - **BENCHFOOD**
-  - The cards and shared interests barely sort: between −0.04 and 0.06 at every setting of the chemistry term.
-  - Turning chemistry on moved most habit rows up by 0.00–0.05. The rise is no bigger at ×3 than at ×1, and with three seeds it is within the spread between cohorts, so we can't rule a small effect in or out.
-  - Switching off the topic with the highest index cuts the index but puts about 11% of rooms past a real limit on it. Keeping its firm limits and dropping its preference pull roughly halves the index with no limit crossed, for about 29% more everyday friction.
+  - **Any habit can sort a group that goes with it.** If a group really did differ this strongly on one habit, matching on that habit would sort it: with the product's settings the index runs from 0.06 (night-time talking) to 0.20 (things left out), against about 0 at random.
+  - **Food sorts no more than the other habits here, at 0.12.** Ranked like any other topic, the first version of the survey scored 0.18 on its own diet-linked group. That group was built differently, so the two aren't a clean before and after. On a real campus the link between diet and background may be much stronger than in this test, so watch this row first.
+  - The cards and shared interests barely sort: between −0.03 and 0.06 at every setting of the chemistry term.
+  - Turning chemistry on moved habit rows both up and down by up to 0.04. With three seeds that is within the spread between cohorts, so we can't rule a small effect in or out.
+  - Switching off the topic with the highest index cuts the index but puts about 9% of rooms past a real limit on it. Keeping its firm limits and dropping its preference pull cuts the index to about a third with no limit crossed, for about 22% more everyday friction.
 
   That trade-off is a college policy decision. Show it to them with these numbers; don't make it silently.
 

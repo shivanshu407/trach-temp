@@ -78,12 +78,14 @@ def scarcity_sections():
         rows.append([k, f"{100 * v['rules_v1']:.1f}%", f"{100 * v['oracle_severities']:.1f}%",
                      f"{100 * v['robust_scoring']:.1f}%", f"{100 * f['rules_v1']:.1f}%",
                      f"{100 * f['oracle_severities']:.1f}%", f"{100 * f['robust_scoring']:.1f}%"])
+    sev = [100 * (v["oracle_severities"] - v["rules_v1"]) for v in S.values()]
+    rob = [100 * (v["robust_scoring"] - v["rules_v1"]) for v in S.values()]
     return ["### 12.13 Scarce pools: severities vs. robust scoring (4 seeds, simulated world)\n",
             table(["Pool", "Disruption: rules v1", "…true severities", "…robust scoring",
                    "Past true firm limit: rules v1", "…true severities", "…robust scoring"], rows),
-            "\nPlugging even the *true* outcome severities into the scoring weights makes tight pools "
-            "worse: the optimiser trades comfort in one channel for rooms closer to someone's real "
-            "dealbreaker in another. Robust scoring helps in every pool.\n"]
+            f"\nPlugging the *true* outcome severities into the scoring weights moves disruption by "
+            f"{min(sev):+.1f} to {max(sev):+.1f} points, depending on the pool. Robust scoring moves it by "
+            f"{min(rob):+.1f} to {max(rob):+.1f} points.\n"]
 
 
 def chemistry_sections():
@@ -238,8 +240,8 @@ def main():
     eo = RES.get("exploration")
     if eo:
         md.append("### 12.7 Exploration: diverse near-optimal drafts\n")
-        md.append(table(["Draft", "Objective", "vs. optimum", "Rooms shared with optimum"],
-                        [[i + 1, c, f"{100 * (c - eo['costs'][0]) / eo['costs'][0]:+.2f}%",
+        md.append(table(["Draft", "Objective", "vs. optimum", "Students placed", "Rooms shared with optimum"],
+                        [[i + 1, c, f"{100 * (c - eo['costs'][0]) / eo['costs'][0]:+.2f}%", eo["placed"][i],
                           "—" if i == 0 else f"{100 * eo['room_overlap_with_optimum'][i - 1]:.1f}%"]
                          for i, c in enumerate(eo["costs"])]))
         md.append(f"\nAll drafts are within ε = {int(100 * eo['epsilon'])}% of the first (negative = slightly better: "
