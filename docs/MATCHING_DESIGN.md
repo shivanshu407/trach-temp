@@ -1,6 +1,6 @@
 # Trach — Direction for the Roommate Matching System
 
-**Status:** Direction v1 · **Scope:** first-year hostel placement for colleges (India first), doubles and triples · **Evidence:** a small reference engine (`trach/`, `tests/`, `bench/`) exists only to test the claims below on fictional students. It is not the product.
+**Status:** Direction v1 · **Scope:** first-year hostel placement for colleges (India first), doubles and triples · **Evidence:** a small reference engine (`trach/`, `tests/`, `bench/`) tests the claims below on fictional students. A first product built on it (`trach/product/`, `web/app/`) is described in §19. No real student has been placed with either.
 
 > **Thesis.** A roommate match is not a personality score. It is a *forecast of whether a specific room can agree on a small set of house rules that everyone can live with.* So we measure behaviour, tolerance and willingness to change separately; we score each room by simulating that agreement; we optimise the whole hostel at once under real inventory; and we build the product so that every intake makes the next one measurably better. Every claim in this document is either backed by the reference engine's benchmarks (§12), a cited source, or explicitly marked as a hypothesis to test.
 
@@ -51,7 +51,7 @@ The simulations in §12.9–12.10 changed the order of priorities in an earlier 
 
 **Deliberately not on the roadmap:**
 
-- Personality-similarity scoring.
+- Scoring how *alike* two personalities are. §19.4 adds a small, bounded term for who lives well together, based on fit between roles and wishes. It comes after house rules and firm limits.
 - Showing students a compatibility percentage.
 - Chat or social features before move-in.
 - Building a housing ERP.
@@ -88,6 +88,7 @@ Solving the hostel is already provably near-optimal and takes seconds. So every 
 16. [Roadmap, exit criteria and team](#16-roadmap-exit-criteria-and-team)
 17. [Risk register](#17-risk-register)
 18. [Open decisions](#18-open-decisions)
+19. [The product: deck, report and chemistry](#19-the-product-deck-report-and-chemistry)
 
 ---
 
@@ -222,7 +223,7 @@ Every student answers strategically to some extent. We design so that honest ans
 
 - **Firm-limit budget (max 3).** If firm limits were free, declaring everything firm would be weakly dominant: it only removes candidates who might bother you, and the cost (fewer options) is invisible. A budget forces a real trade-off. Students who need more go to the staff path.
 - **Commitments are public.** "I can change to lights-off by 23:30" appears, in the student's own words, in the roommate agreement both people see after matching. Cheap talk becomes a promise to a real person.
-- **No scores, no types shown.** Students never see a compatibility number or a personality label, so there is no "right" profile to aim for.
+- **No compatibility score, and no type before the answers are in.** Students never see a compatibility number. *Changed in §19.3:* after submitting, a student sees a private report named after one of eight room objects. It appears only once the answers are locked, neither the college nor the roommate sees it, and no type is written as better. Students can still tell each other about it, so a later student may arrive with a favourite in mind. §19.6 says how to check.
 - **Say plainly that lying hurts you.** *"If you describe a tidier version of yourself, you'll be matched with someone who expects that person."*
 - **Consistency checks.** Lights-off time vs. alarm time vs. class timetable; tolerance vs. own behaviour (people who do X but reject X in others get a gentle confirm screen, not a penalty).
 - **Friend collusion.** Friends will coordinate answers to be roomed together. If the college allows it, offer **mutual requests** explicitly, so gaming becomes unnecessary. Near-identical answer vectors submitted minutes apart are flagged for the warden, never auto-penalised.
@@ -241,8 +242,8 @@ Every student answers strategically to some extent. We design so that honest ans
   Each topic runs behaviour → tolerance ruler → promise, with its scene line shown once. Chapters, and the room that fills in (bed, desk, shelf, fan, key), depend only on which topic the student is on, never on their answers (tested). The completion card follows the same order: one line per topic, with details on tap. Measured length is unchanged from the old grouped order (~31 screens, ~6 min).
 - **Story as wrapper, not as measurement.** The day-in-the-dorm story is the frame. Each scene ends in one **anchored behavioural item** with options of equal visual weight. Scenes never ask "what would you do" in hypotheticals where the honest answer is unknowable; they ask what you usually do, then what you'd accept.
 - **Anchoring vignettes** for the few unavoidably subjective items (e.g. "how tidy"): students rate two fixed vignettes ("Arjun leaves clothes on the chair for 2–3 days") so we can calibrate each student's personal scale (King, Murray, Salomon & Tandon, *APSR* 2004).
-- **Personality** (Big Five, BFI-2 facets) inspires scenes, especially for conflict style ("raises things directly / hints / avoids"), guest notice and borrowing. Conflict style is **not** a matching input in v1. It drives the agreement prompts and check-in priority (§11). The evidence for trait matching is mixed; we treat it as a hypothesis to test offline (§9), not as a matching input.
-- **Interests** (anime, cricket, games, books…) are a final tiebreaker and a conversation starter, never a reason to place or separate.
+- **Personality** (Big Five, BFI-2 facets) inspires scenes, especially for conflict style ("raises things directly / hints / avoids"), guest notice and borrowing. This survey's conflict-style answer is **not** a matching input. It drives the agreement prompts and check-in priority (§11). *Changed in §19.4:* the product also asks a separate deck, and three of its relational traits (making plans, closeness, speaking up) enter matching with a small, bounded weight. The evidence for trait matching is mixed, so this is a prior to test, not a finding. The engine's default leaves it off (`ScoringConfig.chemistry = 0`).
+- **Interests** (anime, cricket, games, books…) are a conversation starter. In the reference engine they only break ties. In the product they are a small part of chemistry (§19.4): they can tip a choice between rooms that already work, never excuse a crossed limit.
 
 ### 4.6 Instrument validation (before any real placement)
 
@@ -340,7 +341,7 @@ It is a rule-based comparison of stated answers, not a probability and not a pre
 1. **Hard constraints**: room capacities and eligibility, firm limits, locked placements, staff accommodations.
 2. **Coverage**: maximise students placed in complete rooms.
 3. **Friction with fairness**: minimise $\sum_i \varphi(B_i)$ + risk/review penalties.
-4. **Tiebreak**: shared interests, then stable ordering (determinism).
+4. **Tiebreak**: shared interests, then stable ordering (determinism). With chemistry on (the product, §19.4), shared interests count inside step 2 instead, with a bounded weight.
 
 ### 6.2 The fairness knob
 
@@ -442,6 +443,8 @@ Building it exposed engine gaps that are now fixed: precise blocked reasons, cap
 Every edit captures a reason code: personal knowledge, accommodation, request, disagree with suggestion, other. The **override rate by reason** is a primary product metric. A rising "disagree" rate is the earliest warning that the rules are wrong.
 
 ### 8.3 Room card (warden view)
+
+> *Changed in §19.5.* This is the reference engine's card, which names students. The product shows staff less: rooms, house rules, topics to talk about and a room-level comfort word, never who changes, who adapts or whose limit it is. The same goes for the named blockers in §8.1 and §8.1a.
 
 - **Fits**: topics where everyone is already aligned.
 - **Commitments**: who agreed to change what ("Aman: lights off by 00:30, moves 1 level").
@@ -577,7 +580,7 @@ Research says roommates adapt, and communication and responsiveness predict rela
    - The room's house rules are then **re-proposed** from the corrected profiles and re-accepted in the app.
    - Rooms with conflict-avoiders and open issues are prioritised for a warden or RA check-in.
    - In simulation, re-agreement cut recurring disruption and firm-limit crossings more than any change to the matching algorithm (§12.9).
-   - Roommate reports are shown to staff and the engine only, never to the roommate, and only as topic-level corrections, never verbatim.
+   - Roommate reports go to the engine only. Staff see that a room needs attention and which house rules could change, not who reported what (§19.5). The roommate never sees the report, but may guess where a new rule came from.
 3. **"Something's wrong" button**: private, routes to housing staff with a mediation script. Safety and serious concerns bypass matching entirely and go straight to staff, with crisis resources shown.
 4. **Swap exchange** (`trach/ops.py`):
    - Students wanting to move, plus volunteers, enter a pool. The engine finds **swap cycles** (A→B's bed, B→C's, C→A's) using the *corrected* week-2 profiles.
@@ -900,6 +903,8 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 
 ## 14. Platform engineering
 
+*This is the target for many colleges at once. The first product is deliberately smaller: one process and one SQLite file per college (`docs/DEPLOY.md`).*
+
 | Concern | Decision |
 |---|---|
 | Frontend | Student PWA (mobile-first, offline-tolerant, multilingual) + warden console (desktop). Built with the `frontend-design` skill as agreed |
@@ -967,11 +972,122 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 
 ## 18. Open decisions
 
-1. **Student completion screen.** *Recommendation:* show a **room-preference summary with an edit option** ("Here's what we understood: lights off ~00:30; firm limit: no non-veg in room; you can move lights-off earlier by an hour"). It doubles as a data-quality check (students catch misreadings) and sets the expectation that the answers become house rules. Then a simple confirmation with dates. Avoid an example pairing: it invites gaming and creates expectations we can't control.
+1. **Student completion screen.** *Decided in §19:* the product shows this summary and lets students fix it, then opens the private report. The original recommendation, for the summary: show a **room-preference summary with an edit option** ("Here's what we understood: lights off ~00:30; firm limit: no non-veg in room; you can move lights-off earlier by an hour"). It doubles as a data-quality check (students catch misreadings) and sets the expectation that the answers become house rules. Then a confirmation with dates. Avoid an example pairing: it invites gaming and creates expectations we can't control.
 2. **Mutual friend requests**: allow, cap, or disallow? A per-college policy; we default to *allowed if both request and the room is feasible*.
 3. **Fairness default γ**: start at 0.125; revisit after the first outcomes.
 4. **Exploration ε**: 2% in the trial. Disclose in the college agreement that placements are chosen among equally good options at random.
 5. **Which partner colleges** for the 2–3-college trial: drives languages and integrations.
+
+
+---
+
+## 19. The product: deck, report and chemistry
+
+### 19.1 What the product adds
+
+`trach/product/` turns the engine into one college's intake: student list, private links, survey, matching, approval, publishing and a two-week check-in. It uses the engine's scoring, limits and warden checks as they are, with robust scoring on. It adds three things for students and one for matching:
+
+- a **deck** of 26 this-or-that cards and 4 Saturday picks after the room survey (§19.2);
+- a **private report** at the end (§19.3);
+- a **PIN**, so that holding a link isn't enough to read the answers (§19.5);
+- a **chemistry** term for who lives well together (§19.4).
+
+The room survey takes about 6 minutes and the deck about 3, both estimated from seconds per screen. No real student has been timed.
+
+### 19.2 The deck
+
+**The problem.** People answer the way they think a judge would like. A card fails if one side sounds nicer, more mature or more "correct".
+
+**The rules for a card** (`trach/persona/content.py`):
+
+- Both sides are ends of the *same* trait, and both are someone you'd be glad to know. Two ends of one trait keep scores comparable between students. Choosing between two different traits would only rank traits within one student.
+- Concrete moments in a hostel, in easy English. Reasons, if any, go on both sides or neither.
+- Every trait has as many "+" ends on the left as on the right, within one, so always tapping the same side scores close to zero.
+- Nothing about health, mood, religion, caste, region, language, money or gender.
+
+| Trait | Ends | Cards | Used for matching |
+|---|---|---|---|
+| Making plans | goes with the flow / takes the lead | 5 | yes |
+| Sharing a room | own space / open door | 5 | yes |
+| When something annoys you | lets it settle / says it early | 4 | yes |
+| Recharging | in the quiet / around people | 4 | report only |
+| Getting things done | as it comes / by plan | 4 | report only |
+| Finding things out | goes deep / goes wide | 4 | report only |
+
+The Saturday picks offer one activity for each of Holland's six interest types. They feed career directions in the report and nothing else.
+
+**Careless answers.** A deck answered almost entirely in one spot, or faster than anyone could read it, counts for a quarter in matching. An unfinished one counts in proportion. Neither is shown to anyone.
+
+**Version 1.1** reworded 22 of the 26 cards after a desk review. The common faults were one side carrying the good reason, a caring or tidy side that sounded like the right answer, idioms, and settings that brought in something else: exams, a late night out (hostel curfews differ, often by gender), new food (diet), or a roommate's mood. A desk review finds obvious faults. It doesn't show that the sides are equally attractive (§19.6).
+
+### 19.3 The report
+
+After submitting, the student sees which of eight room objects their answers lean towards, six traits, strengths and their flip sides, small things to try, what a roommate would notice, and career directions.
+
+**What it may say:** what the answers lean towards. Each strength has a flip side, and no type is written as better. **What it may not say:** a talent, a diagnosis, a fact about other people, or a prediction about a career. The student is told it describes today's answers and is not a psychological test.
+
+**What it is for.** Enjoyment and finishing the survey. In a randomised trial inside a study of older adults in Berlin, personal feedback on Big Five answers raised satisfaction with the survey, while response behaviour differed only modestly ([Kühne & Kroh, 2018](https://www.diw.de/de/diw_01.c.774248.de/s_9651.html)). So the report is **not** proven to make answers honest, and we don't claim it. For honesty we rely mainly on cards without a good side, the promise that no one at the college reads the answers, and saying plainly that a flattering answer gets you the wrong roommate. Those are design choices too, still to be tested.
+
+**Known limit.** The eight objects come from the sign of three scores, so two students with nearly the same answers can get different objects, and a middling score still gets an end. That is acceptable for a private keepsake. It is one reason the matcher never uses the object, only the scores.
+
+### 19.4 Chemistry: who lives well together
+
+House rules answer "can these two share a room without wearing each other down?". Chemistry chooses among the rooms that pass (`trach/chemistry.py`):
+
+| Part | Preferred | Weight | Evidence, honestly |
+|---|---|---|---|
+| Making plans | one leads, one follows | 1.0 | Some, small and correlational |
+| Closeness | both want the same amount | 1.25 | Some, indirect |
+| Speaking up | not both silent | 0.5 | Our judgement |
+| Interests | something in common, more if it's rare | 0.75 | Weak: helps a first conversation |
+
+**The research.**
+
+- [Ansell, Kurtz & Markey (2008)](https://pure.psu.edu/en/publications/gender-differences-in-interpersonal-complementarity-within-roomma/) studied 60 same-sex roommate pairs, 30 of women and 30 of men. For both, pairs closer to complementary on dominance were more cohesive. Women reported more complementarity than men.
+- [Markey & Kurtz (2006)](https://pubmed.ncbi.nlm.nih.gov/16738024) followed 102 roommate pairs. Their behaviour styles were not complementary at week 2 but strongly were by week 15: opposite on dominance, similar on warmth. This cuts both ways. It says complementary styles are where settled pairs end up, but also that many **grow into it without being matched**.
+- In a [survey of 503 residents of one US university](https://prsg.wiscweb.wisc.edu/wp-content/uploads/sites/1209/2019/09/Roommate-hassles.pdf) (Niu & Brown, a 2016 newsletter), the most common sources of conflict were personal space, sleep schedules, noise and cleanliness. Students also wanted different things: some a close companion, others someone who stays out of the way. That supports putting friction first and matching on the wish for closeness.
+
+**What this doesn't show.** None of these studies assigned roommates by personality and measured what happened. The samples are small and from the US, and they measured behaviour or ratings by roommates, not our cards. "Closeness" here is a wish about the room, which is related to warmth but isn't the same thing. The weights are our judgement until there are outcomes.
+
+**Limits on its power.** Each part is between 0 and 1, so chemistry is worth at most 3.5 compromise units per room, times a multiplier. Firm limits are constraints, not costs, so no amount of chemistry can buy a crossed one. The product uses a multiplier of 3.
+
+**What it costs on fictional students (§12.14).** With house rules only, no room crossed a reported limit and mean burden was 1.09. At the product setting, still none crossed one and burden was 1.15. Pairs with opposite wishes for closeness fell from 12.1% to 6.9%, pairs of two strong leaders from 3.1% to 1.7%, and pairs sharing an interest rose from 50.4% to 67.9%. This shows the optimiser does what it's told, cheaply. The simulated world knows nothing about chemistry, so it says nothing about whether real rooms get better.
+
+### 19.5 Product and privacy rules
+
+All of these are enforced on the server, in `trach/product/pages.py` and `service.py`. The browser is never trusted to hide something.
+
+| Who | Sees | Never sees |
+|---|---|---|
+| The student | their answers (until sent, and as a report after), report, own promises | anyone else's |
+| The roommate | first name, interests both picked, house rules, topics to talk about | answers, traits, report, who caused a rule |
+| Staff | who has finished, rooms, house rules, topics, a room-level comfort word, help messages and requests to move | answers, traits, report, burden per student, whose limit blocks a change |
+
+- **The PIN.** Staff hold the links, so the student locks their answers with a PIN. Wrong tries soon cost a growing wait, up to a day, because four digits alone are easy to guess by machine. Replacing a link never opens old answers: an unfinished survey starts again, and a finished one stays in use with its report shut.
+- **Consent first.** A student can say no and still gets a room. Under 18, answers aren't used until the office records a guardian's permission.
+- **Small rooms leak a little.** In a room for two, a house rule you didn't need was probably needed by the other person. Staff can also learn something by trying swaps. A blocked swap says only that no house rules work for that room, never which topic or person, but we can't remove this entirely.
+- **Someone runs the server.** The answers are readable in the database file. The promise covers the product's screens and downloads; `docs/DEPLOY.md` covers the machine.
+- **Erasing.** One action at the end of the year removes answers, reports, check-ins and help messages. Backups must be deleted by hand.
+- **Law.** India's DPDP Rules, 2025 need a lawyer's reading before launch (§13.1). Guardian permission is built in; whether a recorded tick is *verifiable* consent is a legal question.
+- **Names.** `web/roomverse` uses Spider-Verse style names and looks. Don't sell it as it is. The product uses only its survey logic.
+
+### 19.6 What must be tested with real students first
+
+Everything about the deck is a design intent until these are done. The bars are starting proposals; fix them before looking at the data.
+
+| Question | Test | Bar |
+|---|---|---|
+| Does one side look better? | 60 or more students rate each side alone: "how good would it look to pick this?" Add "answer to impress the warden" against "answer for yourself" | Small gap between sides (under 0.3 SD), and little shift under "impress". Rewrite any card that fails |
+| Do both sides read as intended? | 20 to 30 interviews, including students from small towns and from schools that don't teach in English: "say this in your own words" | No card misread by more than 1 in 5 |
+| Do cards of a trait belong together? | Item analysis with 300 or more students, for women's and men's hostels separately | Each card moves with its trait. Four or five short cards give modest reliability, so report it honestly |
+| Are scores stable? | Same deck again after two weeks | Test–retest of 0.7 or more for the three matching traits; otherwise lower their weight |
+| Do others see the same thing? | At week 6, the roommate rates the same three traits | Clearly positive agreement; if not, drop the trait from matching |
+| Does the report change answers? | Random half are told about it at the start, half only at the end | Compare finishing, enjoyment and agreement with roommates. Also ask if they had heard about a type and wanted it |
+| Is the report fair? | Ask students which lines felt wrong, judging or true of everyone. Give some a report meant for someone else | Their own report should be recognised more often. Cut lines that fit everyone |
+| Does chemistry sort people by background? | Re-run the segregation audit (§13.3) with chemistry on. Interests can stand in for background, and §12.11 was measured without chemistry | No rise beyond the threshold agreed with the college |
+| Does chemistry help? | In the trial (§10), chemistry on against off | Fewer recurring disruptions or better-rated rooms. If not, set it to 0 and keep the house rules |
+
+Until the first four are done, the honest description is: *a promising questionnaire that hasn't been validated*.
 
 ---
 
@@ -990,3 +1106,7 @@ Previous draft's sources remain relevant: Niu & Brown (2023); Li et al. (2022); 
 - Albuja, A., Gaither, S., Sanchez, D. & Nixon, J. (2024). Testing intergroup contact theory through a natural experiment of randomized college roommate assignments in the United States. *JPSP* 127(2), 277–290.
 - Huangfu, Q. & Hall, J. (2018). Parallelizing the dual revised simplex method. *Math. Prog. Computation* (HiGHS).
 - Digital Personal Data Protection Act, 2023 (India) and the DPDP Rules, 2025.
+- Ansell, E. B., Kurtz, J. E. & Markey, P. M. (2008). Gender differences in interpersonal complementarity within roommate dyads. *Personality and Social Psychology Bulletin* 34(4), 502–512.
+- Markey, P. M. & Kurtz, J. E. (2006). Increasing acquaintanceship and complementarity of behavioral styles and personality traits among college roommates. *Personality and Social Psychology Bulletin* 32(7), 907–916.
+- Niu, A. & Brown, B. B. (2016). *Highlights* (newsletter on roommate hassles). Peer Relations Study Group, University of Wisconsin–Madison.
+- Kühne, S. & Kroh, M. (2018). Personalized feedback in web surveys: does it affect respondents' motivation and data quality? *Social Science Computer Review* 36(6), 744–755.

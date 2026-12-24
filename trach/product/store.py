@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import sqlite3
 import threading
@@ -22,12 +23,13 @@ CREATE TABLE IF NOT EXISTS hostels (id INTEGER PRIMARY KEY, name TEXT NOT NULL U
 CREATE TABLE IF NOT EXISTS rooms (id INTEGER PRIMARY KEY, hostel_id INTEGER NOT NULL REFERENCES hostels(id) ON DELETE CASCADE,
     number TEXT NOT NULL, capacity INTEGER NOT NULL CHECK (capacity IN (2, 3)), UNIQUE (hostel_id, number));
 CREATE TABLE IF NOT EXISTS students (
-    id INTEGER PRIMARY KEY, roll TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, roll TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL,
     hostel_id INTEGER NOT NULL REFERENCES hostels(id), token TEXT NOT NULL UNIQUE,
     stage TEXT NOT NULL DEFAULT 'invited' CHECK (stage IN ('invited','started','submitted','opted_out')),
     guardian TEXT NOT NULL DEFAULT 'not_needed' CHECK (guardian IN ('not_needed','pending','confirmed')),
     consent TEXT, seed INTEGER NOT NULL, progress TEXT, record TEXT, submitted_at TEXT,
     pin_salt BLOB, pin BLOB,                                -- the student's own PIN: a link alone doesn't open answers
+    pin_fails INTEGER NOT NULL DEFAULT 0, pin_wait REAL NOT NULL DEFAULT 0,     -- wrong tries, and when the next is allowed
     sealed INTEGER NOT NULL DEFAULT 0);                     -- 1: the office replaced the link, so the report stays shut
 CREATE TABLE IF NOT EXISTS devices (token_hash TEXT PRIMARY KEY, student_id INTEGER NOT NULL
     REFERENCES students(id) ON DELETE CASCADE);
@@ -45,6 +47,7 @@ CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, at TEXT NOT NULL, act
     action TEXT NOT NULL, detail TEXT NOT NULL);
 """
 LOGIN_HOURS = 12
+_SCRYPT = threading.Semaphore(4)       # 16 MB and a CPU core each: a flood of logins must not take the machine
 
 
 def now() -> str:
@@ -52,18 +55,25 @@ def now() -> str:
 
 
 def scrypt(password: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32)
+    with _SCRYPT:
+        return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32)
 
 
 class Store:
     def __init__(self, path: str = ":memory:"):
         self.lock = threading.RLock()
+        if path != ":memory:":
+            os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))      # answers: nobody else on the machine
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.execute("PRAGMA journal_mode = WAL")
         self.db.execute("PRAGMA secure_delete = ON")       # erased answers are overwritten, not just unlinked
         self.db.executescript(SCHEMA)
+        have = {r["name"] for r in self.db.execute("PRAGMA table_info(students)")}
+        for col, kind in (("pin_fails", "INTEGER"), ("pin_wait", "REAL")):          # databases made before these existed
+            if col not in have:
+                self.db.execute(f"ALTER TABLE students ADD COLUMN {col} {kind} NOT NULL DEFAULT 0")
         self._depth = 0
 
     @contextmanager
@@ -81,11 +91,11 @@ class Store:
             self._depth = 1
             try:
                 yield self
-            except BaseException:
-                self.db.execute("ROLLBACK")
-                raise
-            else:
                 self.db.execute("COMMIT")
+            except BaseException:
+                if self.db.in_transaction:      # a failed COMMIT (full disk) must not leave it open
+                    self.db.execute("ROLLBACK")
+                raise
             finally:
                 self._depth = 0
 

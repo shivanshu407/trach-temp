@@ -32,7 +32,9 @@ STARTERS = {
 
 
 def first_name(name: str) -> str:
-    return name.split()[0] if name.split() else name
+    """The first word that isn't just an initial ("S. Karthik" -> "Karthik")."""
+    words = name.split()
+    return next((w for w in words if len(w) > 1 and not w.endswith(".")), words[0] if words else name)
 
 
 def rules_for(norms) -> list[dict]:
@@ -94,12 +96,12 @@ def why_lines(scorer: Scorer, group: tuple[int, ...]) -> list[dict]:
         return out + [{"label": "Personality", "text": "Not enough answers to say"}]
     p = scorer.chemistry(idx)
     grade = lambda v, a, b, c_: a if v < 0.06 else b if v < 0.25 else c_  # noqa: E731
-    out.append({"label": "Closeness", "text": grade(float(p.close[0]), "Both want the same kind of roommate",
+    out.append({"label": "Closeness", "text": grade(float(p.close[0]), "Same idea of how close to be",
                                                     "Similar idea of how close to be", "Different ideas of how close to be")})
     out.append({"label": "Making plans", "text": grade(float(p.steer[0]), "A natural lead-and-follow balance",
-                                                       "Reasonably balanced", "Both pull the same way, so decisions may need care")})
+                                                       "Reasonably balanced", "Decisions may need care")})
     out.append({"label": "Speaking up", "text": "Someone will raise issues early" if p.voice[0] < 0.1 else
-                "Both tend to stay quiet, so check in early"})
+                "Small issues may go unsaid, so check in early"})
     n = len(shared_interests(scorer.c.interests, group, scorer._bits))
     out.append({"label": "In common", "text": f"{n} shared interest{'s' * (n != 1)}" if n else "No shared interests picked"})
     return out
@@ -109,22 +111,23 @@ _TOPIC = re.compile("|".join(re.escape(t.label) for t in TOPICS))
 
 
 def neutral_reasons(reasons: list[str], safe: dict[str, str]) -> list[str]:
-    """Why an edit is blocked, for staff: the topics that clash, not whose limit it is.
+    """Why an edit is blocked, for staff. Never names a topic: trying one student against a few
+    rooms and reading which topic keeps coming back would spell out that student's limits.
     ``safe`` maps engine ids to roll numbers for the messages that aren't about answers."""
-    topics, out = [], []
+    clash, out = False, []
     for r in reasons:
-        hit = _TOPIC.search(r)
-        if hit:
-            if hit.group(0) not in topics:
-                topics.append(hit.group(0))
+        if _TOPIC.search(r):
+            clash = True
         elif r.startswith("OK"):
             continue
         elif "unknown answers" in r:
             out.append("Only works if unanswered questions turn out fine")
+        elif m := re.fullmatch(r"(.+) would have 1 students; .*", r):
+            out.append(f"{m[1]} would be left with one student. Swap two students instead")
         else:
             for a, b in safe.items():
                 r = r.replace(a, b)
             out.append(r[0].upper() + r[1:])
-    if topics:
-        out.insert(0, "No house rule works for this room on: " + ", ".join(t.lower() for t in topics))
+    if clash:
+        out.insert(0, "No set of house rules would work for everyone in the new room")
     return out

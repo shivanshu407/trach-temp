@@ -6,6 +6,7 @@ cookie is HttpOnly and SameSite=Strict.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import mimetypes
 import re
@@ -24,36 +25,43 @@ from .service import Service
 WEB = Path(__file__).resolve().parents[2] / "web"
 ROOTS = {"app": WEB / "app", "engine": WEB / "roomverse" / "js"}      # /static/<root>/...
 ENGINE_FILES = {"game.js"}
-MAX_BODY = 2_000_000
+MAX_BODY, BODY_SECONDS = 2_000_000, 30
+MAX_CONNECTIONS = 600
+PUBLIC = {".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".webp", ".ico", ".woff2", ".txt"}
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 COOKIE, DEVICE = "trach_staff", "trach_me"
 
 
 class Limiter:
-    """At most ``n`` failures per key in ``window`` seconds."""
+    """At most ``n`` tries per key in ``window`` seconds. A try counts before it is checked, so a
+    burst can't slip through; ``forget`` a key when the try was good."""
 
-    def __init__(self, n: int = 8, window: float = 900):
-        self.n, self.window, self.hits, self.lock = n, window, {}, threading.Lock()
+    def __init__(self, n: int, window: float = 900, keys: int = 10_000):
+        self.n, self.window, self.keys, self.hits, self.lock = n, window, keys, {}, threading.Lock()
 
-    def blocked(self, key: str) -> bool:
+    def allow(self, key: str) -> bool:
         with self.lock:
             t = time.monotonic()
-            self.hits = {k: v for k, v in ((k, [x for x in v if t - x < self.window]) for k, v in self.hits.items()) if v}
-            return len(self.hits.get(key, ())) >= self.n
+            mine = [x for x in self.hits.pop(key, ()) if t - x < self.window]
+            ok = len(mine) < self.n
+            self.hits[key] = mine + [t] if ok else mine     # re-added last: the dict stays oldest first
+            while len(self.hits) > self.keys:
+                del self.hits[next(iter(self.hits))]
+            return ok
 
-    def fail(self, key: str) -> None:
+    def forget(self, key: str) -> None:
         with self.lock:
-            self.hits.setdefault(key, []).append(time.monotonic())
+            self.hits.pop(key, None)
 
 
 def make_handler(svc: Service, base_url: str = "", secure: bool = False):
-    limiter = Limiter()
+    per_login, per_address, per_user = Limiter(8), Limiter(60), Limiter(200)
 
     class Handler(BaseHTTPRequestHandler):
         server_version, sys_version = "Trach", ""
         protocol_version = "HTTP/1.1"
-        timeout = 60
+        timeout = 30                        # an idle or stalled connection is dropped
 
         def log_message(self, *a):          # request lines hold private links: never log them
             pass
@@ -86,19 +94,26 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
         # -------------------------------------------------------- input
 
         def _body(self) -> dict:
-            try:
-                n = int(self.headers.get("Content-Length") or 0)
-            except ValueError:
-                n = -1
-            if not 0 <= n <= MAX_BODY:
+            size = self.headers.get("Content-Length") or "0"
+            if self.headers.get("Transfer-Encoding") or not re.fullmatch(r"[0-9]{1,12}", size):
+                self.close_connection = True
+                raise ApiError(411, "Send the length of the request")
+            n = int(size)
+            if n > MAX_BODY:
                 self.close_connection = True
                 raise ApiError(413, "That's too large to send at once")
-            raw = self.rfile.read(n)
+            raw, end = b"", time.monotonic() + BODY_SECONDS
+            while len(raw) < n:
+                part = self.rfile.read1(min(n - len(raw), 65536))
+                if not part or time.monotonic() > end:
+                    raise TimeoutError("the body didn't arrive in time")
+                raw += part
             if (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/json":
                 raise ApiError(415, "Send JSON")
             try:
-                data = json.loads(raw or b"{}")
-            except ValueError:
+                data = json.loads(raw or b"{}", parse_constant=_no_constant)
+                json.dumps(data, ensure_ascii=False).encode()       # half an emoji can't be stored
+            except (ValueError, RecursionError):
                 raise ApiError(400, "That request couldn't be read") from None
             if not isinstance(data, dict):
                 raise ApiError(400, "That request couldn't be read")
@@ -112,6 +127,21 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                 return ""
             return c[name].value if name in c else ""
 
+        def _address(self) -> str:
+            """Who is calling. Behind the TLS proxy that an https base address implies, that is the last
+            X-Forwarded-For entry (the one our proxy added), and only when a nearby machine sends it."""
+            peer = self.client_address[0]
+            try:
+                near = ipaddress.ip_address(peer)
+                if secure and (near.is_loopback or near.is_private):
+                    said = (self.headers.get_all("X-Forwarded-For") or [""])[-1].split(",")[-1].strip()
+                    near = ipaddress.ip_address(said) if said else near
+                if near.version == 6:           # one home or office has a whole /64
+                    near = near.ipv4_mapped or ipaddress.ip_network((near, 64), strict=False)
+                return str(near)
+            except ValueError:
+                return peer
+
         def _staff(self) -> str:
             user = svc.s.login_user(self._cookie())
             if not user:
@@ -124,9 +154,14 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
         # -------------------------------------------------------- routing
 
         def _run(self, method: str):
-            url = urlparse(self.path)
-            path = unquote(url.path)
+            if method != "POST" and (self.headers.get("Content-Length", "0") != "0" or self.headers.get("Transfer-Encoding")):
+                self.close_connection = True        # an unread body must not be taken for the next request
             try:
+                try:
+                    url = urlparse(self.path)
+                    path = unquote(url.path)
+                except ValueError:
+                    raise ApiError(404, "Not found") from None
                 if path.startswith("/api/"):
                     body = self._body() if method == "POST" else {}
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -136,6 +171,7 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                         return self._office(method, path[len("/api/staff/"):], body, q)
                     raise ApiError(404, "Not found")
                 if method != "GET":
+                    self.close_connection = True
                     raise ApiError(405, "Not allowed")
                 self._page(path)
             except ApiError as e:
@@ -144,7 +180,8 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                 self.close_connection = True
             except Exception:  # noqa: BLE001
                 traceback.print_exc(file=sys.stderr)
-                svc._hostels.clear()        # reload drafts from storage rather than trust half-done work
+                with svc.s.lock:
+                    svc._hostels.clear()    # reload drafts from storage rather than trust half-done work
                 self._json(500, {"error": "Something went wrong on our side. Please try again."})
 
         def do_GET(self):
@@ -168,8 +205,12 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
             m = re.fullmatch(r"/static/(app|engine)/(.+)", path)
             if m:
                 root = ROOTS[m[1]].resolve()
-                f = (root / m[2]).resolve()
-                if root in f.parents and f.is_file() and (m[1] == "app" or f.name in ENGINE_FILES):
+                try:
+                    f = (root / m[2]).resolve()
+                    ok = root in f.parents and f.is_file()
+                except (ValueError, OSError):       # a NUL byte, an endless name
+                    ok = False
+                if ok and f.suffix in PUBLIC and (m[1] == "app" or f.name in ENGINE_FILES):
                     return self._file(f, "public, max-age=604800" if f.suffix == ".woff2" else "no-cache")
             raise ApiError(404, "Not found")
 
@@ -180,18 +221,13 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
             keep = lambda key: {"Set-Cookie": f"{DEVICE}={key}; Path=/api/s/{token}; HttpOnly; SameSite=Strict; "  # noqa: E731
                                               f"Max-Age=31536000" + ("; Secure" if secure else "")}
             if (method, action) == ("POST", "unlock"):
-                if limiter.blocked(token):
-                    raise ApiError(429, "Too many tries. Wait 15 minutes and try again.")
                 key = svc.unlock(token, b.get("pin"))
                 if key is None:
-                    limiter.fail(token)
                     raise ApiError(403, "That PIN isn't right")
                 return self._json(200, {"ok": True}, keep(key))
             svc.guard(token, self._cookie(DEVICE))
             if (method, action) == ("POST", "consent") and b.get("agree") is True:
-                with svc.s.tx():
-                    state = svc.consent(token, True, b.get("adult"))
-                    key = svc.set_pin(token, b.get("pin"))
+                state, key = svc.begin(token, b.get("adult"), b.get("pin"))
                 return self._json(200, state, keep(key) if key else None)
             if method == "GET" and action == "":
                 return self._json(200, svc.student_state(token))
@@ -206,13 +242,17 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
         def _office(self, method: str, action: str, b: dict, q: dict):
             if (method, action) == ("POST", "login"):
                 user, pw = str(b.get("username") or "")[:80], str(b.get("password") or "")[:200]
-                key = f"{self.client_address[0]}|{user.lower()}"
-                if limiter.blocked(key):
+                who, name = self._address(), user.lower()
+                # Per person first; the wider two stop one address trying many names, and many
+                # addresses trying one name, without letting a stranger easily lock the warden out.
+                if not (per_login.allow(f"{who}|{name}") and per_address.allow(who) and per_user.allow(name)):
                     raise ApiError(429, "Too many tries. Wait 15 minutes and try again.")
                 sid = svc.s.check_password(user, pw)
                 if sid is None:
-                    limiter.fail(key)
                     raise ApiError(401, "That username and password don't match")
+                per_login.forget(f"{who}|{name}")
+                per_address.forget(who)
+                per_user.forget(name)
                 flags = "; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200" + ("; Secure" if secure else "")
                 return self._json(200, {"user": user}, {"Set-Cookie": f"{COOKIE}={svc.s.open_login(sid)}{flags}"})
             who = self._staff()
@@ -243,12 +283,13 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                                                                b.get("beds", 2)),
                           "match": lambda: svc.start_match(who, hid(), bool(b.get("keep"))),
                           "edit/check": lambda: svc.check_edit(hid(), b.get("edit")),
-                          "edit/apply": lambda: svc.apply_edit(who, hid(), b.get("edit"), b.get("reason"), b.get("note") or ""),
-                          "lock": lambda: svc.lock(who, hid(), b.get("room"), bool(b.get("locked"))),
+                          "edit/apply": lambda: svc.apply_edit(who, hid(), b.get("edit"), b.get("reason"), b.get("note") or "",
+                                                               b.get("version")),
+                          "lock": lambda: svc.lock(who, hid(), str(b.get("room")), bool(b.get("locked"))),
                           "approve": lambda: svc.approve(who, hid()), "unapprove": lambda: svc.unapprove(who, hid()),
                           "publish": lambda: svc.publish(who, hid()),
                           "help/done": lambda: svc.help_done(who, num(b, "id")),
-                          "rules": lambda: svc.new_rules(who, hid(), b.get("room")),
+                          "rules": lambda: svc.new_rules(who, hid(), str(b.get("room"))),
                           "swaps/apply": lambda: svc.apply_swap(who, hid(), b.get("moves")),
                           "erase": lambda: svc.erase_answers(who, b.get("confirm"))}
             if action not in routes:
@@ -258,23 +299,60 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
         @staticmethod
         def _num(v) -> int:
             try:
-                return int(v)
-            except (TypeError, ValueError):
-                raise ApiError(400, "Something is missing from that request") from None
+                n = int(v)
+                if abs(n) < 2**53:
+                    return n
+            except (TypeError, ValueError, OverflowError):
+                pass
+            raise ApiError(400, "Something is missing from that request")
 
         @staticmethod
         def _password(who: str, b: dict) -> dict:
-            if svc.s.check_password(who, str(b.get("old") or "")) is None:
+            if not per_login.allow(f"change|{who.lower()}"):
+                raise ApiError(429, "Too many tries. Wait 15 minutes and try again.")
+            if svc.s.check_password(who, str(b.get("old") or "")[:200]) is None:
                 raise ApiError(403, "The current password isn't right")
-            if len(str(b.get("new") or "")) < 10:
-                raise ApiError(400, "Use at least 10 characters")
+            if not 10 <= len(str(b.get("new") or "")) <= 200:
+                raise ApiError(400, "Use 10 to 200 characters")
+            per_login.forget(f"change|{who.lower()}")
             svc.s.set_password(who, str(b["new"]))
             return {"ok": True}
 
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    """One thread per connection, up to a limit, so stalled clients can't use up the machine."""
+    daemon_threads = True
+    request_queue_size = 128
+
+    def __init__(self, *a):
+        self._free = threading.Semaphore(MAX_CONNECTIONS)
+        super().__init__(*a)
+
+    def process_request(self, request, client_address):
+        if not self._free.acquire(blocking=False):
+            return self.shutdown_request(request)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._free.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._free.release()
+
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):      # a phone that lost its signal
+            super().handle_error(request, client_address)
+
+
+def _no_constant(name: str):
+    raise ValueError(f"{name} isn't JSON")
+
+
 def serve(svc: Service, host: str = "127.0.0.1", port: int = 8000, base_url: str = "", secure: bool = False):
-    srv = ThreadingHTTPServer((host, port), make_handler(svc, base_url, secure))
-    srv.daemon_threads = True
-    return srv
+    return Server((host, port), make_handler(svc, base_url, secure))

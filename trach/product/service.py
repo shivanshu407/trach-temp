@@ -13,12 +13,15 @@ import io
 import json
 import re
 import secrets
+import sys
 import threading
+import time
+import traceback
 from datetime import date, timedelta
 
 import numpy as np
 
-from ..api import ApiError, Hostel
+from ..api import REASON_CODES, ApiError, Hostel
 from ..chemistry import PRODUCT_WEIGHT
 from ..instrument.adaptive import Responses, Session
 from ..instrument.items import CONTENT, INSTRUMENT_VERSION
@@ -37,6 +40,7 @@ STAGES = ("setup", "open", "closed")
 FEELING = ("great", "fine", "bumpy", "bad")
 WANTS = ("nothing", "rules", "talk", "move")
 CONSENT_VERSION = "1"
+PIN_TRIES, PIN_WAIT, PIN_WAIT_MAX = 5, 900, 86400      # free tries, then a wait that doubles up to a day
 ALIAS = {"roll": ("roll", "roll no", "roll number", "roll_no", "rollno", "id", "student id", "registration number", "reg no"),
          "name": ("name", "student name", "full name", "student"),
          "hostel": ("hostel", "block", "hostel name", "building"),
@@ -55,15 +59,18 @@ def read_table(text: str, need: tuple[str, ...]) -> list[dict]:
     """CSV (or a paste from a spreadsheet) with a header row -> dicts with our column names."""
     if not isinstance(text, str) or not text.strip():
         raise ApiError(400, "The file is empty")
-    text = text.lstrip("\ufeff")
+    text = text.lstrip("\ufeff\r\n")
     head = text.splitlines()[0]
-    rows = list(csv.reader(io.StringIO(text), delimiter=max(",;\t", key=head.count)))
+    try:
+        rows = list(csv.reader(io.StringIO(text), delimiter=max(",;\t", key=head.count)))
+    except csv.Error:
+        raise ApiError(400, "That file couldn't be read. Save it as CSV and try again.") from None
     names = [c.strip().lower() for c in rows[0]]
     at = {k: next((i for i, n in enumerate(names) if n in al), None) for k, al in ALIAS.items()}
     missing = [k for k in need if at[k] is None]
     if missing:
         raise ApiError(400, f"Couldn't find a column for: {', '.join(missing)}. The first row should name the columns.")
-    out = [{k: (r[i].strip() if i is not None and i < len(r) else "") for k, i in at.items()} | {"line": n}
+    out = [{k: (" ".join(r[i].split()) if i is not None and i < len(r) else "") for k, i in at.items()} | {"line": n}
            for n, r in enumerate(rows[1:], 2) if any(c.strip() for c in r)]
     if len(out) > MAX_ROWS:
         raise ApiError(400, f"At most {MAX_ROWS} rows at once")
@@ -89,7 +96,7 @@ def replay(seed: int, answers) -> Session:
             s.next_item()
             kind = s.asked[iid].kind
             s.answer(iid, tuple(v) if isinstance(v, list) and kind in ("tolerance", "bws", "firm_resolve") else v)
-    except (KeyError, ValueError, TypeError, RuntimeError):
+    except (LookupError, ValueError, TypeError, ArithmeticError, AttributeError, RuntimeError):
         raise ApiError(400, "Those answers don't fit the survey. Please reload the page and check them.") from None
     return s
 
@@ -118,8 +125,10 @@ def cohort_of(rows: list[tuple[str, dict]]) -> Cohort:
 class Service:
     def __init__(self, store: Store):
         self.s = store
-        self._hostels: dict[int, tuple[str, Hostel]] = {}       # hostel id -> (inputs hash, engine state)
+        self._hostels: dict[int, tuple[str, str, Hostel]] = {}  # hostel id -> (inputs hash, stored draft, engine state)
         self._jobs: dict[int, dict] = {}
+        self._solving = threading.Lock()        # one match at a time: five hostels at once would only be slower
+        self._erasures = 0
         self._jobs_lock = threading.Lock()
 
     # ------------------------------------------------------------ college settings
@@ -244,6 +253,7 @@ class Service:
         elif stage:
             where.append("s.stage = ?"); args.append(stage)  # noqa: E702
         if q:
+            q = q[:80]
             like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
             where.append("(s.name LIKE ? ESCAPE '\\' OR s.roll LIKE ? ESCAPE '\\')"); args += [like, like]  # noqa: E702
         w = " AND ".join(where)
@@ -271,12 +281,15 @@ class Service:
                 self._unpublished(st["hostel_id"])
                 if st["stage"] not in ("submitted", "opted_out"):
                     raise ApiError(409, "This survey is already open")
-                self.s.run("UPDATE students SET stage = 'started', record = NULL, submitted_at = NULL, sealed = 0 "
-                           "WHERE id = ?", sid)
+                # Back to the start unless the student's own PIN still guards what they answered.
+                own = st["pin"] is not None and st["consent"] and st["stage"] == "submitted"
+                self.s.run("UPDATE students SET stage = ?, record = NULL, submitted_at = NULL, sealed = 0, consent = ?, "
+                           "progress = ? WHERE id = ?", "started" if own else "invited", st["consent"] if own else None,
+                           st["progress"] if own else None, sid)
             elif action == "new_link":
                 # The PIN goes with the old link, so whoever holds the new one must not find answers
                 # behind it: an open survey starts again, a sent one stays in use but shut.
-                self.s.run("UPDATE students SET token = ?, pin = NULL, pin_salt = NULL, progress = NULL, "
+                self.s.run("UPDATE students SET token = ?, pin = NULL, pin_salt = NULL, pin_fails = 0, pin_wait = 0, progress = NULL, "
                            "sealed = (stage = 'submitted'), consent = CASE stage WHEN 'started' THEN NULL ELSE consent END, "
                            "stage = CASE stage WHEN 'started' THEN 'invited' ELSE stage END WHERE id = ?",
                            secrets.token_urlsafe(16), sid)
@@ -285,12 +298,22 @@ class Service:
                 self.s.run("UPDATE students SET stage = 'opted_out', consent = NULL, progress = NULL, record = NULL, "
                            "submitted_at = NULL, sealed = 0 WHERE id = ?", sid)
                 self.s.run("DELETE FROM checkins WHERE student_id = ?", sid)
+                r = self._published(self._by_token(st["token"]))
+                if r:           # their promises and interests are answers too
+                    page = json.loads(r["page"])
+                    page["promises"][json.loads(r["members"]).index(sid)] = []
+                    self.s.run("UPDATE published SET page = ? WHERE hostel_id = ? AND room = ?",
+                               json.dumps(page | {"shared": []}), r["hostel_id"], r["room"])
             elif action == "remove":
                 self._unpublished(st["hostel_id"])
                 self.s.run("DELETE FROM students WHERE id = ?", sid)
             else:
                 raise ApiError(400, "Unknown action")
             self.s.event(actor, action, {"roll": st["roll"]}, st["hostel_id"])
+        if action in ("erase", "remove"):
+            with self.s.lock:
+                self._hostels.pop(st["hostel_id"], None)
+                self.s.run("PRAGMA wal_checkpoint(TRUNCATE)")       # no copy left in the write-ahead log
         return {"ok": True}
 
     def overview(self) -> dict:
@@ -331,14 +354,53 @@ class Service:
     def _new_device(self, sid: int) -> str:
         key = secrets.token_urlsafe(24)
         self.s.run("INSERT INTO devices VALUES (?,?)", hashlib.sha256(key.encode()).hexdigest(), sid)
+        self.s.run("DELETE FROM devices WHERE student_id = ? AND rowid NOT IN (SELECT rowid FROM devices WHERE "
+                   "student_id = ? ORDER BY rowid DESC LIMIT 10)", sid, sid)
         return key
 
     def unlock(self, token: str, pin) -> str | None:
-        """A device key for the right PIN, None for a wrong one."""
-        st = self._by_token(token)
-        if st["pin"] is None or not hmac.compare_digest(scrypt(str(pin)[:20], st["pin_salt"]), st["pin"]):
+        """A device key for the right PIN, None for a wrong one. The office has every link and a PIN
+        has only 10,000 values, so wrong tries are counted in the database and soon cost a day each.
+        A try is counted before it is checked, so a burst of requests can't slip through."""
+        with self.s.tx():
+            st = self._by_token(token)
+            if st["pin"] is None or not re.fullmatch(r"[0-9]{4}", str(pin)):
+                return None
+            left = st["pin_wait"] - time.time()
+            if left > 0:
+                wait = f"{int(left // 60) + 1} minutes" if left < 5400 else f"{round(left / 3600)} hours"
+                raise ApiError(429, f"Too many tries. Wait {wait} and try again, or ask the hostel office for a new link.")
+            n = st["pin_fails"] + 1
+            wait = min(PIN_WAIT * 2 ** min(n - PIN_TRIES, 20), PIN_WAIT_MAX) if n >= PIN_TRIES else 0
+            self.s.run("UPDATE students SET pin_fails = ?, pin_wait = ? WHERE id = ?", n, time.time() + wait, st["id"])
+        if not hmac.compare_digest(scrypt(str(pin), st["pin_salt"]), st["pin"]):
             return None
-        return self._new_device(st["id"])
+        with self.s.tx():
+            if self._by_token(token)["pin"] != st["pin"]:       # replaced while we were checking
+                return None
+            self.s.run("UPDATE students SET pin_fails = 0, pin_wait = 0 WHERE id = ?", st["id"])
+            return self._new_device(st["id"])
+
+    def begin(self, token: str, adult, pin) -> tuple[dict, str | None]:
+        """Agree and choose a PIN in one step: (state, device key or None if a PIN was already set)."""
+        st = self._by_token(token)
+        self._survey_open(st)
+        ready = None if st["pin"] is not None else self._hash_pin(pin)      # slow, so not inside the transaction
+        with self.s.tx():
+            now_ = self._by_token(token)
+            if ready and now_["pin"] is not None:
+                raise ApiError(401, "Enter your PIN to open this", pin=True, name=pages.first_name(st["name"]))
+            state = self.consent(token, True, adult)
+            if ready:
+                self.s.run("UPDATE students SET pin_salt = ?, pin = ? WHERE id = ?", *ready, st["id"])
+            return state, self._new_device(st["id"]) if ready else None
+
+    @staticmethod
+    def _hash_pin(pin) -> tuple[bytes, bytes]:
+        if not re.fullmatch(r"[0-9]{4}", str(pin or "")):
+            raise ApiError(400, "Choose a PIN of 4 digits")
+        salt = secrets.token_bytes(16)
+        return salt, scrypt(str(pin), salt)
 
     def set_pin(self, token: str, pin) -> str | None:
         """First-time PIN; returns the device key, or None when one is already set."""
@@ -346,15 +408,14 @@ class Service:
             st = self._by_token(token)
             if st["pin"] is not None:
                 return None
-            if not re.fullmatch(r"[0-9]{4}", str(pin or "")):
-                raise ApiError(400, "Choose a PIN of 4 digits")
-            salt = secrets.token_bytes(16)
-            self.s.run("UPDATE students SET pin = ?, pin_salt = ? WHERE id = ?", scrypt(pin, salt), salt, st["id"])
+            self.s.run("UPDATE students SET pin_salt = ?, pin = ? WHERE id = ?", *self._hash_pin(pin), st["id"])
             return self._new_device(st["id"])
 
     def _survey_open(self, st: dict) -> None:
         if self.settings()["stage"] != "open":
             raise ApiError(409, "The survey isn't open right now. Ask your hostel office if you think it should be.")
+        if st["published_at"]:
+            raise ApiError(409, "Rooms in your hostel are already out, so its survey has closed.")
         if st["stage"] == "submitted":
             raise ApiError(409, "Your answers are already in. The hostel office can reopen them if something changed.")
 
@@ -362,7 +423,7 @@ class Service:
         st = self._by_token(token)
         cfg = self.settings()
         out = {"name": pages.first_name(st["name"]), "college": cfg["college"], "contact": cfg["contact"],
-               "stage": st["stage"], "survey": cfg["stage"], "seed": st["seed"], "guardian": st["guardian"],
+               "stage": st["stage"], "survey": "closed" if st["published_at"] else cfg["stage"], "seed": st["seed"], "guardian": st["guardian"],
                "consent": bool(st["consent"]), "dates": {k: cfg[k] for k in ("closes", "rooms_out", "move_in")},
                "instrument": INSTRUMENT_VERSION, "deck": DECK_VERSION}
         if st["stage"] == "started":
@@ -407,7 +468,7 @@ class Service:
             score_deck(cards, quests)
         except ValueError as e:
             raise ApiError(400, f"Those picks aren't valid: {e}") from None
-        if not (isinstance(ms, list) and len(ms) <= len(CARDS) and all(isinstance(x, (int, float)) for x in ms)):
+        if not (isinstance(ms, list) and len(ms) <= len(CARDS) and all(type(x) in (int, float) and x == x for x in ms)):
             raise ApiError(400, "Those picks aren't valid")
         return {"cards": cards, "quests": quests, "ms": [round(min(max(x, 0), 600_000)) for x in ms]}
 
@@ -451,47 +512,65 @@ class Service:
                  self.s.all("SELECT number, capacity FROM rooms WHERE hostel_id = ? ORDER BY number", hid)]
         return students, rows, rooms
 
-    def _engine(self, hid: int, fresh: bool = False) -> tuple[Hostel, dict[str, dict], bool]:
-        """(engine state, students by engine id, are the inputs unchanged since the draft?)"""
-        h = self._hostel(hid)
+    def _engine(self, hid: int) -> tuple[Hostel, dict[str, dict], bool]:
+        """(engine state, students by engine id, are the inputs unchanged since the draft?) Reads and
+        builds under the store lock, and rebuilds whenever the stored draft isn't the one in memory."""
+        with self.s.lock:
+            h = self._hostel(hid)
+            digest, by_id, rows, rooms = self._read(hid)
+            cached = self._hostels.get(hid)
+            if not cached or cached[:2] != (digest, h["draft"]):
+                self._hostels[hid] = cached = (digest, h["draft"], self._build(h, rows, rooms))
+            return cached[2], by_id, h["draft_inputs"] == digest
+
+    def _read(self, hid: int) -> tuple[str, dict[str, dict], list, list[Room]]:
         students, rows, rooms = self._inputs(hid)
         digest = hashlib.sha256(json.dumps([rows, [(r.room_id, r.capacity) for r in rooms]], sort_keys=True)
                                 .encode()).hexdigest()
-        by_id = {f"#{s['id']}": s for s in students}
-        cached = self._hostels.get(hid)
-        if not cached or cached[0] != digest:
-            if not rows:
-                raise ApiError(409, "Import this hostel's students first")
-            eng = Hostel(cohort=cohort_of(rows), rooms=rooms, name=h["name"], cfg=RULESET, time_limit=60)
-            if h["draft"] and not fresh:
-                eng.restore(json.loads(h["draft"]))
-            self._hostels[hid] = cached = (digest, eng)
-        return cached[1], by_id, h["draft_inputs"] == digest
+        return digest, {f"#{s['id']}": s for s in students}, rows, rooms
+
+    @staticmethod
+    def _build(h: dict, rows: list, rooms: list[Room]) -> Hostel:
+        if not rows:
+            raise ApiError(409, "Import this hostel's students first")
+        eng = Hostel(cohort=cohort_of(rows), rooms=rooms, name=h["name"], cfg=RULESET, time_limit=60)
+        if h["draft"]:
+            eng.restore(json.loads(h["draft"]))
+        return eng
+
+    def _idle(self, hid: int) -> None:
+        if self._jobs.get(hid, {}).get("running"):
+            raise ApiError(409, "Matching is running for this hostel. Wait for it to finish.")
 
     def _keep(self, hid: int, eng: Hostel) -> None:
-        self.s.run("UPDATE hostels SET draft = ? WHERE id = ?", json.dumps(eng.snapshot()), hid)
+        # Without per-student burdens: they come from answers, and the product never shows them.
+        text = json.dumps(eng.snapshot() | {"baseline": {}})
+        self.s.run("UPDATE hostels SET draft = ? WHERE id = ?", text, hid)
+        if hid in self._hostels:
+            self._hostels[hid] = (self._hostels[hid][0], text, eng)
 
     def match(self, actor: str, hid: int, keep_locked: bool = False) -> dict:
         """Place everyone, now. ``keep_locked`` keeps locked rooms and changes as little else as
-        possible. The solve runs outside any database transaction, so students can keep saving."""
-        self._unpublished(hid)
-        students, _, rooms = self._inputs(hid)
-        if not students or not rooms:
-            raise ApiError(409, "Add this hostel's students and rooms first")
-        eng, _, _ = self._engine(hid)
-        digest = self._hostels[hid][0]
-        try:
-            with eng.lock:
-                eng.approval = None
-                out = eng.rerun() if keep_locked and eng.entries else eng.run("automatic")
+        possible. The solve runs on its own copy and outside any database transaction, so students
+        can keep saving and a match that fails or is killed leaves the last draft as it was."""
+        with self._solving:
+            with self.s.lock:
+                self._unpublished(hid)
+                h, erasures = self._hostel(hid), self._erasures
+                digest, by_id, rows, rooms = self._read(hid)
+            if len(rows) < 2 or not rooms:
+                raise ApiError(409, "Add this hostel's students (at least two) and rooms first")
+            eng = self._build(h, rows, rooms)
+            eng.approval = None
+            out = eng.rerun() if keep_locked and eng.entries else eng.run("automatic")
             with self.s.tx():
                 self._unpublished(hid)
+                if self._erasures != erasures or self._hostel(hid)["draft"] != h["draft"]:
+                    raise ApiError(409, "Something changed while matching ran, so its result wasn't kept. Match again.")
+                self._hostels[hid] = (digest, h["draft"], eng)
                 self._keep(hid, eng)
                 self.s.run("UPDATE hostels SET draft_inputs = ? WHERE id = ?", digest, hid)
                 self.s.event(actor, "rematch" if keep_locked else "match", {"seconds": out["seconds"]}, hid)
-        except BaseException:
-            self._hostels.pop(hid, None)            # the stored draft is the truth
-            raise
         return self.draft(hid)
 
     def start_match(self, actor: str, hid: int, keep_locked: bool = False) -> dict:
@@ -508,10 +587,12 @@ class Service:
                 self.match(actor, hid, keep_locked)
             except ApiError as e:
                 err = e.message
-            except Exception as e:  # noqa: BLE001 - shown to staff, logged below
+            except Exception as e:  # noqa: BLE001 - the message may hold answers: it goes to the server's own log
                 err = "Matching stopped unexpectedly. Your last draft is unchanged."
-                self.s.event("system", "match_failed", {"error": f"{type(e).__name__}: {e}"}, hid)
-            self._jobs[hid] = {"running": False, "error": err}
+                traceback.print_exc(file=sys.stderr)
+                self.s.event("system", "match_failed", {"error": type(e).__name__}, hid)
+            finally:
+                self._jobs[hid] = {"running": False, "error": err}
         threading.Thread(target=work, daemon=True).start()
         return {"running": True}
 
@@ -532,6 +613,8 @@ class Service:
             reasons.append("Risk of two against one")
         if fl["fragile"]:
             reasons.append("Close to someone's limit")
+        if not all(by_id[i]["answered"] for i in ids):
+            reasons.append("Based on few answers")
         return {"room": e.key, "beds": e.capacity, "locked": e.locked, "edited": e.edited,
                 "members": [{"id": by_id[i]["id"], "roll": by_id[i]["roll"], "name": by_id[i]["name"],
                              "answered": by_id[i]["answered"]} for i in ids],
@@ -545,12 +628,17 @@ class Service:
             return {"hostel": {"id": hid, "name": h["name"]}, "rooms": [], "unplaced": [], "ready": False, **job}
         eng, by_id, current = self._engine(hid)
         with eng.lock:
+            left = len(by_id) - sum(len(e.group) for e in eng.entries.values())
+            odd = left == 1 and len(by_id) % 2 and all(r.capacity == 2 for r in eng.rooms)
             eng._prime([e.group for e in eng.entries.values()])
             rooms = [self._room_row(eng, e, by_id) for e in eng.entries.values()]
             placed = {m["id"] for r in rooms for m in r["members"]}
-            text = {"firm": "No roommate here fits their limits. Talk to them about options.",
+            text = {"firm": "No room here works for them yet. Talk to them about options.",
                     "missing": "Too few answers to place safely. Ask them to finish the survey.",
                     "room": "No beds left. Add a room.", "packing": "Fits some rooms, but those were better used. Place by hand."}
+            if odd:
+                text["room"] = text["packing"] = ("One student is left over because the number is odd. Make one room a 3-bed "
+                                                  "room and match again, or give them a room of their own.")
             unplaced = [{"id": s["id"], "roll": s["roll"], "name": s["name"], "answered": s["answered"],
                          "reason": text.get(eng.reasons.get(eng.row[i], "packing").split(":")[0].split()[0], text["packing"])}
                         for i, s in by_id.items() if s["id"] not in placed]
@@ -564,7 +652,8 @@ class Service:
         with eng.lock:
             e = eng._entry(key)
             out = self._room_row(eng, e, by_id)
-            if len(e.group) >= 2 and eng._room_scores(e.group)["feasible"]:
+            # With one answer in the room, its rules are that student's own limits: roommates only.
+            if len(e.group) >= 2 and sum(m["answered"] for m in out["members"]) != 1 and eng._room_scores(e.group)["feasible"]:
                 page = pages.room_page(eng.scorer, e.group, [m["name"] for m in out["members"]])
                 out.update(why=pages.why_lines(eng.scorer, e.group), rules=page["rules"], talk=page["talk"])
             return out
@@ -572,10 +661,11 @@ class Service:
     def _edit(self, eng: Hostel, edit) -> list:
         if not (isinstance(edit, list) and len(edit) == 3 and edit[0] in ("swap", "move")):
             raise ApiError(400, "Choose two students to swap, or a student and a room")
-        return [edit[0], f"#{edit[1]}", f"#{edit[2]}" if edit[0] == "swap" else edit[2]]
+        return [edit[0], f"#{edit[1]}", f"#{edit[2]}" if edit[0] == "swap" else str(edit[2])]
 
     def check_edit(self, hid: int, edit) -> dict:
         self._unpublished(hid)
+        self._idle(hid)
         eng, by_id, _ = self._engine(hid)
         with eng.lock:
             res, changes = eng._check(self._edit(eng, edit))
@@ -588,21 +678,28 @@ class Service:
                                          "after": pages.comfort(eng._room_scores(g)["max_burden"])})
             return out
 
-    def apply_edit(self, actor: str, hid: int, edit, reason: str, note: str = "") -> dict:
+    def apply_edit(self, actor: str, hid: int, edit, reason: str, note: str = "", version=None) -> dict:
+        """``version``: the draft the warden was looking at; refused if someone changed it since."""
+        if not isinstance(reason, str) or reason not in REASON_CODES:
+            raise ApiError(400, "Choose a reason for this change")
         with self.s.tx():
             self._unpublished(hid)
+            self._idle(hid)
             eng, by_id, _ = self._engine(hid)
             if not self.check_edit(hid, edit)["allowed"]:
                 raise ApiError(409, "That move isn't possible")
+            if version is not None and version != eng.version:
+                raise ApiError(409, "Someone changed this draft since you opened it. Look again.")
             eng.apply(self._edit(eng, edit), reason, str(note)[:300])
             self._keep(hid, eng)
-            rolls = [by_id[f"#{x}"]["roll"] if f"#{x}" in by_id else x for x in edit[1:]]
+            rolls = [by_id[f"#{x}"]["roll"] if f"#{x}" in by_id else str(x)[:20] for x in edit[1:]]
             self.s.event(actor, "edit", {"kind": edit[0], "who": rolls, "reason": reason, "note": str(note)[:300]}, hid)
         return self.draft(hid)
 
     def lock(self, actor: str, hid: int, key: str, locked: bool) -> dict:
         with self.s.tx():
             self._unpublished(hid)
+            self._idle(hid)
             eng, _, _ = self._engine(hid)
             eng.set_lock(key, bool(locked))
             self._keep(hid, eng)
@@ -612,6 +709,7 @@ class Service:
     def approve(self, actor: str, hid: int) -> dict:
         with self.s.tx():
             self._unpublished(hid)
+            self._idle(hid)
             eng, _, current = self._engine(hid)
             if not current:
                 raise ApiError(409, "Answers or rooms changed after this draft. Match again first.")
@@ -627,6 +725,7 @@ class Service:
     def unapprove(self, actor: str, hid: int) -> dict:
         with self.s.tx():
             self._unpublished(hid)
+            self._idle(hid)
             eng, _, _ = self._engine(hid)
             eng.approval = None
             self._keep(hid, eng)
@@ -636,6 +735,7 @@ class Service:
     def publish(self, actor: str, hid: int) -> dict:
         with self.s.tx():
             self._unpublished(hid)
+            self._idle(hid)
             eng, by_id, current = self._engine(hid)
             if not eng.approval or not current:
                 raise ApiError(409, "Approve the current draft before publishing it")
@@ -652,9 +752,13 @@ class Service:
                    "(hostel_id, room) DO UPDATE SET version = excluded.version, members = excluded.members, "
                    "page = excluded.page, proposal = NULL",
                    hid, key, version, json.dumps([by_id[i]["id"] for i in ids]), json.dumps(page))
+        for i in ids:           # nobody has agreed to these rules yet, whatever they agreed to in another room
+            self.s.run("DELETE FROM agreed WHERE student_id = ?", by_id[i]["id"])
 
     def rooms_csv(self, hid: int) -> str:
         d = self.draft(hid)
+        if not d["ready"]:
+            raise ApiError(409, "There's no draft to download yet")
         return csv_text([("room", "roll", "name")] + [(r["room"], m["roll"], m["name"]) for r in d["rooms"] for m in r["members"]])
 
     # ------------------------------------------------------------ after publication: the student's room
@@ -676,7 +780,7 @@ class Service:
         done = self.s.one("SELECT 1 FROM checkins WHERE student_id = ?", st["id"])
         opens = date.fromisoformat(self.settings()["move_in"]) + timedelta(days=14)
         return {"number": r["room"], "roommates": [n for k, n in enumerate(page["names"]) if k != me],
-                "shared": page["shared"], "rules": page["rules"], "promises": page["promises"][me], "talk": page["talk"],
+                "shared": page["shared"], "rules": page["rules"], "promises": [] if st["sealed"] else page["promises"][me], "talk": page["talk"],
                 "version": r["version"], "agreed": ag.get(st["id"]) == r["version"],
                 "all_agreed": all(ag.get(m) == r["version"] for m in members),
                 "checkin": {"done": bool(done), "open": date.today() >= opens, "opens": opens.isoformat(),
@@ -784,6 +888,8 @@ class Service:
                     new = {x["topic"]: x["text"] for x in pages.rules_for(gs.norms[0])}
                     changed = [{"label": TOPICS[TOPIC_INDEX[k]].label, "old": old.get(k, "No rule"), "new": new.get(k, "No rule")}
                                for k in dict.fromkeys([*old, *new]) if old.get(k) != new.get(k)]
+            if changed and sum(names[x]["answered"] for x in m if x in names) == 1:       # as in ``room``
+                changed = [{"label": "House rules", "old": "Shown to the roommates only", "new": "An update is ready"}]
             if changed and ("rules" in wants or any(c["feeling"] in ("bumpy", "bad") for c in mine)):
                 attention.append("House rules could be updated")
             rooms.append({"room": r["room"], "members": [names[x]["name"] for x in m if x in names],
@@ -831,7 +937,7 @@ class Service:
     def apply_swap(self, actor: str, hid: int, moves) -> dict:
         with self.s.tx():
             eng, by_id, scorer, rows, _, found = self._swaps(hid)
-            want = {(m.get("roll"), m.get("to")) for m in moves} if isinstance(moves, list) else set()
+            want = {(str(m.get("roll")), str(m.get("to"))) for m in moves if isinstance(m, dict)} if isinstance(moves, list) else set()
             for ex in found:
                 L = len(ex.movers)
                 mine = {(by_id[eng._sid(s)]["roll"], rows[ex.rooms[(k + 1) % L]]["room"]) for k, s in enumerate(ex.movers)}
@@ -872,6 +978,7 @@ class Service:
                 self.s.run("UPDATE published SET page = ? WHERE hostel_id = ? AND room = ?", json.dumps(page),
                            r["hostel_id"], r["room"])
             self.s.event(actor, "erase_answers", {"students": n})
+            self._erasures += 1                     # a match still running must not bring anything back
             self._hostels.clear()
         self.s.run("PRAGMA wal_checkpoint(TRUNCATE)")
         return {"erased": n}

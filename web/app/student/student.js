@@ -21,7 +21,9 @@
     document.body.className = look === 'sheet' ? 'sheet' : '';
     main.className = look === 'calm' ? 'calm' : '';
     sceneEl.hidden = look !== 'survey';
+    $('toast').hidden = true;
     TR.fill(main, kids);
+    sceneEl.className = main.querySelector('.chips') ? 'small' : '';
     if (look === 'sheet') { var c = document.documentElement; c.classList.remove('dark-wall'); c.style.setProperty('--wall', '#f8d3ca'); }
     window.scrollTo(0, 0);
     var t = focus === false ? null : main.querySelector('h1,.ask');
@@ -47,7 +49,8 @@
   function load() { return API.state().then(route, function (e) {
     if (e.status === 401 && e.data.pin) return pinScreen(e.data.name);
     topbar('Your hostel room');
-    screen('calm', [h('h1', {}, e.status === 404 ? "This link doesn't work" : "Can't open your room"), h('p', { class: 'lead', style: 'margin:12px 0 20px' }, e.message),
+    draw({ light: 'evening' });
+    screen('survey', [h('h1', {}, e.status === 404 ? "This link doesn't work" : "Can't open your room"), h('p', { class: 'lead', style: 'margin:12px 0 20px' }, e.message),
       e.status === 404 ? null : h('button', { class: 'btn', onclick: load }, 'Try again')]);
   }); }
 
@@ -67,7 +70,8 @@
       e.preventDefault();
       API.unlock(pin.value).then(load, function (er) { pin.value = ''; pin.focus(); toast(er.message); });
     };
-    screen('calm', h('form', { onsubmit: go }, h('h1', {}, 'Welcome back, ' + name), h('p', { class: 'lead', style: 'margin:12px 0 18px' }, 'Enter the PIN you picked at the start.'),
+    draw({ light: 'evening', levels: { guests: 1 } });
+    screen('survey', h('form', { onsubmit: go }, h('h1', {}, 'Welcome back, ' + name), h('p', { class: 'lead', style: 'margin:12px 0 18px' }, 'Enter the PIN you picked at the start.'),
       pin, h('div', { class: 'foot' }, h('button', { class: 'btn' }, 'Open')), h('p', { class: 'hint' }, "Forgot it? The hostel office can send you a fresh link. They still can't see your answers.")), false);
     pin.focus();
   }
@@ -116,13 +120,15 @@
 
   function optedOut() {
     topbar(state.college);
-    screen('calm', [h('h1', {}, 'That’s fine, ' + state.name), h('p', { class: 'lead', style: 'margin:12px 0 20px' }, 'You’ll get a room without the survey. Rooms are out on ' + TR.day(state.dates.rooms_out) + '; this link will show yours.'),
+    draw({ light: 'afternoon', levels: { clutter: 1 } });
+    screen('survey', [h('h1', {}, 'That’s fine, ' + state.name), h('p', { class: 'lead', style: 'margin:12px 0 20px' }, 'You’ll get a room without the survey. Rooms are out on ' + TR.day(state.dates.rooms_out) + '; this link will show yours.'),
       h('button', { class: 'btn', onclick: promise }, 'Changed my mind')]);
   }
   function closed() {
     topbar(state.college);
     var soon = state.survey === 'setup';
-    screen('calm', [h('h1', {}, soon ? 'Not open yet' : 'The survey has closed'), h('p', { class: 'lead', style: 'margin:12px 0' },
+    draw({ light: soon ? 'morning' : 'night' });
+    screen('survey', [h('h1', {}, soon ? 'Not open yet' : 'The survey has closed'), h('p', { class: 'lead', style: 'margin:12px 0' },
       soon ? 'Your college hasn’t opened the survey yet. Keep this link.' : 'You’ll still get a room. They’re out on ' + TR.day(state.dates.rooms_out) + ', and this link will show yours.'),
       h('p', { class: 'hint' }, 'Questions? Ask ' + state.contact + '.')]);
   }
@@ -248,7 +254,9 @@
       done.textContent = it.kind === 'interests' && !chosen.length ? 'Skip this one' : 'Done'; done.disabled = max < 99 && chosen.length !== max;
     }; };
     done = h('button', { class: 'btn', type: 'button', disabled: max < 99, onclick: function () { answer(it, chosen); } }, max < 99 ? 'Done' : 'Skip this one');
-    screen('survey', [head(it), h('div', { class: max < 99 ? 'opts' : 'chips' }, it.options.map(function (o) {
+    // The limit screen explains a choice, so its first sentence is the heading and the rest sits under it.
+    var cut = it.prompt.indexOf('. ') + 1, top = max < 99 && cut ? [h('h1', { class: 'ask' }, it.prompt.slice(0, cut), h('small', {}, it.prompt.slice(cut + 1)))] : head(it);
+    screen(max < 99 ? 'calm' : 'survey', [top, h('div', { class: max < 99 ? 'opts' : 'chips' }, it.options.map(function (o) {
       var l = o.label.charAt(0).toUpperCase() + o.label.slice(1);
       return h('button', { class: 'opt', type: 'button', 'aria-pressed': 'false', onclick: toggle(o) }, l);
     })), h('div', { class: 'foot', style: max < 99 ? '' : 'margin:0' }, done)]);
@@ -270,7 +278,7 @@
     if (typeof again === 'number') i = again;
     if (i < 0) return next();
     var c = DECK.cards[i], old = deck.cards[c.id];
-    topbar((i + 1) + ' of ' + DECK.cards.length, left(deckSeconds()), i ? function () { undoCard(i - 1); } : null);
+    topbar((i + 1) + ' of ' + DECK.cards.length, left(deckSeconds()), i ? function () { undoCard(i - 1); } : goBack);
     draw({ light: 'party', levels: survey.beh, bulbs: lit() });
     cardShown = performance.now();
     var pick = function (v) { return function (e) { tap(e.currentTarget, function () {
@@ -316,7 +324,7 @@
     } }, 'Send and open my report');
     screen('calm', [h('h1', {}, 'Does this sound like a normal week?'), h('p', { class: 'lead', style: 'margin-top:10px' }, 'This is what your room gets built around. Open any line to change it.'),
       h('div', { class: 'sent' }, order.map(function (k) {
-        return h('details', {}, h('summary', {}, groups[k][0].label, h('span', {}, 'Open')), h('div', { class: 'in' }, groups[k].map(function (f) {
+        return h('details', {}, h('summary', {}, h('span', {}, groups[k][0].label, h('small', {}, text(groups[k][0])))), h('div', { class: 'in' }, groups[k].map(function (f) {
           return h('button', { type: 'button', onclick: function () { try { survey.reopen(f.item_id); } catch (e) { return toast('That one can’t be changed on its own.'); } next(); } }, h('span', {}, text(f)), h('i', {}, 'Change'));
         })));
       })), h('div', { class: 'foot' }, send)]);
@@ -377,8 +385,8 @@
       x.fillStyle = '#f8d3ca'; x.fillRect(0, 0, W, 700); x.fillStyle = '#ffb526'; x.fillRect(0, 700, W, 16); x.fillStyle = '#0d5a62'; x.fillRect(0, 716, W, W - 716);
       x.drawImage(img, 240, 70, 600, 585);
       x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '750 104px ' + F; x.fillText(r.persona.name, W / 2, 850, 980);
-      x.font = '500 40px ' + F; var line = '', y = 925;
-      r.persona.line.split(' ').forEach(function (w) { if (x.measureText(line + w).width > 900) { x.fillText(line.trim(), W / 2, y); y += 50; line = ''; } line += w + ' '; });
+      x.font = '500 46px ' + F; var line = '', y = 925;
+      r.persona.line.split(' ').forEach(function (w) { if (x.measureText(line + w).width > 900) { x.fillText(line.trim(), W / 2, y); y += 56; line = ''; } line += w + ' '; });
       x.fillText(line.trim(), W / 2, y);
       var url = c.toDataURL('image/png'), d = h('dialog', {}, h('h2', {}, 'Your card'), h('img', { src: url, alt: r.persona.name + '. ' + r.persona.line }), h('p', { class: 'note' }, 'Press and hold the picture to share it.'),
         h('div', { class: 'foot' }, h('a', { class: 'btn', href: url, download: 'my-room-type.png' }, 'Download'), h('button', { class: 'link', onclick: function () { d.close(); } }, 'Close')));
@@ -389,12 +397,13 @@
   }
 
   var CHECK = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#0d5a62"/><path d="M7.5 13.500l4 4 7-8" fill="none" stroke="#ffb526" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function past(iso) { var d = iso.split('-'); return new Date(+d[0], d[1] - 1, +d[2]) < new Date(new Date().toDateString()); }
   function names(a) { return a.length ? a.join(' and ') : 'no one yet'; }
 
   function roomPage() {
     var r = state.room;
     if (!r) return h('div', { class: 'wrap sec' }, h('h1', {}, 'Rooms are out on ' + TR.day(state.dates.rooms_out)), h('p', { class: 'lead', style: 'margin-top:12px' }, 'Come back to this link then. You’ll see your room, your roommate’s first name and what you have in common.'), helpBox());
-    return [h('div', { class: 'wrap' }, h('div', { class: 'key' }, h('p', {}, 'Your room'), h('h1', { class: 'no' }, r.number), h('p', { style: 'margin-top:8px' }, r.roommates.length ? 'You and ' + names(r.roommates) + '. ' : 'You have this one to yourself for now. ', 'Move-in is ' + TR.day(state.dates.move_in) + '.'))),
+    return [h('div', { class: 'wrap' }, h('div', { class: 'key' }, h('p', {}, 'Your room'), h('h1', { class: 'no' }, r.number), h('p', { style: 'margin-top:8px' }, r.roommates.length ? 'You and ' + names(r.roommates) + '. ' : 'You have this one to yourself for now. ', (past(state.dates.move_in) ? 'You moved in on ' : 'Move-in is ') + TR.day(state.dates.move_in) + '.'))),
       r.checkin.open && !r.checkin.done ? checkin(r) : null,
       r.shared.length ? sec('You both picked', h('ul', { class: 'paths' }, r.shared.map(function (s) { return h('li', { style: 'background:#fff3d6' }, cap(s)); }))) : null,
       r.rules.length ? sec('House rules to start with', [h('ul', { class: 'rules' }, r.rules.map(function (x) { return h('li', {}, TR.art(CHECK), x.text); })),

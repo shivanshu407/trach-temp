@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-DECK_VERSION = "1.0.0"
+DECK_VERSION = "1.1.0"     # 1.1: wording review (§19.2): easier English, evener sides, no exam, curfew or mood cards
 
 
 @dataclass(frozen=True)
@@ -31,11 +31,11 @@ class Trait:
 
 
 TRAITS: tuple[Trait, ...] = (
-    Trait("steer", "Making plans", "Goes with the flow", "Takes the wheel", True),
+    Trait("steer", "Making plans", "Goes with the flow", "Takes the lead", True),
     Trait("close", "Sharing a room", "Own space", "Open door", True),
-    Trait("voice", "When something bugs you", "Lets it settle", "Says it early", True),
+    Trait("voice", "When something annoys you", "Lets it settle", "Says it early", True),
     Trait("energy", "Recharging", "In the quiet", "Around people", False),
-    Trait("order", "Getting things done", "By ear", "By plan", False),
+    Trait("order", "Getting things done", "As it comes", "By plan", False),
     Trait("curio", "Finding things out", "Goes deep", "Goes wide", False),
 )
 TRAIT_KEYS = tuple(t.key for t in TRAITS)
@@ -59,57 +59,57 @@ def _c(i, trait, stem, left, right, plus):
 # In the order they are shown: neighbouring cards never measure the same trait.
 CARDS: tuple[Card, ...] = (
     _c("steer1", "steer", "Your group has a free evening and no plan.",
-       "I throw out an idea and we're off", "I'm happy with whatever they pick", "left"),
+       "I suggest something and we go", "They pick, and I'm in", "left"),
     _c("energy1", "energy", "Long day of classes. Your battery fills back up...",
        "by yourself", "around people", "right"),
-    _c("close1", "close", "One month in, the ideal roommate is...",
-       "someone I'd tell about my day", "easy to live with, and we each have our own circle", "left"),
-    _c("order1", "order", "There's an exam in ten days.",
-       "I do my best work when it gets close", "I've got a day-by-day plan", "right"),
-    _c("voice1", "voice", "Something small in the room has bugged you twice now.",
-       "I mention it the same day", "I give it a week, most things sort themselves out", "left"),
-    _c("curio1", "curio", "You get one free elective.",
+    _c("close1", "close", "One month in, you'd like your roommate to be...",
+       "someone I tell about my day", "someone friendly with their own plans", "left"),
+    _c("order1", "order", "You're making a stall for the fest. It's in ten days.",
+       "It all comes together in the last two days", "A little every day suits me", "right"),
+    _c("voice1", "voice", "Something small in the room has annoyed you twice now.",
+       "I say it the same day, and it's done", "I give it a week, and it usually passes", "left"),
+    _c("curio1", "curio", "You can add one extra subject, any subject.",
        "More of the thing I already love", "Something I've never tried", "right"),
-    _c("steer2", "steer", "First week. The room needs a layout: beds, desks, the one good socket.",
-       "I see how my roommate wants it and fit around that", "I sketch something and propose it", "right"),
+    _c("steer2", "steer", "First week. Beds, desks and one good plug point to sort out.",
+       "My roommate picks a layout, and I'm fine with it", "I suggest a layout, and we try it", "right"),
     _c("energy2", "energy", "Fourteen people are in the common room. \"Come down!\"",
-       "On my way", "Next time, send photos", "left"),
+       "On my way", "Have fun, I'm happy up here", "left"),
     _c("close2", "close", "You walk in. Your roommate is on their bed, scrolling.",
-       "A nod, headphones, my own thing", "I flop down and catch up", "right"),
+       "A smile, then my own thing", "I sit down and we talk", "right"),
     _c("order2", "order", "Packing for the hostel.",
-       "A list, ticked off over the week", "Bag open the night before, it always works out", "left"),
-    _c("voice2", "voice", "Your charger isn't where you left it.",
-       "I look around, and bring it up if it keeps happening", "I ask my roommate straight away", "right"),
+       "A list, ticked off over the week", "One bag, one evening, done", "left"),
+    _c("voice2", "voice", "Your roommate borrowed your charger and didn't put it back.",
+       "I pick it up and let it go", "I pick it up and mention it", "right"),
     _c("curio2", "curio", "Your playlists are mostly...",
        "new stuff every week", "the same favourites, hundreds of plays", "left"),
     _c("steer3", "steer", "Group assignment. Five people, and nobody has spoken yet.",
-       "I start splitting up the work", "I take the piece that's left and do it well", "left"),
+       "I suggest who does which part", "Tell me my part, and it's done", "left"),
     _c("close3", "close", "It's Sunday and there's nothing on.",
-       "We each have our own Sunday", "Breakfast together sounds good", "right"),
-    _c("energy3", "energy", "At home, your family would say you're usually...",
-       "in your room, happily busy", "wherever everyone else is", "right"),
-    _c("order3", "order", "Your desk on an ordinary Wednesday.",
-       "I know where everything is, nobody else does", "Everything has its place", "right"),
-    _c("voice3", "voice", "If a roommate is annoyed with you, you'd rather they...",
-       "tell you plainly, right then", "wait and pick a good moment", "left"),
-    _c("curio3", "curio", "There's a dish you've never seen at the mess counter.",
+       "We each enjoy our own Sunday", "We go for breakfast together", "right"),
+    _c("energy3", "energy", "At home, people usually find you...",
+       "in a quiet corner, busy with something", "wherever everyone else is", "right"),
+    _c("order3", "order", "It's Monday morning. The week ahead is...",
+       "open, I'll decide each day", "mostly set in my head", "right"),
+    _c("voice3", "voice", "A friend does something that annoys you. When do they hear about it?",
+       "Right then", "Only if it keeps happening", "left"),
+    _c("curio3", "curio", "The juice shop has a flavour you've never heard of.",
        "I'm trying it", "My usual, please", "left"),
-    _c("steer4", "steer", "Ordering food together, 11 pm.",
-       "Someone else picks, I eat happily", "I've already got the app open", "right"),
-    _c("close4", "close", "Your roommate is quieter than usual tonight.",
-       "I ask what's up, the way I'd want to be asked", "I give them room, the way I'd want it", "left"),
-    _c("energy4", "energy", "Fest night, 1 am.",
-       "Still out, finding the next thing", "Back in the room, replaying the best bits", "left"),
+    _c("steer4", "steer", "Picking a film for movie night.",
+       "Someone else picks, and I enjoy it", "I've already got one in mind", "right"),
+    _c("close4", "close", "Your roommate is off to buy soap and biscuits.",
+       "I go along for the company", "I enjoy the room to myself", "left"),
+    _c("energy4", "energy", "Fest evening. The last show just ended.",
+       "Good show. Where's everyone going next?", "Good show. Now a quiet walk back", "left"),
     _c("order4", "order", "The best trips are the ones...",
        "where the bookings are done", "with no fixed plan", "left"),
     _c("voice4", "voice", "Right after a disagreement, you...",
-       "want some quiet first, then it's over", "want to talk it through", "right"),
+       "want some quiet first, and then you're fine", "want to talk right away, and then you're fine", "right"),
     _c("curio4", "curio", "You'd rather be known for...",
        "knowing one thing really well", "knowing a bit about everything", "right"),
     _c("steer5", "steer", "On a trip, a friend would say you...",
-       "always know where we're going next", "are easy to travel with, up for anything", "left"),
-    _c("close5", "close", "End of the year. The best thing you could say about your room is...",
-       "it was the calmest place on campus", "we became close friends", "right"),
+       "know where we're going next", "are up for any route", "left"),
+    _c("close5", "close", "End of the year. You'd be happiest if you could say...",
+       "we each had our own life, and it just worked", "we did nearly everything together", "right"),
 )
 CARD_IDS = tuple(c.id for c in CARDS)
 
@@ -120,13 +120,13 @@ QUEST_PICKS = 2
 QUEST_PROMPT = "It's a free Saturday. Pick the two you'd enjoy most."
 QUESTS: tuple[tuple[str, ...], ...] = (       # one activity per type, in the order of TYPES
     ("Get a dead cooler running again", "Work out why an experiment failed", "Design the poster for a fest",
-     "Teach a junior something tricky", "Run a stall and sell out by noon", "Make a messy spreadsheet finally add up"),
-    ("Build something with your hands", "Go down a rabbit hole about black holes", "Shoot and edit a short film",
-     "Be the friend people call when they're stuck", "Pitch an idea to a full room", "Plan a trip budget to the last rupee"),
-    ("Take a bike apart and put it back", "Crack a puzzle nobody else could", "Write or mix a song",
-     "Spend the day volunteering with kids", "Start a tiny business with a friend", "Sort ten years of family photos"),
-    ("Spend the day working outdoors", "Read the research behind a news story", "Redo how a room looks",
-     "Coach a team that's lost three in a row", "Bargain a group discount out of a shop", "Keep the accounts for a fest"),
+     "Teach a junior something tricky", "Run a stall and sell out by noon", "Turn a messy list into one that works"),
+    ("Build something with your hands", "Spend hours reading about black holes", "Shoot and edit a short film",
+     "Help a friend practise for a big day", "Pitch an idea to a full room", "Plan a trip down to the last hour"),
+    ("Take a cycle apart and put it back", "Crack a really hard puzzle", "Write or mix a song",
+     "Run games for a noisy bunch of kids", "Set up a tiny business with a friend", "Sort ten years of photos into albums"),
+    ("Plant and fix things outdoors all day", "Read the research behind a news story", "Change how a whole room looks",
+     "Coach a team that's lost three in a row", "Bargain a good group price at a shop", "Keep the accounts for a fest"),
 )
 # How the six cards of each Saturday are laid out, so no type always sits first.
 QUEST_ORDER: tuple[tuple[int, ...], ...] = ((0, 1, 2, 3, 4, 5), (3, 5, 1, 4, 0, 2), (4, 2, 5, 0, 1, 3), (1, 4, 3, 2, 5, 0))
@@ -151,113 +151,116 @@ def check_deck() -> None:
 # ---------------------------------------------------------------- the report: eight things in a room
 # Keyed by (steer, close, energy) signs. Eight objects that make a room a room; none is better.
 
+# Wording: say what the answers lean towards ("you like", "you tend to"), never a talent, a fact
+# about other people, or a prediction. No line may put down the opposite type.
+
 PERSONAS: dict[str, dict] = {
-    "+++": dict(id="fairylights", name="The Fairy Lights", line="You turn a room into a place people want to be.",
-                blurb="You start things, and people come along because it's more fun when you're there. Plans form "
-                      "around you, usually out loud and usually with snacks."),
+    "+++": dict(id="fairylights", name="The Fairy Lights", line="You like to start things, and you like company.",
+                blurb="You lean towards suggesting the plan, sharing the room as friends, and being where people are. "
+                      "A good evening for you probably has a few people in it, and an idea that was yours."),
     "++-": dict(id="kettle", name="The Kettle", line="You bring people in, a couple at a time.",
-                blurb="You'd rather have two people over than twenty, and you're usually the one who said "
-                      "\"come sit\". You get things going without needing a crowd to do it."),
-    "+-+": dict(id="powerstrip", name="The Power Strip", line="Everyone ends up plugged into what you're running.",
-                blurb="You're out in the world making things happen, and you like your own corner when you get back. "
-                      "People rely on you for direction; your room is where you switch off."),
-    "+--": dict(id="desklamp", name="The Desk Lamp", line="Clear beam, pointed where it matters.",
-                blurb="You know what you're doing and you don't need an audience for it. You decide, you focus, and "
-                      "you give other people the same room you like to have yourself."),
-    "-++": dict(id="window", name="The Window", line="Open, easy, and connected to everything outside.",
-                blurb="You're good company and you don't need to be in charge of it. People drift towards you because "
-                      "you make joining in feel simple."),
-    "-+-": dict(id="blanket", name="The Blanket", line="The comfortable one. In the best way.",
-                blurb="You like closeness without noise: one good conversation, a shared dinner, a film you've both "
-                      "seen. You fit around people, and they relax around you."),
-    "--+": dict(id="bicycle", name="The Bicycle", line="Always up for a ride, never tied down.",
-                blurb="If something's happening you'll go, and you won't argue about the route. You keep home light "
-                      "and simple, because most of your day is somewhere else."),
-    "---": dict(id="bookshelf", name="The Bookshelf", line="Quiet, steady, more in there than people expect.",
-                blurb="You're calm to be around and you don't need much from a room except that it stays peaceful. "
-                      "People who take the time get the good stuff."),
+                blurb="You like to get things going and you like a close roommate, but crowds aren't how you recharge. "
+                      "Two people and a long talk suit you better than a full common room."),
+    "+-+": dict(id="powerstrip", name="The Power Strip", line="Plugged into a lot, with a corner of your own.",
+                blurb="You like making plans and being around people, and you like the room to be your own space "
+                      "afterwards. Most of your social life may happen outside its door."),
+    "+--": dict(id="desklamp", name="The Desk Lamp", line="You know where you want to point your light.",
+                blurb="You like to decide, and you like quiet to do it in. You'd rather suggest a plan than wait for "
+                      "one, and you like a room where each person has their own space."),
+    "-++": dict(id="window", name="The Window", line="Open, easy, and close to what's going on.",
+                blurb="You like company, in the room and outside it, and you don't need the plan to be yours. "
+                      "Someone else can pick the place; you're there for the people."),
+    "-+-": dict(id="blanket", name="The Blanket", line="Close company, low volume.",
+                blurb="You like a roommate who's a friend, and you like it quiet: one good talk, a shared dinner, a "
+                      "film you've both seen. You're happy to let someone else choose the film."),
+    "--+": dict(id="bicycle", name="The Bicycle", line="Up for a ride, on any route.",
+                blurb="You like being where people are, and you don't mind who picks the plan. The room is your own "
+                      "space to come back to, so you may keep things there simple and separate."),
+    "---": dict(id="bookshelf", name="The Bookshelf", line="Quiet, steady, with plenty inside.",
+                blurb="You recharge in the quiet, you like a room where each person has their own space, and you "
+                      "don't need to be the one deciding. A calm room suits you well."),
 }
 
 # For each end of each trait: what it gives you, its flip side, one thing to try, what's easy
 # about living with you, and what helps you.
 POLES: dict[str, dict[str, dict[str, str]]] = {
     "steer": {
-        "+": dict(strength="You get things moving. When a group stalls, you're the one who says \"okay, let's do this\".",
-                  watch="You can settle things before others have said what they'd like, and quiet people won't always tell you.",
+        "+": dict(strength="You like to get things moving. When a group is stuck, you'd rather suggest something than wait.",
+                  watch="You can settle things before others have said what they'd like, and not everyone will tell you.",
                   tip="Next group plan, ask one person \"what would you do?\" before you share your idea.",
-                  easy="Decisions get made. Nobody lives with a half-arranged room for a month.",
+                  easy="Small decisions don't hang around for weeks.",
                   need="Someone who's relaxed about the small stuff, and who tells you when it isn't small."),
-        "-": dict(strength="You make groups easier. You adapt fast and you don't need to win the small decisions.",
-                  watch="\"I don't mind\" can hide the times you do mind, and then the plan isn't yours.",
+        "-": dict(strength="You make plans easy for other people. You don't need the small decisions to go your way.",
+                  watch="\"I don't mind\" can hide the times you do mind, and then nobody knows.",
                   tip="Once a week, be the one who picks: the film, the food or the route.",
-                  easy="You don't fight over how the desks are arranged.",
+                  easy="You're easy about how the room is arranged.",
                   need="Someone who's happy to start things and asks what you think before settling them."),
-        "0": "You can lead or follow, and you tend to read which one the moment needs.",
+        "0": "You sometimes take the lead and sometimes follow. Neither one is your fixed habit.",
     },
     "close": {
-        "+": dict(strength="You build closeness quickly. People feel welcome around you early.",
-                  watch="When someone goes quiet it can feel like it's about you. Often they just need an hour.",
+        "+": dict(strength="You're open to a real friendship in the room, and you put time into it.",
+                  watch="When a roommate wants time alone, it can feel like it's about you. Often it isn't.",
                   tip="Find two people outside your room to have dinner with each week, so one person isn't everything.",
-                  easy="You notice your roommate. Coming back to the room feels like coming home.",
+                  easy="Your roommate will have company when they want it.",
                   need="Someone who likes company in the room and says so."),
-        "-": dict(strength="You respect space, yours and other people's. That's rarer than it sounds in a hostel.",
-                  watch="New people can read your quiet as not being interested in them.",
+        "-": dict(strength="You respect space, yours and other people's.",
+                  watch="Someone new can read your quiet as not being interested in them.",
                   tip="In week one, say it out loud: \"I'm quiet when I get back, it's not about you.\"",
-                  easy="No one has to perform for you. Silence in the room is comfortable.",
-                  need="A roommate with their own circle, who's fine with a nod and headphones."),
-        "0": "You like company in the room some days and quiet on others.",
+                  easy="You don't expect your roommate to keep you company.",
+                  need="A roommate with their own plans, who's fine with a smile and headphones."),
+        "0": "You like company in the room some days and your own space on others.",
     },
     "voice": {
-        "+": dict(strength="People know where they stand with you. Small things stay small because you say them.",
-                  watch="Fast and direct can land harder than you meant, especially late at night.",
-                  tip="Start with what you'd like instead of what went wrong: \"could we...\" beats \"you always...\".",
-                  easy="No guessing. If something's off, your roommate will hear it from you.",
+        "+": dict(strength="You say things early, so people don't have to guess what you think.",
+                  watch="Fast and direct can sound harder than you meant, especially late at night.",
+                  tip="Start with what you'd like instead of what went wrong: \"could we...\" instead of \"you always...\".",
+                  easy="If something isn't working, your roommate will hear it from you first.",
                   need="Someone who takes a plain sentence as a plain sentence."),
-        "-": dict(strength="You don't make a drama out of small things, and you give people the benefit of the doubt.",
-                  watch="Things you let go can pile up until one of them comes out bigger than it was.",
-                  tip="Use a two-times rule: if it bugs you twice, mention it, even in a text.",
-                  easy="You're calm to share a room with. A bad day doesn't turn into a fight.",
-                  need="A roommate who checks in now and then, so you don't have to start the conversation."),
-        "0": "You speak up about the big things and let most small ones pass.",
+        "-": dict(strength="You give small things time to pass before you make them a topic.",
+                  watch="Things you let go can pile up, and the other person may not know there's a pile.",
+                  tip="Try a two-times rule: if it annoys you twice, mention it, even in a text.",
+                  easy="Small slips don't turn into a discussion every time.",
+                  need="A roommate who checks in now and then, so you don't always have to start the conversation."),
+        "0": "Some things you say right away, and some you let pass.",
     },
     "energy": {
-        "+": dict(strength="You bring energy into a room and you make new places feel familiar fast.",
-                  watch="Saying yes to everything can leave the things you care about with the leftovers.",
+        "+": dict(strength="Being around people gives you energy, so you're often up for joining in.",
+                  watch="Saying yes to everything can leave less time for the things you care about most.",
                   tip="Keep one evening a week with nothing in it, and guard it.",
-                  easy="There's usually something going on, and an open invitation to it.",
+                  easy="You're likely to say \"come along\" when you're going somewhere.",
                   need="Room to have people around sometimes, agreed in advance."),
-        "-": dict(strength="You can sit with one thing, or one person, for hours. Your attention is real.",
-                  watch="It's easy to skip the thing you'd have enjoyed once you were there.",
+        "-": dict(strength="You're good company for yourself. A quiet hour gives you energy.",
+                  watch="It's easy to skip something you'd have enjoyed once you were there.",
                   tip="Say yes to one plan a week, with permission to leave after an hour.",
-                  easy="You're not turning the room into a common room.",
-                  need="A few predictable quiet hours in the room."),
+                  easy="You're happy with a quiet evening in.",
+                  need="A few quiet hours in the room that you can count on."),
         "0": "You enjoy a crowd and you enjoy leaving it.",
     },
     "order": {
-        "+": dict(strength="You finish what you start, and people can plan around you.",
-                  watch="When plans change late it can throw you more than it throws others.",
-                  tip="Leave one gap in every plan on purpose. That's where the good surprises go.",
-                  easy="Bills, keys and shared jobs don't get forgotten.",
+        "+": dict(strength="You like to know what's coming, and you start early.",
+                  watch="When a plan changes late, it can bother you more than it bothers others.",
+                  tip="Leave one gap in every plan on purpose, for whatever turns up.",
+                  easy="You're likely to remember whose turn it is.",
                   need="A heads-up when something in the room is going to change."),
-        "-": dict(strength="You're good when things go sideways. You improvise while others are still upset.",
-                  watch="Deadlines get close enough to cost you sleep, and sometimes someone else's too.",
+        "-": dict(strength="You're comfortable deciding as you go, so a change of plan doesn't bother you much.",
+                  watch="Leaving things open can mean a rush at the end, sometimes for the people around you too.",
                   tip="Set your own deadline two days early and tell one friend about it.",
-                  easy="You're relaxed about how things are done.",
+                  easy="You're relaxed about how and when things get done.",
                   need="Shared jobs agreed simply: who does what, on which day."),
-        "0": "You plan the big things and improvise the rest.",
+        "0": "You plan some things and leave others open.",
     },
     "curio": {
-        "+": dict(strength="You pick things up fast and connect ideas from different places.",
-                  watch="Starting is the fun part. The last twenty percent is where things stall.",
+        "+": dict(strength="You like new things, and you're willing to be a beginner.",
+                  watch="Starting is the fun part. Finishing can get crowded out by the next new thing.",
                   tip="Pick one thing this semester to take all the way to finished.",
-                  easy="You're up for trying new ways of doing things.",
-                  need="Someone who doesn't mind the occasional new idea."),
-        "-": dict(strength="You go deep. When you care about something, you get properly good at it.",
-                  watch="It's possible to miss a thing you'd have loved because it wasn't your thing yet.",
+                  easy="You're up for trying a new way of doing things in the room.",
+                  need="Someone who doesn't mind a new idea now and then."),
+        "-": dict(strength="You stay with what you like and get to know it well.",
+                  watch="You might pass by something you'd have loved because it wasn't your thing yet.",
                   tip="Once a month, go to one event you'd normally scroll past.",
-                  easy="You know what you like, so you're easy to plan around.",
+                  easy="You know what you like, so it's easy to plan around you.",
                   need="Your routines left mostly alone."),
-        "0": "You try new things, and you know when to stick with a good one.",
+        "0": "You try new things, and you keep your old favourites.",
     },
 }
 
@@ -265,7 +268,7 @@ TYPE_INFO: dict[str, dict] = {
     "R": dict(name="Maker", line="You like things you can touch, fix and test.",
               paths=("Mechanical or civil engineering", "Robotics and hardware", "Architecture and construction",
                      "Aviation or merchant navy", "Agri-tech", "Sports science"),
-              try_="join a build team: robotics, BAJA, or the hostel repair crew"),
+              try_="join a build team: robotics, a vehicle club, or a stage crew"),
     "I": dict(name="Investigator", line="You want to know why, and \"because\" isn't enough.",
               paths=("Research and higher studies", "Data science and AI", "Medicine and diagnostics",
                      "Economics and policy analysis", "Cybersecurity", "Biotechnology"),
@@ -298,6 +301,6 @@ FOOTPRINT: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 FOOTPRINT_WORDS = ("very light", "light", "medium", "strong", "very strong")
 FOOTPRINT_NOTE = ("This is what a roommate would notice, not a grade. A strong footprint next to someone who doesn't "
                   "mind it is an easy room.")
-REPORT_NOTE = ("This describes how you answered today. It's a mirror, not a medical or psychological test, and people "
-               "change a lot in first year.")
+REPORT_NOTE = ("This describes how you answered today. It isn't a medical or psychological "
+               "test, and it can change as you do.")
 CAREER_NOTE = "Directions to be curious about, based on what you'd enjoy. They're not a verdict on what you can do."

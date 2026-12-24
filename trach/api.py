@@ -47,8 +47,10 @@ import numpy as np
 from .explain import agreement_draft, fit_card
 from .model import N_LEVELS, T, TOPIC_INDEX, TOPICS, UNKNOWN, Cohort, Room
 from .ops import _blockers, swap_exchange, validate_edit
-from .pipeline import run_job
+from .candidates import score_all_pairs
+from .pipeline import JobResult, run_job
 from .scoring import Scorer, ScoringConfig, _isolation, _negotiate
+from .solver import SolveResult
 from .synth import make_cohort, make_rooms
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "web" / "warden"
@@ -321,6 +323,35 @@ class Hostel:
         self.version += 1
         self.proposals = None
 
+    # ----------------------------------------------------------------- placing
+
+    def _place(self, rooms: list[Room], locked=(), **kw) -> JobResult:
+        """``run_job`` for any inventory. The solver only makes complete rooms, so when beds
+        are plentiful the fewest possible 3-bed rooms are offered as pairs: five students in
+        two 3-bed rooms are 3 + 2, not 3 and two left over."""
+        held = [len(g) for g in locked]
+        n = self.cohort.n - sum(held)
+        two = sum(r.eligible and r.capacity == 2 for r in rooms) - held.count(2)
+        three = [r for r in rooms if r.eligible and r.capacity == 3]
+        t = len(three) - held.count(3)
+
+        def seats(k):       # most students in complete rooms with k 3-bed rooms used as pairs
+            return max(3 * b + 2 * min(two + k, (n - 3 * b) // 2) for b in range(min(t - k, n // 3) + 1))
+        if t > 0 and n > 1:
+            k = max(range(min(t, 2) + 1), key=lambda k: (seats(k), -k))     # two pairs cover any remainder
+            swap = {r.room_id for r in three[len(three) - k:]} if k else set()
+            rooms = [Room(r.room_id, 2, r.eligible) if r.room_id in swap else r for r in rooms]
+        try:
+            return run_job(self.cohort, rooms, self.cfg, locked=locked, **kw)
+        except ValueError as e:
+            if "concatenate" not in str(e):         # numpy's word for "not one possible room"
+                raise
+        none = "packing: no complete room could be formed"
+        pt = score_all_pairs(Scorer(self.cohort, self.cfg))
+        why = {s: "firm incompatibility: no feasible roommate in this hostel" if pt.n_feasible[s] == 0 else none
+               for s in range(self.cohort.n)}
+        return JobResult(SolveResult([], np.zeros(0, int), 0, 0, 0.0, "nothing to place"), {}, why)
+
     # ----------------------------------------------------------------- room numbering
 
     def _number(self, groups, previous: dict[tuple, Entry], mode: str) -> dict[str, Entry]:
@@ -331,10 +362,14 @@ class Hostel:
         keep their room; only new groups take the rooms that were freed.
         """
         out: dict[str, Entry] = {}
-        fresh = []
+        fresh, loose = [], {}
         for g in sorted(tuple(sorted(g)) for g in groups):
             if g in previous:
                 p = previous[g]
+                if mode != "manual" and p.capacity > len(g) and not p.locked:
+                    loose[g] = p            # keeps its room only if no fuller group needs it
+                    fresh.append(g)
+                    continue
                 out[p.key] = Entry(p.key, p.room_number, p.capacity, g, p.locked, p.edited)
             else:
                 fresh.append(g)
@@ -351,13 +386,15 @@ class Hostel:
         used = {e.room_number for e in out.values() if e.room_number}
         free = sorted((r for r in self.rooms if r.eligible and r.room_id not in used),
                       key=lambda r: (r.capacity, r.room_id))
-        for g in fresh:
-            room = next((r for r in free if r.capacity == len(g)), None) or \
-                next((r for r in free if r.capacity > len(g)), None)
+        theirs = {p.room_number for p in loose.values()}
+        for g in sorted(fresh, key=lambda g: (-len(g), g not in loose, g)):
+            mine = [r for r in free if g in loose and r.room_id == loose[g].room_number]
+            fits = [r for r in free if r.capacity >= len(g)]
+            room = min(mine or fits, key=lambda r: (r.capacity, r.room_id in theirs, r.room_id), default=None)
             if room is None:
                 raise ApiError(500, f"no free room for a group of {len(g)}")
             free.remove(room)
-            out[room.room_id] = Entry(room.room_id, room.room_id, room.capacity, g)
+            out[room.room_id] = Entry(room.room_id, room.room_id, room.capacity, g, edited=g in loose and loose[g].edited)
         return dict(sorted(out.items()))
 
     def _adopt(self, job, mode: str, previous: dict[tuple, Entry]) -> None:
@@ -463,7 +500,7 @@ class Hostel:
         with self.lock:
             if self.approval:
                 raise ApiError(409, "the draft is approved and frozen")
-            job = run_job(self.cohort, self.rooms, self.cfg, mode=mode, time_limit=self.time_limit, workers=1)
+            job = self._place(self.rooms, mode=mode, time_limit=self.time_limit, workers=1)
             self._adopt(job, mode, {})
             out = {"version": self.version, "rooms": len(self.entries),
                    "placed": job.solve.placed, "unplaced": len(self.reasons),
@@ -646,16 +683,22 @@ class Hostel:
         """Rerun with locked rooms fixed and the current draft as ``previous`` (§7.4)."""
         with self.lock:
             self._require_draft()
-            locked = [e for e in self.entries.values() if e.locked]
+            for e in self.entries.values():     # a room taken off the list since can't be held
+                room = self.room_by_id.get(e.room_number)
+                if e.room_number and (room is None or room.capacity != e.capacity):
+                    e.locked, e.key, e.room_number = False, "", None
+            # A room that new answers made impossible can't be held either.
+            locked = [e for e in self.entries.values() if e.locked and self._room_scores(e.group)["feasible"]
+                      and len(e.group) > 1]
             # A locked room may hold fewer students than beds after a manual move; the
             # solver counts rooms by size, so present it with its occupied size.
             held = {e.room_number for e in locked if e.room_number}
             rooms = [Room(e.room_number, len(e.group)) for e in locked if e.room_number]
             rooms += [r for r in self.rooms if r.room_id not in held]
-            before = {e.group: e for e in self.entries.values()}
+            before = {e.group: e for e in self.entries.values() if e.key}
             t0 = time.perf_counter()
-            job = run_job(self.cohort, rooms, self.cfg, mode=self.mode, locked=[e.group for e in locked],
-                          previous=list(before), time_limit=self.time_limit, workers=1)
+            job = self._place(rooms, [e.group for e in locked], mode=self.mode, previous=[e.group for e in self.entries.values()],
+                              time_limit=self.time_limit, workers=1)
             self._adopt(job, self.mode, before)
             after = set(e.group for e in self.entries.values())
             changed = sorted(k for k, e in self.entries.items() if e.group not in before)
