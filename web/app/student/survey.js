@@ -70,16 +70,17 @@
   }
 
   var HELLO = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night', bedtime: 'Bedtime' };
+  var ALL = D.TOPICS.length;
   function bar() {
     var c = survey.chapter();
     return S.bar(survey.reopened ? 'Change this' : HELLO[D.CHAPTERS[Math.min(c.index, 4)]], { back: survey.log.answers.length ? goBack : null,
-      note: survey.reopened ? null : dayLeft(), done: c.done, of: 8 });
+      note: survey.reopened ? null : dayLeft(), done: c.done, of: ALL });
   }
   function screen(ink, kids, o) { S.screen(ink, 'app', kids, o); }
 
   function struck(chapter, done) {
     var end = chapter === 4;
-    screen('kesar', [bar(), h('h1', { class: 'big' }, end ? 'That’s your day.' : 'Evening’s done.'), TR.art(S.matches(done, end ? 'all of them lit' : 'matches lit'), 'stage show'),
+    screen('kesar', [bar(), h('h1', { class: 'big' }, end ? 'That’s your day.' : 'Evening’s done.'), TR.art(S.matches(done, ALL, end ? 'all of them lit' : 'matches lit'), 'stage show'),
       h('div', { class: 'dock' }, h('p', { class: 'under' }, end ? 'Next: which of these things get to you, and which don’t.' : 'Lights off next. The night has the last few.'), S.strike('Keep going', next))], { cls: 'done' });
   }
 
@@ -182,13 +183,13 @@
   function keepLimits(it) {
     var n = it.meta.budget, cut = it.prompt.indexOf('. ') + 1;
     screen('parrot', [bar(), h('h1', { class: 'q' }, it.prompt.slice(0, cut)), h('p', { class: 'sub' }, it.prompt.slice(cut + 1)), many(it.options.map(function (o) { return { value: o.value, label: h('strong', {}, o.label), art: TR.objectAt(o.value, undefined, 'mini'), cls: 'ink-' + TR.topic(o.value).ink }; }),
-      { cls: 'four eight enter', max: n, exact: true, text: function (k) { return k + ' of ' + n; }, done: function (v) { answer(it, v); } })]);
+      { cls: 'four eight' + (n < it.options.length && it.options.length > 8 ? ' nine' : '') + ' enter', max: n, exact: true, text: function (k) { return k + ' of ' + n; }, done: function (v) { answer(it, v); } })]);
   }
 
   // ------------------------------------------------------------------ act 2: this or that
 
   function halfway() {
-    screen('chilli', [S.bar('This or that', { back: goBack, note: left(deckSeconds()), done: 0, of: 8 }), h('h1', { class: 'big' }, 'That’s your room. Now, you.'), TR.art(S.cover(), 'stage show'),
+    screen('chilli', [S.bar('This or that', { back: goBack, note: left(deckSeconds()), done: 0, of: ALL }), h('h1', { class: 'big' }, 'That’s your room. Now, you.'), TR.art(S.cover(), 'stage show'),
       h('div', { class: 'dock' }, h('p', { class: 'under' }, DECK.cards.length + ' quick picks. Both sides are good company, so go with your first thought. They light up your report.'), S.strike('Strike the first', card))]);
   }
   var STICK = '<svg viewBox="0 0 42 64" aria-hidden="true"><path d="M21 62V20" stroke="#3c0410" stroke-width="12"/><path d="M21 61V20" stroke="#f4c27a" stroke-width="6"/><ellipse cx="21" cy="15" rx="9" ry="12" fill="#e5252a" stroke="#3c0410" stroke-width="4"/></svg>';
@@ -201,7 +202,7 @@
     var sides = [side(0), side(1)], track = TR.art(STICK, 'track'), area = h('div', { class: 'duel enter' }, sides);
     sides.forEach(function (s, k) { s.querySelector('strong').textContent = text[k]; if (text[k].length > 34) s.classList.add('wordy'); });
     var stops = ['Totally', 'A bit', 'A bit', 'Totally'].map(function (t, k) { return h('button', { type: 'button', role: 'radio', 'aria-label': t + ': ' + text[k < 2 ? 0 : 1] }, t); });
-    screen('chilli', [S.bar((i + 1) + ' of ' + n, { back: i ? function () { undoCard(i - 1); } : goBack, note: left(deckSeconds()), done: Math.floor(i * 8 / n), of: 8 }),
+    screen('chilli', [S.bar((i + 1) + ' of ' + n, { back: i ? function () { undoCard(i - 1); } : goBack, note: left(deckSeconds()), done: Math.floor(i * ALL / n), of: ALL }),
       h('h1', { class: 'q ask' + (c.stem.length > 58 ? ' wordy' : '') }, c.stem), area, h('div', { class: 'dock' }, track, h('div', { class: 'steps', role: 'radiogroup', 'aria-label': 'Which is more you?' }, stops))]);
     shownAt = performance.now();
     TR.matchControl({ area: area, track: track, sides: sides, stops: stops, value: last[c.id], onpick: function (v) {
@@ -214,7 +215,7 @@
   function quest() {
     var q = deck.quests.length, n = DECK.quests.length;
     var back = function () { if (!q) return undoCard(DECK.cards.length - 1); deck.quests.pop(); keep(); next(); };
-    screen('kesar', [S.bar('Saturday ' + (q + 1) + ' of ' + n, { back: back, note: left(deckSeconds()), done: 8, of: 8 }), h('h1', { class: 'q ask' }, DECK.prompt),
+    screen('kesar', [S.bar('Saturday ' + (q + 1) + ' of ' + n, { back: back, note: left(deckSeconds()), done: ALL, of: ALL }), h('h1', { class: 'q ask' }, DECK.prompt),
       many(DECK.order[q].map(function (k, i) { return { value: DECK.types[k], label: DECK.quests[q][k], cls: 'ink-' + TILES[(i + q) % 6] }; }),
         { cls: 'tiles enter', max: DECK.picks, exact: true, text: function (k) { return k < DECK.picks ? 'Pick ' + (DECK.picks - k) + (k ? ' more' : '') : q + 1 < n ? 'Next Saturday' : 'That’s all of them'; },
           done: function (v) { deck.quests.push(v); keep(); next(); } })]);
@@ -235,7 +236,7 @@
         .catch(function (e) { send.disabled = false; send.classList.remove('lit'); dirty = true; TR.oops(e); });
     });
     var change = function (f) { try { survey.reopen(f.item_id); } catch (e) { return S.toast('That one can’t be changed on its own.'); } next(); };
-    S.screen('dawn', 'page review', [S.bar('Last look', { back: function () { deck.quests.pop(); keep(); next(); }, done: 8, of: 8 }),
+    S.screen('dawn', 'page review', [S.bar('Last look', { back: function () { deck.quests.pop(); keep(); next(); }, done: ALL, of: ALL }),
       h('h1', { class: 'big' }, 'Does this sound like a normal week?'), h('p', { class: 'under' }, 'Your room gets built around this. Open any line to change it. Once it’s sent, only the office can reopen it.'),
       h('div', { class: 'sheets' }, order.map(function (k) {
         return h('details', { class: 'ink-' + TR.topic(k).ink }, h('summary', {}, TR.objectAt(k, survey.beh[k] >= 0 ? survey.beh[k] : undefined, 'mini'), h('span', {}, h('small', {}, groups[k][0].label), line(groups[k][0]))),

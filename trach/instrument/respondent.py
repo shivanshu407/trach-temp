@@ -162,4 +162,4 @@ def oracle_tiers(truth: Cohort, row: int, utility: np.ndarray,
     the quota rule over the latent importances. Separates BWS measurement error from the
     gap between the quota rule and the synthetic truth's tier distribution."""
     firm = firm_mask(truth.behaviour[row], truth.acc[row])
-    return bws.tiers(np.argsort(-utility, kind="stable"), firm, quota)
+    return bws.all_tiers(np.argsort(-utility[:bws.N_ITEMS], kind="stable"), firm, quota)

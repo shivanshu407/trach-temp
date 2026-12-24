@@ -45,7 +45,7 @@ The simulations in §12.9–12.10 changed the order of priorities in an earlier 
    - **Kill criterion:** if a 10-question plain survey does as well, sell the workflow and drop the matching premium. *(§9–10, §15)*
 7. **Non-negotiable guardrails.**
    - No identity or mental-health inputs.
-   - A segregation audit against random placement, for every answer matching reads. No question about food (§13.3).
+   - A segregation audit against random placement, for every answer matching reads, food (veg / non-veg) first of all (§13.3).
    - DPDP-compliant consent.
    - A staff-only path for accommodations. *(§13)*
 
@@ -124,7 +124,7 @@ The previous plan is sensible: behaviour over traits, warden review, conservativ
 | 7 | OR-Tools CP-SAT | **LP-based MIP (HiGHS) with greedy warm start, CP-SAT as fallback** | Measured on the same candidates and a 30 s limit: CP-SAT was 37% worse at 200 students and 114% worse at 1,000; HiGHS finished in under 2 s at 200. At 1,000 students the full job runs in 19–42 s with a certified gap ≤ 0.1% (§12.1) |
 | 8 | Learn later with "a simple model" | **Design for learning from day one**: log everything, and **randomise among near-optimal assignments** with known probabilities | Without this you only ever see outcomes for rooms your own rules chose (selective labels), and you cannot learn which rules are wrong (§9.3) |
 | 9 | Re-run keeps confirmed placements fixed | Also add a **minimal-disruption rerun** (penalise changes vs. the last draft) | Wardens lose trust when one edit reshuffles 300 unrelated rooms |
-| 10 | Generic compliance | **India-specific**: DPDP Act consent incl. verifiable parental consent for under-18s, proxy-discrimination audits (food was a topic until instrument 2.0 and is now a college rule, §13.3), regional-language instruments, WhatsApp/OTP flows | First-years can be 17 (the 2025 Rules exempt educational institutions from parental consent only for permitted purposes, so whether matching qualifies is a question for counsel); everyday habits can stand in for religion and caste, so a lifestyle matcher can silently segregate (§13) |
+| 10 | Generic compliance | **India-specific**: DPDP Act consent incl. verifiable parental consent for under-18s, proxy-discrimination audits (food above all, §13.3), regional-language instruments, WhatsApp/OTP flows | First-years can be 17 (the 2025 Rules exempt educational institutions from parental consent only for permitted purposes, so whether matching qualifies is a question for counsel); everyday habits can stand in for religion and caste, so a lifestyle matcher can silently segregate (§13) |
 
 ---
 
@@ -185,7 +185,7 @@ For every room topic we ask three separate things:
 
 This is the "expectations over similarity" principle from the research turned into data. Similarity is never computed directly. Two night owls are compatible because each tolerates the other, not because they are alike.
 
-### 4.2 Room topics (instrument 2.0)
+### 4.2 Room topics (instrument 2.1)
 
 Topics are chosen because they *happen in the room and affect the other person*. Each has a **kind**: *intensity* (more is more disruptive), *shared setting* (one value for the whole room), and an **aggregation rule** (*max*: you experience the worst single roommate; *sum*: load accumulates).
 
@@ -199,12 +199,14 @@ Topics are chosen because they *happen in the room and affect the other person*.
 | Talking in the room after someone's asleep | intensity / **sum** (nights per month) | sleep |
 | Using each other's things | intensity / max | privacy |
 | Fan / AC setting | shared setting | comfort |
-| *Next candidate:* friends or a roommate sitting on your bed. *Left out on purpose:* food (§13.3); overnight guests (hostel rules settle them); smoking and alcohol (a yes can mean admitting to a broken rule, so answers would be false and the record risky); hygiene and snoring (nobody answers honestly, or it is close to health). Smells and "do you two listen to each other?" are asked at the check-in instead | | |
+| Food kept or eaten in the room (none, packed snacks, veg, non-veg or eggs) | intensity / max; not ranked against the others (§13.3) | space |
+| *Next candidate:* friends or a roommate sitting on your bed. *Left out on purpose:* overnight guests (hostel rules settle them); smoking and alcohol (a yes can mean admitting to a broken rule, so answers would be false and the record risky); hygiene and snoring (nobody answers honestly, or it is close to health). Smells and "do you two listen to each other?" are asked at the check-in instead | | |
 
 **Where the topics come from.** Version 1 took its topics and wording from an early draft. Version 2.0 checked each one against published lists of what roommates fall out over and the forms other colleges use:
 
 - Sleep, noise, tidiness, guests and borrowing appear in most of them.
-- Roommates talking was the most named sleep disturber in [a dormitory in Harbin, China](https://discovery.ucl.ac.uk/10090025/1/White%20rose%20Effects%20of%20sound%20environment%20on%20the%20sleep%20of%20college%20students%20in%20China.pdf) (71% of 90 students, one building), so it replaced food.
+- Roommates talking was the most named sleep disturber in [a dormitory in Harbin, China](https://discovery.ucl.ac.uk/10090025/1/White%20rose%20Effects%20of%20sound%20environment%20on%20the%20sleep%20of%20college%20students%20in%20China.pdf) (71% of 90 students, one building), so it was added.
+- The first draft of 2.0 dropped food. Version 2.1 put it back as a ninth topic, because a vegetarian room is a real and common need in Indian hostels and students would raise it on day one anyway. §13.3 says what that costs and how it is held in.
 - Every topic was reworded: 12-hour times, counts instead of "rarely", "a normal week with classes" instead of last week.
 - Two closing questions went, because the deck asks the same things with less of a right answer. Their engine columns are now read from the energy and voice cards (`trach/persona/score.py`).
 
@@ -214,7 +216,7 @@ Indian evidence is thin, several papers were read only as abstracts, and no stud
 
 ### 4.3 Importance: best–worst scaling, not sliders
 
-Self-rated importance sliders inflate everything to "very important". Instead the student sees 6–8 small sets of four topics: *"Which of these would bother you most? Least?"* A balanced incomplete block design over 8 topics needs about 6 screens. The resulting scores are bucketed into **three tiers (×1, ×2, ×4)**. Coarse tiers are deliberate: precise enough to tell "mildly annoying" from "ruins my sleep", too coarse to pretend to more. Firm-limit topics are automatically top tier. (Louviere, Flynn & Marley, *Best–Worst Scaling*, CUP 2015.)
+Self-rated importance sliders inflate everything to "very important". Instead the student sees 6–8 small sets of four topics: *"Which of these would bother you most? Least?"* A balanced incomplete block design over 8 topics needs about 6 screens. The ninth topic, food, is asked like any other but never ranked: a firm limit on it counts in full, and anything softer counts at the lowest weight. The resulting scores are bucketed into **three tiers (×1, ×2, ×4)**. Coarse tiers are deliberate: precise enough to tell "mildly annoying" from "ruins my sleep", too coarse to pretend to more. Firm-limit topics are automatically top tier. (Louviere, Flynn & Marley, *Best–Worst Scaling*, CUP 2015.)
 
 **What the survey engine showed (§4.7):**
 
@@ -879,22 +881,24 @@ All engine rows use robust scoring. Burden and disruption are over feasible room
 
 ### 13.3 Fairness and proxy discrimination
 
-- **Food is no longer a topic.** Until version 2.0 the survey asked what food you keep in the room, on a scale from "none" to "non-veg". Food in the room is a genuine source of friction, and it is also the answer that goes most plainly with religion and caste. In the audit of that version, a fictional group tied to diet ended up with an isolation index of 0.18, and food carried nearly all of it.
-  - Now the college sets one food rule for every room. A student who needs more tells the hostel office, without giving a reason. That does tell the office something, and the screen says so.
-  - The cost is real. In the old audit, switching food off left about 11% of simulated rooms past someone's food limit. The common rule and the office route have to carry that.
+- **Food is the sharpest case.** Veg and non-veg in one room is a genuine source of friction in Indian hostels, and wanting a vegetarian room is legitimate. It is also the answer that goes most plainly with religion and caste, so matching on it can sort rooms by background without anyone meaning to. The survey asks it, with four guards:
+  - The question is about **what is kept or eaten in the room**, never about who someone is. Nothing asks for or stores religion or caste.
+  - A firm limit ("no non-veg in my room") is never crossed. A mere preference counts at the lowest weight, so it can't outrank sleep or noise. A student who eats non-veg but could keep it out of the room can say so, and still be matched with someone vegetarian.
+  - What a room agreed about food is shown to the roommates only, never to staff.
+  - The audit below tests food like every other answer. A college whose index is too high can keep the limits and drop the preference.
 - **Segregation audit** (`trach/fairness.py`, results in §12.11). Matching never sees identity. The audit does, on opt-in, separately stored, access-restricted data:
   - **Isolation index:** the average share of same-group roommates, rescaled so random placement = 0 and full separation = 1.
   - **Attribution:** which answer carries it. Before a real campus is measured nobody knows which habit goes with which group. So the benchmark tries every answer matching reads, with a fictional group that differs on that answer alone.
 
   **Measured (§12.11, 3 seeds of fictional students):**
-  - **Dropping food removes the best-known stand-in, not the mechanism.** If a group really did differ this strongly on any one habit, matching on that habit would sort it: the index runs from 0.09 (things left out, fan) to 0.14 (friends over), against about 0 at random. For comparison, food scored 0.18 on its own test.
+  - **BENCHFOOD**
   - The cards and shared interests barely sort: between −0.04 and 0.06 at every setting of the chemistry term.
   - Turning chemistry on moved most habit rows up by 0.00–0.05. The rise is no bigger at ×3 than at ×1, and with three seeds it is within the spread between cohorts, so we can't rule a small effect in or out.
   - Switching off the topic with the highest index cuts the index but puts about 11% of rooms past a real limit on it. Keeping its firm limits and dropping its preference pull roughly halves the index with no limit crossed, for about 29% more everyday friction.
 
   That trade-off is a college policy decision. Show it to them with these numbers; don't make it silently.
 
-  **Policy:** agree a threshold before the first intake. If the index on real opt-in data passes it, change the *proxy topic*: keep only its firm limits, or drop it as food was dropped. Never add identity to matching. Then re-measure both the index and the friction. Random assignment has documented benefits for cross-group contact (Albuja et al., 2024), and we must not destroy them by accident.
+  **Policy:** agree a threshold before the first intake. If the index on real opt-in data passes it, change the *proxy topic*: keep only its firm limits, or drop it. Never add identity to matching. Then re-measure both the index and the friction. Random assignment has documented benefits for cross-group contact (Albuja et al., 2024), and we must not destroy them by accident.
 - **Who carries the burden**: report burden distributions and placement coverage by subgroup and for students with few eligible matches. "Hard-to-match" students must not systematically land in the worst rooms.
 - **Gender**: hostels are typically gender-segregated. Placement runs per hostel. Trans and non-binary students are handled through the staff accommodation path, never inferred.
 
@@ -979,7 +983,7 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 |---|---|---|---|
 | **Students idealise themselves: the top risk.** In simulation it costs more than every other error source, and the optimiser turns small misreports into real dealbreaker crossings (§12.6, §12.9) | High | High | Anchored items; public commitments; robust scoring with a learned reporting-error prior; week-2 roommate reports and re-agreement; swap exchange; test–retest and predictive-validity checks per topic |
 | Everyone marks everything firm | High without budget | High | Firm-limit budget; staff path for genuine needs |
-| Matching rebuilds caste/region enclaves via proxies | Medium | Severe | No identity inputs; no food topic; segregation audit vs. random for every answer matching reads; drop or limit a topic that sorts groups (§13.3) |
+| Matching rebuilds caste/region enclaves via proxies | Medium | Severe | No identity inputs; food held to firm limits and the lowest weight; segregation audit vs. random for every answer matching reads; drop or limit a topic that sorts groups (§13.3) |
 | Shortlisting strands hard-to-match students | Medium | High | Keep all options for small lists; widening; exhaustive regression tests; subgroup coverage report |
 | Rules are wrong and we can't tell | High | High | Logged randomisation; override-reason analytics; prospective evaluation |
 | Low follow-up response biases outcomes | High | High | Phone-first micro-surveys, reminders, equal effort per arm, attrition bounds |
@@ -1017,7 +1021,7 @@ The room survey's length is estimated from seconds per screen (§12.10), and the
 
 **After the match.** The first-night list has eight things to settle face to face, such as whose bed is okay to sit on and who sweeps on which day. It is the same for every room, so it tells nobody anything about anyone. The check-in asks how each house rule is going and two neutral questions: do you listen to each other when something comes up, and have smells in the room been a problem. Smell isn't in the survey, because nobody can answer it fairly about themselves.
 
-**Food.** The survey doesn't ask what anyone eats, because in India that can stand in for religion or caste. The college writes one food rule for every room, shown before the survey and on the room page. A student who needs something different is told to ask the office, which can move people by hand.
+**Food.** The survey asks what a student would keep or eat in the room, from nothing to non-veg or eggs, and what a roommate may (§13.3). The college can also write one food rule for every room, shown before the survey and on the room page. What a room agrees about food is shown to the roommates and left out of every staff screen.
 
 ### 19.2 The deck
 
@@ -1088,7 +1092,7 @@ All of these are enforced on the server, in `trach/product/pages.py` and `servic
 |---|---|---|
 | The student | their answers (until sent, and as a report after), report, own promises, the college's food rule | anyone else's |
 | The roommate | first name, interests both picked, house rules, topics to talk about | answers, traits, report, who caused a rule |
-| Staff | who has finished, rooms, house rules, topics, a room-level comfort word, how many of the eight topics need no compromise, what came up in a room's check-in, help messages and requests to move | answers, traits, report, burden per student, whose limit blocks a change, who said what in a check-in, anything about a pair's personalities |
+| Staff | who has finished, rooms, house rules, topics, a room-level comfort word, how many of the nine topics need no compromise, what came up in a room's check-in, help messages and requests to move | answers, traits, report, burden per student, whose limit blocks a change, who said what in a check-in, anything about a pair's personalities |
 
 - **Nothing about personality reaches staff.** An earlier version told them why a pair suited each other ("one likes to lead, the other is easy about it") and flagged a risk of two against one. In a named pair both say something about a person, so both are gone. A test changes every student's deck and checks that no line staff read about a room moves with it.
 - **The PIN.** Staff hold the links, so the student locks their answers with a PIN. Wrong tries soon cost a growing wait, up to a day, because four digits alone are easy to guess by machine. Replacing a link never opens old answers: an unfinished survey starts again, and a finished one stays in use with its report shut.

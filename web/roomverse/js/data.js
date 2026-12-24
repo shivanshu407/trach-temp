@@ -1,5 +1,5 @@
 /* SV.DATA v3 — survey + matching content for Into the Room-Verse.
-   SV.DATA.TRACH is GENERATED from trach-temp trach/ (instrument 2.0.0) (trach/model.py, trach/instrument/items.py,
+   SV.DATA.TRACH is GENERATED from trach-temp trach/ (instrument 2.1.0) (trach/model.py, trach/instrument/items.py,
    adaptive.py, bws.py, scoring.py, explain.py) by a JSON dump: every string is the reference text,
    byte for byte. Do not hand-edit it; regenerate with `python web/roomverse/tools/gen_data.py`
    (instrument text changes bump INSTRUMENT_VERSION). Below it: Room-Verse extras from
@@ -8,8 +8,8 @@
   'use strict';
   var SV = (window.SV = window.SV || {});
   var TRACH = {
-   "source": "trach-temp trach/ (instrument 2.0.0)",
-   "INSTRUMENT_VERSION": "2.0.0",
+   "source": "trach-temp trach/ (instrument 2.1.0)",
+   "INSTRUMENT_VERSION": "2.1.0",
    "UNKNOWN": -1,
    "TOPICS": [
     {
@@ -148,6 +148,20 @@
      ],
      "aggregate": "max",
      "per_month": []
+    },
+    {
+     "key": "food",
+     "label": "Food kept or eaten in the room",
+     "kind": "intensity",
+     "channel": "space",
+     "levels": [
+      "none",
+      "packed snacks",
+      "veg food",
+      "non-veg or eggs"
+     ],
+     "aggregate": "max",
+     "per_month": []
     }
    ],
    "CHANNELS": [
@@ -190,7 +204,8 @@
      "evening",
      [
       "guests",
-      "in_room_audio"
+      "in_room_audio",
+      "food"
      ]
     ],
     [
@@ -208,6 +223,7 @@
     "borrowing",
     "guests",
     "in_room_audio",
+    "food",
     "late_activity",
     "late_talk",
     "fan_ac"
@@ -550,6 +566,44 @@
       "Up to two steps up or down",
       "On any setting"
      ]
+    },
+    "food": {
+     "key": "food",
+     "scene": "It's 8 in the evening. A parcel from home has come, and someone's ordering dinner.",
+     "behaviour_q": "If your hostel allows it, what food would you keep or eat in the room?",
+     "behaviour_opts": [
+      "None, I'd eat outside the room",
+      "Packed snacks only",
+      "Veg food too",
+      "Non-veg or eggs too"
+     ],
+     "tolerance_q": "In the room, your roommate keeps or eats...",
+     "ruler": [
+      "no food",
+      "packed snacks",
+      "veg food",
+      "non-veg or eggs"
+     ],
+     "flex_q": "If your room agreed on {norm}, could you reliably do that?",
+     "flex_opts": [
+      "eat outside the room",
+      "keep to packed snacks in the room",
+      "keep to veg food in the room",
+      "have non-veg or eggs in the room"
+     ],
+     "norm_phrase": [
+      "no food in the room",
+      "packed snacks only in the room",
+      "veg food only in the room",
+      "no rule about food"
+     ],
+     "self_phrase": [
+      "eat outside the room",
+      "packed snacks in the room",
+      "veg food in the room",
+      "non-veg or eggs in the room"
+     ],
+     "shared_tol_opts": []
     }
    },
    "BWS_PROMPT": "Four things that can happen in a shared room. Which would bother you most? And which least?",
@@ -620,7 +674,8 @@
      0,
      0,
      0,
-     4
+     4,
+     0
     ],
     "pref_typical": [
      2,
@@ -630,7 +685,8 @@
      2,
      2,
      2,
-     0
+     0,
+     2
     ],
     "n": 0,
     "source": "design prior"
@@ -761,7 +817,7 @@
     { min: 1700, name: 'Block Web-Head' },
     { min: 2500, name: 'Multiverse Regular' },
     { min: 3200, name: 'Spectacular Roomie' },
-    { min: 3600, name: 'Amazing Spider-Roomie' }   // = every finished survey
+    { min: 3850, name: 'Amazing Spider-Roomie' }   // = every finished survey
   ];
   // Badge tests receive progress facts only (see SV.game.progress): never an answer's value.
   var BADGES = [
@@ -788,7 +844,7 @@
 
   /* Scene glue (SV.scene zones; times are hours of the day, 24+ wraps). */
   var TOPIC_ZONE = {
-    early_alarm: 'alarm', clutter: 'floor', borrowing: 'charger', late_talk: 'bedA', guests: 'door',
+    early_alarm: 'alarm', clutter: 'floor', borrowing: 'charger', late_talk: 'bedA', food: 'fridge', guests: 'door',
     in_room_audio: 'speaker', late_activity: 'lamp', fan_ac: 'fan', bws: 'overview', profile: 'overview'
   };
   var CHAPTER_TIME = { morning: 7.5, afternoon: 14, evening: 19.5, night: 23.5, bedtime: 0.5 };
@@ -797,6 +853,7 @@
     early_alarm: { alarmTime: ['08:30', '07:30', '06:30', '05:30', '04:30'] },
     clutter: { tidiness: [10, 8, 5, 3, 1] },
     borrowing: { charger: ['mine', 'ask', 'shared', 'shared'], devices: [1, 2, 2, 3] },
+    food: { shareFood: [false, true, true, true] },
     guests: { guests: [0, 1, 2, 3, 4] },
     in_room_audio: { music: [0, 2, 4, 7, 10], headphones: [true, true, false, false, false] },
     late_activity: { lamp: [0, 0.3, 0.5, 0.7, 1] },

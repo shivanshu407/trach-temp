@@ -63,18 +63,18 @@
   S.free = function () { return !busy; };
   S.stage = function (svg, cls) { return h('div', { class: 'stage ' + (cls || '') }, TR.art(TR.label(svg), 'fill')); };
 
-  /** The big matchbox: n of eight matches struck. */
-  S.matches = function (n, under) {
-    var s = '';
-    for (var i = 0; i < 8; i++) {
-      var x = 62 + i * 28, on = i < n, lit = i === n - 1, y = lit ? 66 : 128 + (i % 3) * 4;
+  /** The big matchbox: n of all matches struck. */
+  S.matches = function (n, all, under) {
+    var s = '', gap = 208 / (all - 1);
+    for (var i = 0; i < all; i++) {
+      var x = 56 + i * gap, on = i < n, lit = i === n - 1, y = lit ? 66 : 128 + (i % 3) * 4;
       s += on ? '<path d="M' + x + ' 300V' + y + '" stroke="var(--ink)" stroke-width="17"/><path d="M' + x + ' 300V' + y + '" stroke="#f4c27a" stroke-width="9"/><ellipse cx="' + x + '" cy="' + y + '" rx="11" ry="15" fill="#e5252a" stroke="var(--ink)" stroke-width="4.5"/>'
         : '<path d="M' + x + ' 230V' + y + '" stroke="var(--ink)" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>';
       if (lit) s += '<path class="fl" d="M' + x + ' -28c34 40 44 58 38 84-4 20-20 32-38 32s-34-12-38-32c-6-26 18-34 38-84z" fill="#ff5a1f" stroke="var(--ink)" stroke-width="5"/><path class="fl" d="M' + x + ' 20c16 20 20 28 17 42-2 11-9 17-17 17s-15-6-17-17c-3-14 9-20 17-42z" fill="#ffe14d"/>';
     }
     return '<svg viewBox="6 -34 308 402" aria-hidden="true"><path d="M28 168h264v60H28z" fill="var(--ink)"/>' + s +
       '<path d="M29 215h284v148H29z" fill="var(--pop)"/><path d="M18 204h284v148H18z" fill="#fff" stroke="var(--ink)" stroke-width="6"/><path d="M28 214h264v128H28z" fill="var(--hot)" stroke="var(--ink)" stroke-width="4"/>' +
-      '<g text-anchor="middle" fill="var(--onhot)"><text x="160" y="276" font-size="54" style="font-family:var(--show)">' + n + ' of 8</text><text x="160" y="318" font-size="21" font-weight="700" style="font-family:var(--text)">' + under + '</text></g></svg>';
+      '<g text-anchor="middle" fill="var(--onhot)"><text x="160" y="276" font-size="54" style="font-family:var(--show)">' + n + ' of ' + all + '</text><text x="160" y="318" font-size="21" font-weight="700" style="font-family:var(--text)">' + under + '</text></g></svg>';
   };
   /** An open matchbox with one match burning: the cover of the survey. */
   S.cover = function () {

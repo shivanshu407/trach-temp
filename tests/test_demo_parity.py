@@ -222,9 +222,9 @@ def test_demo_visitor_gets_the_best_fictional_roommate_the_engine_finds():
     _, _, friends = _recorded()
     rng = np.random.default_rng(9)
     surveys = [_survey(rng, k) for k in range(12)]
-    unpack = lambda p: dict(behaviour=[int(c) - 1 for c in p[0][:8]], flex=[int(c) - 1 for c in p[0][8:16]],  # noqa: E731
-                            pref=[int(c) for c in p[0][16:24]], acc=[int(c) for c in p[0][24:32]], weight=[int(c) for c in p[0][32:40]],
-                            sociability=int(p[0][40]), conflict_style=int(p[0][41]), interests=p[1], traits=[x / 1e4 for x in p[2:]])
+    unpack = lambda p: dict(behaviour=[int(c) - 1 for c in p[0][:T]], flex=[int(c) - 1 for c in p[0][T:2 * T]],  # noqa: E731
+                            pref=[int(c) for c in p[0][2 * T:3 * T]], acc=[int(c) for c in p[0][3 * T:4 * T]], weight=[int(c) for c in p[0][4 * T:5 * T]],
+                            sociability=int(p[0][5 * T]), conflict_style=int(p[0][5 * T + 1]), interests=p[1], traits=[x / 1e4 for x in p[2:]])
     pool = [(f"#{i}", unpack(p[1])) for i, p in enumerate(friends["pool"])]
     placed = 0
     for sv, js in zip(surveys, _node({"friends": friends, "surveys": surveys}), strict=True):
@@ -253,9 +253,9 @@ def test_recorded_demo_files_fit_the_current_survey_and_engine():
     pack = lambda s: s[5] or college["none"]  # noqa: E731
     for h in college["hostels"]:
         rows = [(f"#{s[0]}", pack(s) if s[4] != "pending" else college["none"]) for s in h["students"]]
-        digit = lambda p, a: [int(c) for c in p[0][a:a + 8]]  # noqa: E731
-        c = cohort_of([(i, dict(behaviour=[x - 1 for x in digit(p, 0)], flex=[x - 1 for x in digit(p, 8)], pref=digit(p, 16), acc=digit(p, 24),
-                                weight=digit(p, 32), sociability=int(p[0][40]), conflict_style=int(p[0][41]), interests=p[1],
+        digit = lambda p, a: [int(c) for c in p[0][a:a + T]]  # noqa: E731
+        c = cohort_of([(i, dict(behaviour=[x - 1 for x in digit(p, 0)], flex=[x - 1 for x in digit(p, T)], pref=digit(p, 2 * T), acc=digit(p, 3 * T),
+                                weight=digit(p, 4 * T), sociability=int(p[0][5 * T]), conflict_style=int(p[0][5 * T + 1]), interests=p[1],
                                 traits=[x / 1e4 for x in p[2:]])) for i, p in rows])
         row = {s[0]: k for k, s in enumerate(h["students"])}
         assert Scorer(c).score(np.array([[row[i] for i in e[2]] for e in h["draft"]["entries"]])).feasible.all()

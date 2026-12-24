@@ -93,7 +93,7 @@
 
   // ------------------------------------------------------------------ chemistry.py
 
-  var WEIGHTS = { steer: 1.0, close: 1.25, voice: 0.5, interests: 0.75 }, PRODUCT_WEIGHT = 3.0, COMMON_FULL = 3.0;
+  var WEIGHTS = { steer: 1.0, close: 1.25, voice: 0.5, interests: 0.75 }, PRODUCT_WEIGHT = P.rules.chemistry, COMMON_FULL = 3.0;
   var N_INT = X.INTERESTS.length, T = G.TOPICS.length;
   var INTENSITY = G.TOPICS.map(function (t) { return t.kind === 'intensity'; }), TOP = G.TOPICS.map(function (t) { return t.levels.length - 1; });
 
@@ -138,6 +138,8 @@
 
   function up(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function firstName(n) { var w = n.split(/\s+/).filter(Boolean); return w.filter(function (x) { return x.length > 1 && x.slice(-1) !== '.'; })[0] || w[0] || n; }
+  /** House rules or topics without the ones only the roommates may read (pages.for_staff). */
+  function forStaff(rows) { return rows.filter(function (r) { return r.topic !== 'food'; }); }
   function rulesFor(norms, habits) {
     var out = [];
     G.TOPICS.forEach(function (t, i) {
@@ -186,17 +188,17 @@
   // ------------------------------------------------------------------ recorded students (demo/record.py)
 
   var ORDER = ['behaviour', 'flex', 'pref', 'acc', 'weight'];
-  /** "42 digits", interest mask, three traits x 10,000 -> engine profile. */
+  /** Digits (five answers per topic, then two), interest mask, three traits x 10,000 -> engine profile. */
   function unpack(r) {
-    var d = r[0], out = { sociability: +d[40], conflictStyle: +d[41], interests: r[1], traits: r.slice(2, 5).map(function (x) { return x / 1e4; }) };
-    ORDER.forEach(function (k, i) { out[k] = d.slice(i * 8, i * 8 + 8).split('').map(function (c) { return +c - (i < 2 ? 1 : 0); }); });
+    var d = r[0], end = 5 * G.TOPICS.length, out = { sociability: +d[end], conflictStyle: +d[end + 1], interests: r[1], traits: r.slice(2, 5).map(function (x) { return x / 1e4; }) };
+    ORDER.forEach(function (k, i) { out[k] = d.slice(i * G.TOPICS.length, (i + 1) * G.TOPICS.length).split('').map(function (c) { return +c - (i < 2 ? 1 : 0); }); });
     return out;
   }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   /** A date (YYYY-MM-DD) moved by whole days; without a date, today. */
   function day(from, days) { var p = from ? from.split('-') : null, d = p ? new Date(+p[0], +p[1] - 1, +p[2]) : new Date(); d.setDate(d.getDate() + (days || 0)); return iso(d); }
 
-  TR.rooms = { Cohort: Cohort, rulesFor: rulesFor, roomPage: roomPage, comfort: comfort, whyLines: whyLines, checkinTopics: checkinTopics,
+  TR.rooms = { Cohort: Cohort, rulesFor: rulesFor, forStaff: forStaff, roomPage: roomPage, comfort: comfort, whyLines: whyLines, checkinTopics: checkinTopics,
     FIRST_NIGHT: FIRST_NIGHT, ASKS: ASKS, RAISED: RAISED, officeNote: officeNote,
     firstName: firstName, unpack: unpack, day: day, WEIGHT: PRODUCT_WEIGHT };
 })();

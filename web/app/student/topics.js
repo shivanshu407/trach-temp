@@ -10,6 +10,7 @@
     in_room_audio: { ink: 'kesar', object: 'speaker', name: 'Out Loud', show: 3 },
     late_activity: { ink: 'breeze', object: 'lamp', name: 'Lights Out', show: 3 },
     late_talk: { ink: 'jamun', object: 'phonebed', name: 'Night Call', show: 3 },
+    food: { ink: 'gulabi', object: 'dabba', name: 'The Dabba', show: 2 },
     fan_ac: { ink: 'breeze', object: 'fan', name: 'Night Breeze', show: 2 }
   });
   TR.topic = function (key) { return T[key]; };

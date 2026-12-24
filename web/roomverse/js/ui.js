@@ -121,8 +121,8 @@
     span.innerHTML = '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
     return span.firstChild;
   }
-  var TOPIC_ICON = { late_activity: 'moon', early_alarm: 'bell', in_room_audio: 'music', guests: 'door', clutter: 'sock', late_talk: 'moon', borrowing: 'plug', fan_ac: 'fan' };
-  var ZONE_TOPIC = { alarm: 'early_alarm', floor: 'clutter', charger: 'borrowing', door: 'guests', speaker: 'in_room_audio', lamp: 'late_activity', bedA: 'late_activity', fan: 'fan_ac', ac: 'fan_ac' };
+  var TOPIC_ICON = { late_activity: 'moon', early_alarm: 'bell', in_room_audio: 'music', guests: 'door', clutter: 'sock', late_talk: 'moon', borrowing: 'plug', fan_ac: 'fan', food: 'fridge' };
+  var ZONE_TOPIC = { alarm: 'early_alarm', floor: 'clutter', charger: 'borrowing', fridge: 'food', door: 'guests', speaker: 'in_room_audio', lamp: 'late_activity', bedA: 'late_activity', fan: 'fan_ac', ac: 'fan_ac' };
 
   /* ------------------------------------------------------------------ palette */
   var PAL = SV.PALETTE || { ink: '#0e0a1f', ink2: '#1c1438', ink3: '#2a2052', paper: '#fff8ec', white: '#ffffff', magenta: '#ff2bd6', cyan: '#00e5ff', yellow: '#ffe11a', red: '#ff1f3d', blue: '#2f5bff' };

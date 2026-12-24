@@ -148,7 +148,7 @@ class Service:
         for k in ("college", "contact"):
             if k in body:
                 cur[k] = _text(body[k], k.capitalize(), 80)
-        if "food_rule" in body:         # one rule for every room, so nobody is matched on what they eat
+        if "food_rule" in body:         # what the college allows in every room; the survey asks what each student eats there
             cur["food_rule"] = _text(body["food_rule"], "The food rule", 200) if str(body["food_rule"] or "").strip() else ""
         for k in ("closes", "rooms_out", "move_in"):
             if k in body:
@@ -668,7 +668,7 @@ class Service:
             # With one answer in the room, its rules are that student's own limits: roommates only.
             if len(e.group) >= 2 and sum(m["answered"] for m in out["members"]) != 1 and eng._room_scores(e.group)["feasible"]:
                 page = pages.room_page(eng.scorer, e.group, [m["name"] for m in out["members"]])
-                out.update(why=pages.why_lines(eng.scorer, e.group), rules=page["rules"], talk=page["talk"])
+                out.update(why=pages.why_lines(eng.scorer, e.group), rules=pages.for_staff(page["rules"]), talk=pages.for_staff(page["talk"]))
             return out
 
     def _edit(self, eng: Hostel, edit) -> list:
@@ -901,8 +901,8 @@ class Service:
                 if not gs.feasible[0]:
                     attention.append("What's happening doesn't fit someone's limit")
                 else:
-                    old = {x["topic"]: x["text"] for x in json.loads(r["page"])["rules"]}
-                    new = {x["topic"]: x["text"] for x in pages.rules_for(gs.norms[0], scorer.c.behaviour[list(group)])}
+                    old = {x["topic"]: x["text"] for x in pages.for_staff(json.loads(r["page"])["rules"])}
+                    new = {x["topic"]: x["text"] for x in pages.for_staff(pages.rules_for(gs.norms[0], scorer.c.behaviour[list(group)]))}
                     changed = [{"label": TOPICS[TOPIC_INDEX[k]].label, "old": old.get(k, "No rule"), "new": new.get(k, "No rule")}
                                for k in dict.fromkeys([*old, *new]) if old.get(k) != new.get(k)]
             if changed and sum(names[x]["answered"] for x in m if x in names) == 1:       # as in ``room``

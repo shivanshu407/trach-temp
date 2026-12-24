@@ -68,6 +68,9 @@ TOPICS: tuple[Topic, ...] = (
           ("never", "ask every time", "ask for bigger things only", "share everything")),
     Topic("fan_ac", "Fan or AC setting", "shared", "comfort",
           ("off", "low", "medium", "high", "full")),
+    # Veg and non-veg. Last because the best-worst screens rank only the topics before it (instrument/bws.py).
+    Topic("food", "Food kept or eaten in the room", "intensity", "space",
+          ("none", "packed snacks", "veg food", "non-veg or eggs")),
 )
 T = len(TOPICS)
 TOPIC_INDEX = {t.key: i for i, t in enumerate(TOPICS)}

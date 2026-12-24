@@ -5,7 +5,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from trach.model import N_LEVELS, UNKNOWN
+from trach.model import N_LEVELS, T, UNKNOWN
 from trach.persona import build_report, content, score_deck
 from trach.persona.content import CARDS, PERSONAS, QUESTS, TRAIT_KEYS, TYPES
 
@@ -123,12 +123,12 @@ def test_the_report_is_complete_for_every_combination_of_traits():
 def test_the_report_is_complete_for_every_pair_of_interests_and_when_unsure():
     for a, b in product(TYPES, TYPES):
         picks = [[a, b] if a != b else [a]] * len(QUESTS)
-        r = build_report(score_deck(deck({}), picks), [UNKNOWN] * 8)
+        r = build_report(score_deck(deck({}), picks), [UNKNOWN] * T)
         assert_complete(r)
         c = r["careers"]
         assert {t["code"] for t in c["types"]} == {a, b} and len(c["paths"]) >= 3 and c["tries"]
     assert_complete(build_report(score_deck({}, [])))
-    for beh in ([0] * 8, (N_LEVELS - 1).tolist()):
+    for beh in ([0] * T, (N_LEVELS - 1).tolist()):
         assert all(f["word"] for f in build_report(score_deck(deck({}), QUESTS_ANY), beh)["footprint"])
 
 

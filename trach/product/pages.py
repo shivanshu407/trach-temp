@@ -6,6 +6,7 @@
   * Staff see rooms, house rules, topics to talk about and a room-level comfort word. Never a
     student's answers, burden, traits, report, or whose limit blocks a move. No line staff read
     may depend on personality at all: in a room of two, "you're alike" describes both.
+    What a room agreed about food stays with the room: "veg food only" can point to a religion or caste.
 """
 from __future__ import annotations
 
@@ -29,7 +30,16 @@ STARTERS = {
     "late_talk": "When a call comes late, where do you take it?",
     "borrowing": "What can we use without asking?",
     "fan_ac": "What setting do we start the night on?",
+    "food": "What food is okay in the room, and where does it go?",
 }
+
+ROOMMATES_ONLY = ("food",)
+
+
+def for_staff(rows: list[dict]) -> list[dict]:
+    """House rules or topics to talk about, without the ones only the roommates may read."""
+    return [r for r in rows if r["topic"] not in ROOMMATES_ONLY]
+
 
 # The same list for every room, so it says nothing about who is in it.
 FIRST_NIGHT = (

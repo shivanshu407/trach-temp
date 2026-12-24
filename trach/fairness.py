@@ -12,8 +12,8 @@ effect:
                       goes with which group on a campus, so the benchmark tries every one: a
                       fictional group that differs on that answer alone (``synthetic_groups``)
 
-The policy response to a high index is to change the *proxy* (drop the topic, as the food
-topic was dropped in instrument 2.0, or keep only its firm limits), never to add identity to
+The policy response to a high index is to change the *proxy* (drop the topic, keep only its firm
+limits, or keep it out of the importance ranking, as food is), never to add identity to
 matching.
 """
 from __future__ import annotations

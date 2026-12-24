@@ -16,7 +16,7 @@ def cohort(traits, interests=None, **kw):
     """Students with the same easy-going habits, so only chemistry can tell rooms apart."""
     n = len(traits)
     grid = lambda v: np.tile(np.asarray(v, np.int8), (n, 1))  # noqa: E731
-    base = dict(behaviour=grid([1] * T), flex=grid([1] * T), pref=grid([2] * 7 + [0]), acc=grid([*(N_LEVELS[:-1] - 1), 4]), weight=grid([1] * T))
+    base = dict(behaviour=grid([1] * T), flex=grid([1] * T), pref=grid([0 if not i else 2 for i in INTENSITY]), acc=grid(N_LEVELS - 1), weight=grid([1] * T))
     c = Cohort(np.array([f"S{i}" for i in range(n)]), **(base | kw), sociability=np.full(n, 2, np.int8),
                interests=np.array(interests or [0] * n, np.uint16), conflict_style=np.zeros(n, np.int8), traits=np.array(traits, np.float32))
     c.validate()
@@ -90,9 +90,9 @@ def test_perfect_company_never_buys_a_crossed_firm_limit(beds):
     # A made-for-each-other pair where one can't take the other's late nights, among bland strangers.
     n = 6
     traits = [[.9, .9, .9], [-.9, .9, .9]] + [[.9, -.9, -.9]] * (n - 2)
-    beh, acc = np.ones((n, T), np.int8), np.tile(np.array([*(N_LEVELS[:-1] - 1), 4], np.int8), (n, 1))
+    beh, acc = np.ones((n, T), np.int8), np.tile((N_LEVELS - 1).astype(np.int8), (n, 1))
     beh[0, 0], acc[1, 0] = 4, 1
-    c = cohort(traits, [0b1111, 0b1111] + [0] * (n - 2), behaviour=beh, flex=beh.copy(), acc=acc, pref=np.minimum(acc, [1] * 7 + [0]).astype(np.int8))
+    c = cohort(traits, [0b1111, 0b1111] + [0] * (n - 2), behaviour=beh, flex=beh.copy(), acc=acc, pref=np.minimum(acc, INTENSITY).astype(np.int8))
     assert not Scorer(c, ON).score(PAIR).feasible[0]
     job = run_job(c, [Room(f"R{k}", beds) for k in range(n // beds)], ScoringConfig(chemistry=1000.0), workers=1)
     assert job.solve.placed == n and not any({0, 1} <= set(g) for g in job.solve.groups)

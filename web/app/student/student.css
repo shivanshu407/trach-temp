@@ -160,3 +160,4 @@ dialog[open]{display:grid;gap:10px}dialog img{width:100%;max-height:62dvh;object
   .four{gap:9px}.tiles{gap:9px}.four.eight{gap:7px}.four.eight button>div{flex-basis:27%}.four.eight strong{font-size:13px;line-height:1.08;padding:2px 4px}
 }
 @media(min-width:900px){.app.wel,.page.review{max-width:560px}}
+.four.nine button:last-child{grid-column:1/-1}.four.nine button:last-child>div{flex-basis:19%}

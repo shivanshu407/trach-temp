@@ -225,3 +225,16 @@ def test_determinism():
     a = run_job(c, rooms, time_limit=20)
     b = run_job(c, rooms, time_limit=20)
     assert sorted(a.solve.groups) == sorted(b.solve.groups)
+
+
+def test_a_veg_room_limit_is_never_crossed_and_a_kept_promise_can_open_it():
+    """Someone who can't share with non-veg food never gets a roommate who keeps it, unless that
+    roommate said they could reliably keep it out of the room."""
+    c = make_cohort(120, seed=3)
+    t, veg = TI["food"], np.arange(120) < 40
+    c.behaviour[:, t], c.flex[:, t], c.pref[:, t], c.acc[:, t] = 3, 3, 3, 3
+    c.behaviour[veg, t], c.flex[veg, t], c.pref[veg, t], c.acc[veg, t], c.weight[veg, t] = 2, 2, 2, 2, 4
+    c.flex[100:, t] = 2                                       # these twenty would keep it out of the room
+    groups = run_job(c, make_rooms(120, triple_share=0.0), time_limit=20).solve.groups
+    with_veg = [set(g) for g in groups if veg[list(g)].any()]
+    assert with_veg and all(all(veg[i] or i >= 100 for i in g) for g in with_veg)

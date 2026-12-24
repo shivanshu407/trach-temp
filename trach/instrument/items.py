@@ -45,8 +45,9 @@ from dataclasses import dataclass, field
 from ..model import TOPICS, TOPIC_INDEX
 
 # 1.1: story order; 1.2: six more interests; 2.0: every topic reworded, food replaced by night-time
-# talking, and the two closing questions the deck already answers dropped (design §4.5).
-INSTRUMENT_VERSION = "2.0.0"
+# talking, and the two closing questions the deck already answers dropped (design §4.5); 2.1: food is
+# back as a ninth topic, asked in full but left out of the best-worst screens.
+INSTRUMENT_VERSION = "2.1.0"
 NOT_SURE = None                     # answer value for "Not sure" / "No preference"
 NOT_SURE_LABEL = "Not sure"
 
@@ -70,7 +71,7 @@ FIXED_SECONDS = INTRO_SECONDS + REVIEW_SECONDS      # intro screen + completion 
 STORY: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("morning", ("early_alarm",)),
     ("afternoon", ("clutter", "borrowing")),
-    ("evening", ("guests", "in_room_audio")),
+    ("evening", ("guests", "in_room_audio", "food")),
     ("night", ("late_activity", "late_talk", "fan_ac")),
 )
 STORY_ORDER = tuple(k for _, ks in STORY for k in ks)
@@ -237,6 +238,19 @@ CONTENT: dict[str, TopicContent] = {c.key: c for c in (
                      "fan or AC on full"),
         shared_tol_opts=("One step up or down from mine", "Up to two steps up or down", "On any setting"),
     ),
+    TopicContent(
+        "food",
+        "It's 8 in the evening. A parcel from home has come, and someone's ordering dinner.",
+        "If your hostel allows it, what food would you keep or eat in the room?",
+        ("None, I'd eat outside the room", "Packed snacks only", "Veg food too", "Non-veg or eggs too"),
+        "In the room, your roommate keeps or eats...",
+        ("no food", "packed snacks", "veg food", "non-veg or eggs"),
+        "If your room agreed on {norm}, could you reliably do that?",
+        ("eat outside the room", "keep to packed snacks in the room", "keep to veg food in the room",
+         "have non-veg or eggs in the room"),
+        ("no food in the room", "packed snacks only in the room", "veg food only in the room", "no rule about food"),
+        ("eat outside the room", "packed snacks in the room", "veg food in the room", "non-veg or eggs in the room"),
+    ),
 )}
 
 BWS_PROMPT = "Four things that can happen in a shared room. Which would bother you most? And which least?"
@@ -261,6 +275,7 @@ INTERESTS = ("anime", "cricket", "football", "gaming", "books", "music", "movies
 def check_content() -> None:
     """Every option list matches its topic's levels (run in the tests)."""
     assert set(CONTENT) == {t.key for t in TOPICS}
+    assert list(BWS_LABELS) and set(BWS_LABELS) == {t.key for t in TOPICS[:len(BWS_LABELS)]}, "ranked topics come first"
     assert sorted(STORY_ORDER) == sorted(CONTENT), "every topic appears once in the story"
     for t in TOPICS:
         c = CONTENT[t.key]

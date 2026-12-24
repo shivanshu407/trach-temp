@@ -45,7 +45,7 @@ def record(svc, sid, **responses):
 def easy(svc):
     """Everyone quiet and unbothered: any two can share."""
     for r in svc.s.all("SELECT id FROM students"):
-        record(svc, r["id"], behaviour=[0] * 7 + [2], flex=[0] * 7 + [2], pref=[1] * 7 + [0], acc=[4, 4, 4, 4, 4, 4, 3, 4])
+        record(svc, r["id"], behaviour=[0] * 7 + [2, 0], flex=[0] * 7 + [2, 0], pref=[1] * 7 + [0, 1], acc=[4, 4, 4, 4, 4, 4, 3, 4, 3])
 
 
 def token(svc, sid):
@@ -86,8 +86,8 @@ def test_from_import_to_swap():
             assert svc.student_state(token(svc, m["id"]))["room"]["number"] == r["room"]
     a, b = rooms[0]["members"][0]["id"], rooms[1]["members"][0]["id"]
     # a can't sleep with the light on, b can't stand clutter, and each has got the wrong roommate.
-    record(svc, a, pref=[0, 4, 4, 4, 4, 4, 3, 0], acc=[1, 4, 4, 4, 4, 4, 3, 4])
-    record(svc, b, pref=[4, 4, 4, 4, 0, 4, 3, 0], acc=[4, 4, 4, 4, 1, 4, 3, 4])
+    record(svc, a, pref=[0, 4, 4, 4, 4, 4, 3, 0, 3], acc=[1, 4, 4, 4, 4, 4, 3, 4, 3])
+    record(svc, b, pref=[4, 4, 4, 4, 0, 4, 3, 0, 3], acc=[4, 4, 4, 4, 1, 4, 3, 4, 3])
     for who, topic in ((a, "late_activity"), (b, "clutter")):
         svc.agree(token(svc, who))
         svc.checkin(token(svc, who), {"feeling": "bad", "want": "move", "seen": {topic: 4}})
@@ -227,7 +227,7 @@ def test_a_room_where_nobody_answered_gets_no_invented_house_rules():
 def test_when_no_two_students_can_share_nobody_is_forced_together():
     svc = college(4)
     for i in range(1, 5):                   # each up late, none can take it from another
-        record(svc, i, behaviour=[4] + [0] * 7, flex=[4] + [0] * 7, pref=[0] * 8, acc=[0, 4, 4, 4, 4, 4, 3, 4])
+        record(svc, i, behaviour=[4] + [0] * 8, flex=[4] + [0] * 8, pref=[0] * 9, acc=[0, 4, 4, 4, 4, 4, 3, 4, 3])
     d = svc.match("w", 1)
     assert d["rooms"] == [] and len(d["unplaced"]) == 4
 
@@ -269,7 +269,7 @@ def test_new_answers_after_approval_block_publication():
     easy(svc)
     svc.match("w", 1)
     svc.approve("w", 1)
-    record(svc, 1, weight=[4, 4, 1, 1, 1, 1, 1, 1])
+    record(svc, 1, weight=[4, 4] + [1] * 7)
     refused(409, svc.publish, "w", 1)
 
 
@@ -329,7 +329,7 @@ def test_students_save_and_wardens_look_while_a_match_runs(monkeypatch):
                       (svc.lock, "w", 1, "A-101", True), (svc.rooms_csv, 1)):
             refused(409, f, *a)
         assert svc.room(1, "A-101")["members"] == old["rooms"][0]["members"]
-        record(svc, 1, weight=[4, 4, 1, 1, 1, 1, 1, 1])               # an answer arrives meanwhile
+        record(svc, 1, weight=[4, 4] + [1] * 7)               # an answer arrives meanwhile
     finally:
         go.set()
     assert wait(svc) == {"running": False, "error": None}

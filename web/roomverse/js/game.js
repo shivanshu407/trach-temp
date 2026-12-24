@@ -117,7 +117,7 @@
   /* ================================================================== *
    * bws.py (runtime parts)
    * ================================================================== */
-  var DEFAULT_DESIGN = X.DEFAULT_DESIGN, TIER_QUOTA = X.TIER_QUOTA, BLOCK_SIZE = X.BLOCK_SIZE;
+  var RANKED = X.N_ITEMS, DEFAULT_DESIGN = X.DEFAULT_DESIGN, TIER_QUOTA = X.TIER_QUOTA, BLOCK_SIZE = X.BLOCK_SIZE;
   function relabel(design, seed, nItems) {
     if (seed === null || seed === undefined) return design.map(function (b) { return b.slice(); });
     if (!BI) throw new Error('BigInt is required for a seeded best-worst design');
@@ -218,6 +218,11 @@
     var k4 = Math.max(0, quota[0] - firm.filter(Boolean).length);
     free.forEach(function (t, p) { w[t] = p < k4 ? 4 : (p < k4 + quota[1] ? 2 : 1); });
     return w;
+  }
+
+  /** tiers() for the ranked topics, then x4 or x1 for the unranked rest (food). */
+  function allTiers(order, firm, quota) {
+    return tiers(order, firm.slice(0, order.length), quota).concat(firm.slice(order.length).map(function (f) { return f ? 4 : 1; }));
   }
 
   /* ================================================================== *
@@ -360,7 +365,7 @@
     this.firmBudget = FIRM_BUDGET;
     this.maxTiebreak = MAX_TIEBREAK;
     this.tierQuota = TIER_QUOTA;
-    this.design = relabel(DEFAULT_DESIGN, seed, T);
+    this.design = relabel(DEFAULT_DESIGN, seed, RANKED);
     this.beh = {};
     this.tol = {};
     this.flex = {};
@@ -499,7 +504,7 @@
       if (this.bwsCore[i] === null) return bwsItem('bws:' + i, this.design[i].map(function (x) { return KEYS[x]; }));
     if (!this.bwsDone) {
       if (this.bwsExtra.length < this.maxTiebreak) {
-        var block = tiebreakBlock(this._bwsRank(), this._firmMask(), this.tierQuota, BLOCK_SIZE);
+        var block = tiebreakBlock(this._bwsRank(), this._firmMask().slice(0, RANKED), this.tierQuota, BLOCK_SIZE);
         if (block !== null) return bwsItem('bws_tb:' + this.bwsExtra.length, block.map(function (x) { return KEYS[x]; }), true);
       }
       this.bwsDone = true;
@@ -536,7 +541,7 @@
   Session.prototype._bwsRank = function () {
     var core = [], cc = [];
     for (var i = 0; i < this.design.length; i++) if (this.bwsCore[i] !== null) { core.push(this.design[i]); cc.push(this.bwsCore[i]); }
-    return bwsRank(core, cc, this.bwsExtra.map(function (e) { return e[0]; }), this.bwsExtra.map(function (e) { return e[1]; }), this._hint(), T);
+    return bwsRank(core, cc, this.bwsExtra.map(function (e) { return e[0]; }), this.bwsExtra.map(function (e) { return e[1]; }), this._hint().slice(0, RANKED), RANKED);
   };
 
   // ------------------------------------------------------------ answers
@@ -703,7 +708,7 @@
     }
     var firm = firmMask(beh, acc);
     var res = this._bwsRank();
-    var weight = tiers(res.order, firm, this.tierQuota);
+    var weight = allTiers(res.order, firm, this.tierQuota);
     return { behaviour: beh, flex: flex, pref: pref, acc: acc, weight: weight, flex_asked: flexAsked,
       pref_answered: answered, sociability: X.NEUTRAL_SOCIABILITY, interests: this.interests,
       conflict_style: X.NEUTRAL_CONFLICT, bws_order: res.order, flags: flags,

@@ -204,7 +204,7 @@ class Session:
         self.firm_budget = firm_budget
         self.max_tiebreak = max_tiebreak
         self.tier_quota = tier_quota
-        self.design: bws.Design = bws.relabel(design, seed, T)
+        self.design: bws.Design = bws.relabel(design, seed)
         self.beh: dict[str, int] = {}
         self.tol: dict[str, tuple[int, int] | None] = {}
         self.flex: dict[str, int | None] = {}
@@ -359,7 +359,7 @@ class Session:
                 return bws_item(f"bws:{s}", tuple(KEYS[i] for i in self.design[s]))
         if not self.bws_done:
             if len(self.bws_extra) < self.max_tiebreak:
-                block = bws.tiebreak_block(self._bws_rank(), self._firm_mask(), self.tier_quota)
+                block = bws.tiebreak_block(self._bws_rank(), self._firm_mask()[:bws.N_ITEMS], self.tier_quota)
                 if block is not None:
                     return bws_item(f"bws_tb:{len(self.bws_extra)}", tuple(KEYS[i] for i in block), True)
             self.bws_done = True
@@ -396,7 +396,7 @@ class Session:
 
     def _bws_rank(self) -> bws.BWSResult:
         return bws.rank(self.design, self.bws_core, [b for b, _ in self.bws_extra],
-                        [c for _, c in self.bws_extra], self._hint(), T)
+                        [c for _, c in self.bws_extra], self._hint()[:bws.N_ITEMS])
 
     # ------------------------------------------------------------ answers
 
@@ -579,7 +579,7 @@ class Session:
                 flex[t] = beh[t] if f is None else min(f, beh[t])
         firm = firm_mask(beh, acc)
         res = self._bws_rank()
-        weight = bws.tiers(res.order, firm, self.tier_quota)
+        weight = bws.all_tiers(res.order, firm, self.tier_quota)
         return Responses(beh, flex.astype(np.int8), pref, acc, weight, flex_asked, answered,
                          NEUTRAL_SOCIABILITY, self.interests, NEUTRAL_CONFLICT,
                          res.order, tuple(flags), self.n_items, self.seconds, self.taps)

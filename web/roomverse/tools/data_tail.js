@@ -58,7 +58,7 @@
     { min: 1700, name: 'Block Web-Head' },
     { min: 2500, name: 'Multiverse Regular' },
     { min: 3200, name: 'Spectacular Roomie' },
-    { min: 3600, name: 'Amazing Spider-Roomie' }   // = every finished survey
+    { min: 3850, name: 'Amazing Spider-Roomie' }   // = every finished survey
   ];
   // Badge tests receive progress facts only (see SV.game.progress): never an answer's value.
   var BADGES = [
@@ -85,7 +85,7 @@
 
   /* Scene glue (SV.scene zones; times are hours of the day, 24+ wraps). */
   var TOPIC_ZONE = {
-    early_alarm: 'alarm', clutter: 'floor', borrowing: 'charger', late_talk: 'bedA', guests: 'door',
+    early_alarm: 'alarm', clutter: 'floor', borrowing: 'charger', late_talk: 'bedA', food: 'fridge', guests: 'door',
     in_room_audio: 'speaker', late_activity: 'lamp', fan_ac: 'fan', bws: 'overview', profile: 'overview'
   };
   var CHAPTER_TIME = { morning: 7.5, afternoon: 14, evening: 19.5, night: 23.5, bedtime: 0.5 };
@@ -94,6 +94,7 @@
     early_alarm: { alarmTime: ['08:30', '07:30', '06:30', '05:30', '04:30'] },
     clutter: { tidiness: [10, 8, 5, 3, 1] },
     borrowing: { charger: ['mine', 'ask', 'shared', 'shared'], devices: [1, 2, 2, 3] },
+    food: { shareFood: [false, true, true, true] },
     guests: { guests: [0, 1, 2, 3, 4] },
     in_room_audio: { music: [0, 2, 4, 7, 10], headphones: [true, true, false, false, false] },
     late_activity: { lamp: [0, 0.3, 0.5, 0.7, 1] },

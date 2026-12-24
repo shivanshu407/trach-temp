@@ -169,6 +169,20 @@
     at: function (x, y) { return clamp(Math.round((Math.sqrt(Math.pow(x - 252, 2) + Math.pow(y - 172, 2)) - 56) / 28), 4); }
   };
 
+  // ---------------------------------------------------------------- the dabba: what gets eaten in the room
+  O.dabba = {
+    svg: '<path class="mis" d="M34 176h252v24h-8l-12 92H54l-12-92h-8z" fill="var(--pop)" transform="translate(9 7)"/>' +
+      '<g data-n="1"><path d="M50 58l8 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8 6 142H46z" fill="#14b1e7" ' + K + '/><path d="M49 84h76" stroke-width="4" ' + K + '/><path d="M58 104q30-14 60 0v44q-30 14-60 0z" fill="#ffe14d" ' + K + '/><path d="M71 126q8-14 17 0t17 0" fill="none" stroke-width="6" ' + K + '/></g>' +
+      '<g data-n="2"><path d="M178 88q-30-6-34-40 30-4 38 26 0-32 28-44 16 30-10 54 20-14 36 2-14 22-40 14z" fill="#2ccf74" ' + K + '/><path d="M150 96q24-22 62 0-4 66-31 110-27-44-31-110z" fill="#ff7a00" ' + K + '/><path d="M153 116h22M209 128h-22M160 148h16" fill="none" stroke-width="5" ' + K + '/></g>' +
+      '<g data-n="3"><path d="M232 96q-6-34 24-40 34-2 32 36 0 34-18 50l-6 62h-18l-4-60q-10-22-10-48z" fill="#b5541c" transform="rotate(14 256 130)" ' + K + '/><path d="M252 74q12-8 20 2" fill="none" stroke="#ffd9a8" stroke-width="7" stroke-linecap="round" transform="rotate(14 256 130)"/>' +
+      '<ellipse cx="218" cy="170" rx="31" ry="38" fill="#fff" ' + K + '/><circle cx="218" cy="174" r="15" fill="#ffc400" stroke-width="4" ' + K + '/></g>' +
+      '<path d="M42 192h236l-12 98H54z" fill="#dfe6f2" ' + K + '/><path d="M28 176h264v22H28z" fill="#fff" ' + K + '/><path d="M70 214l7 60M88 214l5 60" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M58 248h204" stroke="var(--ink)" stroke-width="4"/>' +
+      '<g class="lid"><path d="M36 176q4-46 58-50h132q54 4 58 50z" fill="#fff" ' + K + '/><path d="M60 158q8-16 32-18" fill="none" stroke="#dfe6f2" stroke-width="9" stroke-linecap="round"/><path d="M130 126q0-28 30-28t30 28" fill="none" stroke-width="19" ' + K + '/><path d="M130 126q0-28 30-28t30 28" fill="none" stroke="#dfe6f2" stroke-width="9"/></g>' +
+      '<path class="lid" d="M144 164h32v48h-32z" fill="var(--hot)" ' + K + '/>',
+    set: function (r, lv) { show(r, 'n', lv); each(r, '.lid', function (e) { e.style.display = lv > 0 ? 'none' : ''; }); },
+    at: function (x) { return clamp(Math.round((x - 55) / 68), 3); }
+  };
+
   // ---------------------------------------------------------------- label stars: drawn once, never moved by a finger
   O.kettle = { svg:
     '<path class="mis" d="M70 132q8-60 84-62 78 2 86 62l52-34 14 14-58 76q-6 70-92 72-88-2-94-74-4-30 8-54z" fill="var(--pop)" transform="translate(9 9)"/>' +

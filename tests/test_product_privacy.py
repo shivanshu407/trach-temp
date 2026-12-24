@@ -78,7 +78,7 @@ def test_a_blocked_move_reads_the_same_whatever_the_limit_and_whoevers_it_is():
             a, b, c = d[0]["members"][0]["id"], d[1]["members"][0]["id"], d[1]["members"][1]["id"]
             strict, loud = [(a, c), (c, a)][holder]
             top = 3 if topic == 6 else 4
-            acc, pref, beh = [4, 4, 4, 4, 4, 4, 3, 4], [1] * 7 + [0], [0] * 7 + [2]
+            acc, pref, beh = [4, 4, 4, 4, 4, 4, 3, 4, 3], [1] * 7 + [0, 1], [0] * 7 + [2, 0]
             acc[topic] = pref[topic] = 0
             beh[topic] = top
             record(svc, strict, acc=acc, pref=pref)
@@ -122,7 +122,7 @@ def test_answers_waiting_for_a_guardian_are_never_used():
     _, rows, _ = svc._inputs(1)
     assert rows[1][1] == NO_ANSWERS and rows[0][1] != NO_ANSWERS
     d = svc.match("w", 1)
-    record(svc, 2, pref=[0] * 8, acc=[0] * 8)
+    record(svc, 2, pref=[0] * 9, acc=[0] * 9)
     assert not svc.draft(1)["stale"], "their answers make no difference"
     assert [m["answered"] for r in d["rooms"] for m in r["members"] if m["id"] == 2] == [False]
     svc.student_action("w", 2, "guardian_ok")
@@ -138,6 +138,19 @@ def test_roommates_see_first_names_shared_interests_and_rules_only():
     assert room["roommates"] == [m[1]["name"].split()[0]] and m[1]["roll"] not in json.dumps(room)
 
 
+def test_a_food_rule_is_for_the_roommates_not_the_office():
+    svc = college(2)
+    easy(svc)
+    record(svc, 1, behaviour=[0] * 7 + [2, 3], flex=[0] * 7 + [2, 2])           # eats non-veg, can keep it out of the room
+    record(svc, 2, acc=[4, 4, 4, 4, 4, 4, 3, 4, 2])                             # wants no non-veg in the room
+    svc.match("w", 1), svc.approve("w", 1), svc.publish("w", 1)
+    for i in (1, 2):
+        rules = svc.student_state(token(svc, i))["room"]["rules"]
+        assert [r["text"] for r in rules if r["topic"] == "food"] == ["Veg food only in the room"]
+    room = svc.room(1, svc.draft(1)["rooms"][0]["room"])
+    assert room["rules"] is not None and not re.search(r"\bveg|food", json.dumps([room, svc.draft(1)]), re.I)
+
+
 def test_every_room_gets_the_same_first_night_list():
     svc = published(6)
     lists = {json.dumps(svc.student_state(token(svc, i))["room"]["first_night"]) for i in range(1, 7)}
@@ -147,8 +160,8 @@ def test_every_room_gets_the_same_first_night_list():
 def test_a_promise_is_shown_only_to_the_one_who_made_it():
     svc = college(2)
     easy(svc)
-    record(svc, 1, behaviour=[3] + [0] * 6 + [2], flex=[1] + [0] * 6 + [2])
-    record(svc, 2, acc=[1, 4, 4, 4, 4, 4, 3, 4])
+    record(svc, 1, behaviour=[3] + [0] * 6 + [2, 0], flex=[1] + [0] * 6 + [2, 0])
+    record(svc, 2, acc=[1, 4, 4, 4, 4, 4, 3, 4, 3])
     svc.match("w", 1), svc.approve("w", 1), svc.publish("w", 1)
     mine, theirs = (svc.student_state(token(svc, i))["room"] for i in (1, 2))
     assert mine["promises"] and not theirs["promises"] and mine["rules"] == theirs["rules"]
@@ -296,7 +309,7 @@ def test_erasing_leaves_no_trace_on_disk(tmp_path):
     svc = college(6, path=db)
     easy(svc)
     for i in range(1, 7):
-        record(svc, i, flags=["CANARYFLAG"], behaviour=[3] + [0] * 6 + [2], flex=[1] + [0] * 6 + [2], acc=[1, 4, 4, 4, 4, 4, 3, 4])
+        record(svc, i, flags=["CANARYFLAG"], behaviour=[3] + [0] * 6 + [2, 0], flex=[1] + [0] * 6 + [2, 0], acc=[1, 4, 4, 4, 4, 4, 3, 4, 3])
     svc.match("w", 1), svc.approve("w", 1), svc.publish("w", 1)
     svc.checkin(token(svc, 1), {"feeling": "bad", "want": "move", "seen": {}})
     svc.ask_help(token(svc, 1), "CANARYHELP", False)
@@ -315,8 +328,8 @@ def test_erasing_leaves_no_trace_on_disk(tmp_path):
 def test_erasing_one_student_takes_their_promises_and_interests_too(tmp_path):
     svc = college(2, path=tmp_path / "o.db")
     easy(svc)
-    record(svc, 1, behaviour=[3] + [0] * 6 + [2], flex=[1] + [0] * 6 + [2], flags=["CANARYONE"], interests=3)
-    record(svc, 2, acc=[1, 4, 4, 4, 4, 4, 3, 4], interests=3)
+    record(svc, 1, behaviour=[3] + [0] * 6 + [2, 0], flex=[1] + [0] * 6 + [2, 0], flags=["CANARYONE"], interests=3)
+    record(svc, 2, acc=[1, 4, 4, 4, 4, 4, 3, 4, 3], interests=3)
     svc.match("w", 1), svc.approve("w", 1), svc.publish("w", 1)
     assert svc.student_state(token(svc, 1))["room"]["promises"] and svc.student_state(token(svc, 1))["room"]["shared"]
     svc.student_action("w", 1, "erase")
@@ -342,7 +355,7 @@ def test_first_names_skip_initials():
 
 def test_rules_that_can_only_be_one_students_limits_are_not_shown_to_staff():
     svc = college(2, answered=1)
-    record(svc, 1, behaviour=[0] * 7 + [2], flex=[0] * 7 + [2], pref=[0] * 8, acc=[0, 4, 4, 4, 4, 4, 3, 4])
+    record(svc, 1, behaviour=[0] * 7 + [2, 0], flex=[0] * 7 + [2, 0], pref=[0] * 9, acc=[0, 4, 4, 4, 4, 4, 3, 4, 3])
     svc.match("w", 1)
     assert not {"rules", "talk", "why"} & set(svc.room(1, "A-101"))
     svc.approve("w", 1), svc.publish("w", 1)

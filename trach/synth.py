@@ -1,6 +1,6 @@
 """Fictional-student generator.
 
-Profiles are drawn from a small latent model (chronotype, sociability, tidiness)
+Profiles are drawn from a small latent model (chronotype, sociability, tidiness, diet)
 so answers are correlated the way real ones are; independent uniform
 answers make matching look far easier than it is. Every student gets a budget of
 at most ``max_firm`` firm limits - the same rule the survey enforces (§4.3).
@@ -24,6 +24,7 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
     chrono = rng.normal(0, 1, n)          # + = night owl
     social = rng.normal(0, 1, n)
     tidy = rng.normal(0, 1, n)
+    veg = rng.random(n) < 0.35           # wants a vegetarian room (own habit and tolerance)
 
     beh = np.zeros((n, T), np.int8)
     beh[:, TI["late_activity"]] = _clip(1.6 + 1.0 * chrono + rng.normal(0, .6, n), 4)
@@ -34,6 +35,8 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
     beh[:, TI["late_talk"]] = _clip(1.2 + 0.5 * social + 0.4 * chrono + rng.normal(0, .8, n), 4)
     beh[:, TI["borrowing"]] = _clip(1.4 + 0.5 * social - 0.3 * tidy + rng.normal(0, .7, n), 3)
     beh[:, TI["fan_ac"]] = _clip(2.2 + rng.normal(0, 1.1, n), 4)
+
+    beh[:, TI["food"]] = np.where(veg, _clip(1 + rng.normal(0, .7, n), 2), _clip(2 + rng.normal(0, .9, n), 3))
 
     # Tolerance: people prefer roughly what they do themselves, plus slack.
     pref = np.zeros_like(beh)
@@ -52,6 +55,7 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
             base = beh[:, t] + rng.normal(0.4, .7, n)
         pref[:, t] = _clip(base, L)
         acc[:, t] = L  # no firm limit by default
+    pref[veg, TI["food"]] = np.minimum(pref[veg, TI["food"]], 2)
 
     # Firm limits: a capped budget, spent on the topics where the student's
     # preference is furthest below the maximum (that is where limits bite).
@@ -59,6 +63,10 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
         k = rng.binomial(max_firm, firm_rate)
         cands = [t for t in range(T) if t != TI["fan_ac"] and pref[i, t] < N_LEVELS[t] - 1]
         cands.append(TI["fan_ac"])   # a strict fan/AC answer costs a firm limit too
+        if veg[i] and TI["food"] in cands and rng.random() < 0.8:
+            acc[i, TI["food"]] = 2           # "no non-veg in my room", a common real limit
+            k -= 1
+            cands.remove(TI["food"])
         if k <= 0 or not cands:
             continue
         gap = np.array([N_LEVELS[t] - 1 - pref[i, t] if t != TI["fan_ac"] else 1.5 for t in cands], float)
@@ -78,6 +86,7 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
 
     # Importance tiers - firm topics are almost always top tier.
     weight = rng.choice(np.array([1, 2, 4], np.int8), (n, T), p=[.45, .35, .2])
+    weight[:, TI["food"]] = 1           # never ranked by the survey, so only a firm limit raises it
     weight = np.where(firm_mask(beh, acc), 4, weight).astype(np.int8)
 
     unk = rng.random((n, T)) < unknown_rate

@@ -144,7 +144,7 @@
     // With one answer in the room, its rules are that student's own limits: roommates only.
     if (g.length >= 2 && out.members.filter(function (m) { return m.answered; }).length !== 1 && eng.scores(g).feasible) {
       var page = R.roomPage(eng.cohort, g, out.members.map(function (m) { return m.name; }));
-      out.why = R.whyLines(eng.cohort, g); out.rules = page.rules; out.talk = page.talk;
+      out.why = R.whyLines(eng.cohort, g); out.rules = R.forStaff(page.rules); out.talk = R.forStaff(page.talk);
     }
     return out;
   }
@@ -431,8 +431,8 @@
         if (!s.feasible) why.push("What's happening doesn't fit someone's limit");
         else {
           var old = {}, fresh = {}, keys = [];
-          p.page.rules.forEach(function (x) { old[x.topic] = x.text; keys.push(x.topic); });
-          R.rulesFor(s.norms, g.map(function (i) { return c.cohort.rows[i].behaviour; })).forEach(function (x) { fresh[x.topic] = x.text; if (keys.indexOf(x.topic) < 0) keys.push(x.topic); });
+          R.forStaff(p.page.rules).forEach(function (x) { old[x.topic] = x.text; keys.push(x.topic); });
+          R.forStaff(R.rulesFor(s.norms, g.map(function (i) { return c.cohort.rows[i].behaviour; }))).forEach(function (x) { fresh[x.topic] = x.text; if (keys.indexOf(x.topic) < 0) keys.push(x.topic); });
           changes = keys.filter(function (k) { return old[k] !== fresh[k]; }).map(function (k) { return { label: G.TOPICS[G.KEYS.indexOf(k)].label, old: old[k] || 'No rule', new: fresh[k] || 'No rule' }; });
         }
       }

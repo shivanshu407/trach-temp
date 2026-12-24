@@ -293,7 +293,7 @@ def test_firm_limit_budget_resolution_path(base):
 
 def test_ruler_tells_student_about_firm_limits_elsewhere_and_fan_choices_say_if_firm(base):
     tok, s = start(base)
-    s = drive_http(base, tok, s, neutral({"beh:fan_ac": 0}), steps=8)   # 8 behaviour screens
+    s = drive_http(base, tok, s, neutral({"beh:fan_ac": 0}), steps=9)   # 9 behaviour screens
     seen_fan = False
     for _ in range(20):
         it = s["item"]
