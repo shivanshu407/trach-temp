@@ -1,5 +1,5 @@
 /* SV.DATA v3 — survey + matching content for Into the Room-Verse.
-   SV.DATA.TRACH is GENERATED from trach-temp trach/ (instrument 1.1.0) (trach/model.py, trach/instrument/items.py,
+   SV.DATA.TRACH is GENERATED from trach-temp trach/ (instrument 1.2.0) (trach/model.py, trach/instrument/items.py,
    adaptive.py, bws.py, scoring.py, explain.py) by a JSON dump: every string is the reference text,
    byte for byte. Do not hand-edit it; regenerate with `python web/roomverse/tools/gen_data.py`
    (instrument text changes bump INSTRUMENT_VERSION). Below it: Room-Verse extras from
@@ -8,8 +8,8 @@
   'use strict';
   var SV = (window.SV = window.SV || {});
   var TRACH = {
-   "source": "trach-temp trach/ (instrument 1.1.0)",
-   "INSTRUMENT_VERSION": "1.1.0",
+   "source": "trach-temp trach/ (instrument 1.2.0)",
+   "INSTRUMENT_VERSION": "1.2.0",
    "UNKNOWN": -1,
    "TOPICS": [
     {
@@ -579,7 +579,13 @@
     "movies & series",
     "fitness",
     "art & design",
-    "coding & tech"
+    "coding & tech",
+    "travel & treks",
+    "food & cooking",
+    "dance",
+    "startups",
+    "photography",
+    "comedy & memes"
    ],
    "FIRM_BUDGET": 3,
    "TAU_QUANTILE": 0.0,

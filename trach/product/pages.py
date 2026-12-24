@@ -1,0 +1,130 @@
+"""What each audience is allowed to read. All privacy rules of the product live here (§19.5).
+
+  * A student sees their own answers and report.
+  * A roommate sees first names, the interests both picked, and the house rules. Never answers,
+    traits, or whose habit led to a rule.
+  * Staff see rooms, house rules, topics to talk about and a room-level comfort word. Never a
+    student's answers, burden, traits, report, or whose limit blocks a move.
+"""
+from __future__ import annotations
+
+import re
+
+import numpy as np
+
+from ..chemistry import shared_interests
+from ..instrument.items import CONTENT
+from ..model import INTENSITY, N_LEVELS, T, TOPICS
+from ..scoring import Scorer
+
+EASY, SOME = 2.5, 6.0       # largest single burden in the room, compromise units
+FAN_WORDS = ("off", "on low", "on medium", "on high", "on max")
+STARTERS = {
+    "late_activity": "What time do you usually want it dark, and what about exam week?",
+    "early_alarm": "How many alarms, and whose phone wakes the room?",
+    "in_room_audio": "When are speakers okay, and when is it earphones?",
+    "guests": "How do we give each other a heads-up before friends come over?",
+    "clutter": "Which surfaces are shared, and when do we clear them?",
+    "food": "What's okay to keep in the room, and where does it live?",
+    "borrowing": "What can we use without asking?",
+    "fan_ac": "What setting do we start the night on?",
+}
+
+
+def first_name(name: str) -> str:
+    return name.split()[0] if name.split() else name
+
+
+def rules_for(norms) -> list[dict]:
+    """House rules in plain words. Topics where the room needs no rule are left out."""
+    out = []
+    for t, topic in enumerate(TOPICS):
+        n = int(norms[t])
+        if n < 0:
+            continue
+        if not INTENSITY[t]:
+            text = f"Fan or AC {FAN_WORDS[n]} at night, unless you both agree to change it"
+        elif n >= N_LEVELS[t] - 1:
+            continue
+        else:
+            phrase = CONTENT[topic.key].norm_phrase[n]
+            text = phrase[0].upper() + phrase[1:]
+        out.append({"topic": topic.key, "level": n, "text": text})
+    return out
+
+
+def room_page(scorer: Scorer, group: tuple[int, ...], names: list[str]) -> dict:
+    """Everything a published room needs, frozen at publication. ``members`` is keyed by row
+    order; per-student promises are only ever sent to the student who made them."""
+    gs = scorer.score(np.array([group]))
+    if not gs.feasible[0]:
+        raise ValueError("a room that crosses a firm limit can't be published")
+    c = scorer.c
+    touched = [t for t in range(T) if (gs.change[0, :, t] > 0).any() or (gs.tol[0, :, t] > 0).any()]
+    promises = []
+    for k in range(len(group)):
+        mine = []
+        for t in range(T):
+            if gs.change[0, k, t] > 0:
+                mine.append(f"You said you could {CONTENT[TOPICS[t].key].flex_opts[int(gs.norms[0, t])]}")
+        promises.append(mine)
+    talk = [TOPICS[t].key for t in sorted(touched, key=lambda t: -float(gs.tol[0, :, t].max() + gs.change[0, :, t].max()))]
+    return {"names": [first_name(n) for n in names], "rules": rules_for(gs.norms[0]), "promises": promises,
+            "shared": shared_interests(c.interests, group, scorer._bits) if scorer._bits is not None else [],
+            "talk": [{"topic": k, "question": STARTERS[k]} for k in (talk or ["guests", "late_activity"])[:3]]}
+
+
+def comfort(max_burden: float | None) -> dict:
+    if max_burden is None:
+        return {"key": "blocked", "label": "Doesn't work"}
+    if max_burden <= EASY:
+        return {"key": "easy", "label": "Easy fit"}
+    if max_burden <= SOME:
+        return {"key": "some", "label": "Some give and take"}
+    return {"key": "care", "label": "Needs a conversation"}
+
+
+def why_lines(scorer: Scorer, group: tuple[int, ...]) -> list[dict]:
+    """Room-level reasons for staff, in words. Says how the room fits, never who is what."""
+    idx = np.array([group])
+    gs = scorer.score(idx)
+    calm = int(sum(not (gs.change[0, :, t].any() or gs.tol[0, :, t].any()) for t in range(T)))
+    out = [{"label": "Daily habits", "text": f"{calm} of {T} topics need no compromise"}]
+    if scorer.c.traits is None or not scorer.c.traits[list(group)].any(axis=1).all():
+        return out + [{"label": "Personality", "text": "Not enough answers to say"}]
+    p = scorer.chemistry(idx)
+    grade = lambda v, a, b, c_: a if v < 0.06 else b if v < 0.25 else c_  # noqa: E731
+    out.append({"label": "Closeness", "text": grade(float(p.close[0]), "Both want the same kind of roommate",
+                                                    "Similar idea of how close to be", "Different ideas of how close to be")})
+    out.append({"label": "Making plans", "text": grade(float(p.steer[0]), "A natural lead-and-follow balance",
+                                                       "Reasonably balanced", "Both pull the same way, so decisions may need care")})
+    out.append({"label": "Speaking up", "text": "Someone will raise issues early" if p.voice[0] < 0.1 else
+                "Both tend to stay quiet, so check in early"})
+    n = len(shared_interests(scorer.c.interests, group, scorer._bits))
+    out.append({"label": "In common", "text": f"{n} shared interest{'s' * (n != 1)}" if n else "No shared interests picked"})
+    return out
+
+
+_TOPIC = re.compile("|".join(re.escape(t.label) for t in TOPICS))
+
+
+def neutral_reasons(reasons: list[str], safe: dict[str, str]) -> list[str]:
+    """Why an edit is blocked, for staff: the topics that clash, not whose limit it is.
+    ``safe`` maps engine ids to roll numbers for the messages that aren't about answers."""
+    topics, out = [], []
+    for r in reasons:
+        hit = _TOPIC.search(r)
+        if hit:
+            if hit.group(0) not in topics:
+                topics.append(hit.group(0))
+        elif r.startswith("OK"):
+            continue
+        elif "unknown answers" in r:
+            out.append("Only works if unanswered questions turn out fine")
+        else:
+            for a, b in safe.items():
+                r = r.replace(a, b)
+            out.append(r[0].upper() + r[1:])
+    if topics:
+        out.insert(0, "No house rule works for this room on: " + ", ".join(t.lower() for t in topics))
+    return out

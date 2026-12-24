@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 
 from ..model import TOPICS, TOPIC_INDEX
 
-INSTRUMENT_VERSION = "1.1.0"   # 1.1: story order (one day, topic by topic), dashes, wording
+INSTRUMENT_VERSION = "1.2.0"   # 1.1: story order (one day, topic by topic), dashes, wording; 1.2: six more interests
 NOT_SURE = None                     # answer value for "Not sure" / "No preference"
 NOT_SURE_LABEL = "Not sure"
 
@@ -252,7 +252,8 @@ CONFLICT_Q = "If something your roommate did bothered you, you'd most likely..."
 CONFLICT_OPTS = ("Bring it up with them directly", "Drop a hint", "Let it go")
 INTERESTS_Q = "Anything you'd enjoy talking about with a roommate? (pick any, or skip)"
 INTERESTS = ("anime", "cricket", "football", "gaming", "books", "music", "movies & series",
-             "fitness", "art & design", "coding & tech")
+             "fitness", "art & design", "coding & tech", "travel & treks", "food & cooking", "dance",
+             "startups", "photography", "comedy & memes")       # append only: positions are stored as bits
 
 
 def check_content() -> None:

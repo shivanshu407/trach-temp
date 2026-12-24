@@ -827,6 +827,18 @@ Logged: rules v1, one near-optimal draft at random. Each estimator predicts a ca
 
 Plugging even the *true* outcome severities into the scoring weights makes tight pools worse: the optimiser trades comfort in one channel for rooms closer to someone's real dealbreaker in another. Robust scoring helps in every pool.
 
+### 12.14 Who lives well together: the price of chemistry (3 seeds × 1,000 students, two per room)
+
+| Placement | Rooms past a reported firm limit | Mean burden | Chemistry cost (lower is better) | Opposite wishes for closeness | Two strong leaders | Share an interest | Disruption (simulated) | Seconds |
+|---|---|---|---|---|---|---|---|---|
+| random pairs | 30.9% | 5.43 | 0.75 | 12.8% | 2.7% | 46.5% | 22.4% | 0 |
+| house rules only | 0.0% | 1.09 | 0.73 | 12.1% | 3.1% | 50.4% | 10.3% | 11 |
+| + chemistry x1 | 0.0% | 1.09 | 0.67 | 9.3% | 2.6% | 55.7% | 10.1% | 12 |
+| + chemistry x3 (product setting) | 0.0% | 1.15 | 0.56 | 6.9% | 1.7% | 67.9% | 10.1% | 12 |
+| + chemistry x6 | 0.0% | 1.27 | 0.46 | 3.1% | 1.5% | 77.9% | 10.4% | 11 |
+
+All engine rows use robust scoring. Burden and disruption are over feasible rooms only, which flatters the random row. The simulated world has no notion of chemistry, so its disruption column can show harm but not benefit. Whether better chemistry on paper means better rooms is exactly what the trial (§10) has to test.
+
 
 <!-- /BENCH -->
 

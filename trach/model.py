@@ -104,6 +104,9 @@ class Cohort:
     interests: np.ndarray      # (n,) uint16 bitmask - final tiebreak only
     conflict_style: np.ndarray  # (n,) int8 0=raises directly 1=hints 2=avoids - agreements/check-ins only
     meta: dict = field(default_factory=dict)
+    # (n,3) float32 relational traits in -1..1 (persona.MATCH_TRAITS) or None when not measured.
+    # Read only by ``chemistry``, and only when ``ScoringConfig.chemistry`` > 0.
+    traits: np.ndarray | None = None
 
     @property
     def n(self) -> int:
@@ -112,7 +115,8 @@ class Cohort:
     def subset(self, rows: np.ndarray) -> "Cohort":
         return Cohort(self.ids[rows], self.behaviour[rows], self.flex[rows], self.pref[rows],
                       self.acc[rows], self.weight[rows], self.sociability[rows],
-                      self.interests[rows], self.conflict_style[rows], dict(self.meta))
+                      self.interests[rows], self.conflict_style[rows], dict(self.meta),
+                      None if self.traits is None else self.traits[rows])
 
     def validate(self) -> None:
         n = self.n
@@ -124,6 +128,8 @@ class Cohort:
         assert np.all((self.pref <= self.acc)[:, INTENSITY]), "pref must not exceed acc"
         assert np.all(self.behaviour < N_LEVELS[None, :]), "behaviour level out of range"
         assert np.isin(self.weight, (1, 2, 4)).all(), "weights must be tiers 1/2/4"
+        if self.traits is not None:
+            assert self.traits.shape == (n, 3) and np.all(np.abs(self.traits) <= 1), "traits are (n,3) in -1..1"
 
 
 @dataclass(frozen=True)

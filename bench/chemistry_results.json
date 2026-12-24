@@ -1,0 +1,75 @@
+{
+  "n": 1000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "arms": [
+    {
+      "arm": "random pairs",
+      "placed": 1000.0,
+      "seconds": 0.0012175903333210651,
+      "rooms_past_reported_firm_limit": 0.3093333333333333,
+      "mean_burden": 5.43078597386678,
+      "p90_burden": 10.983333269755045,
+      "chemistry_units": 0.7509266444402303,
+      "both_strong_leaders": 0.02666666666666666,
+      "opposite_closeness": 0.128,
+      "share_an_interest": 0.4646666666666666,
+      "disruption_in_feasible_rooms": 0.22386500990739408
+    },
+    {
+      "arm": "house rules only",
+      "placed": 1000.0,
+      "seconds": 10.511153681000016,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.0896666447321575,
+      "p90_burden": 2.5,
+      "chemistry_units": 0.7275733293923964,
+      "both_strong_leaders": 0.03133333333333333,
+      "opposite_closeness": 0.12066666666666666,
+      "share_an_interest": 0.504,
+      "disruption_in_feasible_rooms": 0.10308645622684735
+    },
+    {
+      "arm": "+ chemistry x1",
+      "placed": 1000.0,
+      "seconds": 12.262170734333344,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.0921666622161865,
+      "p90_burden": 2.3333333333333335,
+      "chemistry_units": 0.6686573002856449,
+      "both_strong_leaders": 0.026,
+      "opposite_closeness": 0.09333333333333334,
+      "share_an_interest": 0.5573333333333333,
+      "disruption_in_feasible_rooms": 0.10072084405226861
+    },
+    {
+      "arm": "+ chemistry x3 (product setting)",
+      "placed": 1000.0,
+      "seconds": 12.158291971000002,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.1458332935969036,
+      "p90_burden": 2.6666666666666665,
+      "chemistry_units": 0.5613263560642089,
+      "both_strong_leaders": 0.017333333333333333,
+      "opposite_closeness": 0.06866666666666667,
+      "share_an_interest": 0.6786666666666666,
+      "disruption_in_feasible_rooms": 0.10054098454969629
+    },
+    {
+      "arm": "+ chemistry x6",
+      "placed": 1000.0,
+      "seconds": 11.112504746333324,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.2685000101725261,
+      "p90_burden": 3.0,
+      "chemistry_units": 0.4617104590011898,
+      "both_strong_leaders": 0.014666666666666666,
+      "opposite_closeness": 0.030666666666666665,
+      "share_an_interest": 0.7786666666666667,
+      "disruption_in_feasible_rooms": 0.10441318009114574
+    }
+  ]
+}

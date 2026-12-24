@@ -177,10 +177,17 @@ class Hostel:
     """
 
     def __init__(self, n: int = 200, seed: int = 3, name: str = HOSTEL_NAME,
-                 demo_cases: bool = True, room_slack: float = -0.01, time_limit: float = 20.0):
-        c = make_cohort(n, seed)
-        self.cohort = with_demo_cases(c) if demo_cases else c
-        self.rooms = make_rooms(self.cohort.n, slack=room_slack)
+                 demo_cases: bool = True, room_slack: float = -0.01, time_limit: float = 20.0,
+                 cohort: Cohort | None = None, rooms: list[Room] | None = None,
+                 cfg: ScoringConfig | None = None):
+        """A fictional hostel by default; pass ``cohort`` and ``rooms`` for a real one
+        (``trach.product``). ``cfg`` is the ruleset used to place students."""
+        if cohort is None:
+            c = make_cohort(n, seed)
+            cohort = with_demo_cases(c) if demo_cases else c
+        self.cohort = cohort
+        self.rooms = make_rooms(self.cohort.n, slack=room_slack) if rooms is None else list(rooms)
+        self.cfg = cfg
         self.room_by_id = {r.room_id: r for r in self.rooms}
         self.name = name
         self.time_limit = time_limit
@@ -247,6 +254,11 @@ class Hostel:
     def _prime(self, groups) -> None:
         """Score every uncached group in one batch per room size."""
         todo = sorted({tuple(sorted(g)) for g in groups} - set(self._score_cache))
+        for g in [g for g in todo if len(g) == 1]:      # someone left: nothing to negotiate
+            self._score_cache[g] = {"feasible": True, "review": False, "unknowns": 0,
+                                    "burden": {self._sid(g[0]): 0.0}, "max_burden": 0.0, "fragility": 0.0,
+                                    "two_against_one": False, "conflict_avoiders": 0}
+        todo = [g for g in todo if len(g) > 1]
         for size in sorted({len(g) for g in todo}):
             gl = [g for g in todo if len(g) == size]
             idx = np.array(gl)
@@ -360,6 +372,30 @@ class Hostel:
                          "gap_bound": job.solve.bound, "rounds": job.rounds}
         self._bump()
 
+    def snapshot(self) -> dict:
+        """The draft as plain JSON (student ids, not rows), for storage. See ``restore``."""
+        with self.lock:
+            return {"mode": self.mode, "version": self.version, "approval": self.approval,
+                    "last_job": self.last_job, "baseline": self.baseline,
+                    "reasons": {self._sid(s): r for s, r in self.reasons.items()},
+                    "entries": [{"key": e.key, "room_number": e.room_number, "capacity": e.capacity,
+                                 "members": [self._sid(s) for s in e.group], "locked": e.locked,
+                                 "edited": e.edited} for e in self.entries.values()]}
+
+    def restore(self, snap: dict) -> None:
+        """Load a stored draft. Students no longer in the cohort are dropped from their room."""
+        with self.lock:
+            self.mode, self.version = snap["mode"], snap["version"]
+            self.approval, self.last_job, self.baseline = snap["approval"], snap["last_job"], snap["baseline"]
+            self.reasons = {self.row[s]: r for s, r in snap["reasons"].items() if s in self.row}
+            self.entries = {}
+            for e in snap["entries"]:
+                group = tuple(sorted(self.row[s] for s in e["members"] if s in self.row))
+                if group:
+                    self.entries[e["key"]] = Entry(e["key"], e["room_number"], e["capacity"], group,
+                                                   e["locked"], e["edited"])
+            self._prime([e.group for e in self.entries.values()])
+
     # ----------------------------------------------------------------- endpoints
 
     def state(self) -> dict:
@@ -427,7 +463,7 @@ class Hostel:
         with self.lock:
             if self.approval:
                 raise ApiError(409, "the draft is approved and frozen")
-            job = run_job(self.cohort, self.rooms, mode=mode, time_limit=self.time_limit, workers=1)
+            job = run_job(self.cohort, self.rooms, self.cfg, mode=mode, time_limit=self.time_limit, workers=1)
             self._adopt(job, mode, {})
             out = {"version": self.version, "rooms": len(self.entries),
                    "placed": job.solve.placed, "unplaced": len(self.reasons),
@@ -618,7 +654,7 @@ class Hostel:
             rooms += [r for r in self.rooms if r.room_id not in held]
             before = {e.group: e for e in self.entries.values()}
             t0 = time.perf_counter()
-            job = run_job(self.cohort, rooms, mode=self.mode, locked=[e.group for e in locked],
+            job = run_job(self.cohort, rooms, self.cfg, mode=self.mode, locked=[e.group for e in locked],
                           previous=list(before), time_limit=self.time_limit, workers=1)
             self._adopt(job, self.mode, before)
             after = set(e.group for e in self.entries.values())

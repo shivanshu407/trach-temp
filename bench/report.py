@@ -84,6 +84,26 @@ def scarcity_sections():
             "dealbreaker in another. Robust scoring helps in every pool.\n"]
 
 
+def chemistry_sections():
+    p = ROOT / "bench" / "chemistry_results.json"
+    if not p.exists():
+        return []
+    C = json.loads(p.read_text())
+    pct = lambda x: f"{100 * x:.1f}%"  # noqa: E731
+    rows = [[a["arm"], pct(a["rooms_past_reported_firm_limit"]), f"{a['mean_burden']:.2f}", f"{a['chemistry_units']:.2f}",
+             pct(a["opposite_closeness"]), pct(a["both_strong_leaders"]), pct(a["share_an_interest"]),
+             pct(a["disruption_in_feasible_rooms"]), f"{a['seconds']:.0f}"] for a in C["arms"]]
+    return [f"### 12.14 Who lives well together: the price of chemistry ({len(C['seeds'])} seeds × {C['n']:,} students, "
+            "two per room)\n",
+            table(["Placement", "Rooms past a reported firm limit", "Mean burden", "Chemistry cost (lower is better)",
+                   "Opposite wishes for closeness", "Two strong leaders", "Share an interest",
+                   "Disruption (simulated)", "Seconds"], rows),
+            "\nAll engine rows use robust scoring. Burden and disruption are over feasible rooms only, which flatters "
+            "the random row. The simulated world has no notion of chemistry, so its disruption column "
+            "can show harm but not benefit. Whether better chemistry on paper means better rooms is "
+            "exactly what the trial (§10) has to test.\n"]
+
+
 def fairness_sections():
     p = ROOT / "bench" / "fairness_results.json"
     if not p.exists():
@@ -224,7 +244,7 @@ def main():
                           pw["rooms_per_arm_clustered"]]]))
         md.append("\nBaseline and ICC are assumptions to replace with pilot data.\n")
     md.append(f"*Benchmark wall time: {RES.get('wall_seconds', '?')} s on {RES['machine']['cpus']} cores.*")
-    md += learning_sections() + instrument_sections() + fairness_sections() + ope_sections() + scarcity_sections()
+    md += learning_sections() + instrument_sections() + fairness_sections() + ope_sections() + scarcity_sections() + chemistry_sections()
 
     body = "\n".join(md)
     doc = DOC.read_text()

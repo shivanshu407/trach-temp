@@ -94,9 +94,21 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
     interests = rng.integers(0, 1 << 10, n, dtype=np.uint16) & rng.integers(0, 1 << 10, n, dtype=np.uint16)
     style = rng.choice(np.array([0, 1, 2], np.int8), n, p=[.4, .35, .25])
     ids = np.array([f"S{seed:02d}-{i:05d}" for i in range(n)])
-    c = Cohort(ids, beh, flex, pref, acc, weight, soc, interests, style, {"seed": seed})
+    c = Cohort(ids, beh, flex, pref, acc, weight, soc, interests, style, {"seed": seed},
+               _traits(social, style, seed))
     c.validate()
     return c
+
+
+def _traits(social: np.ndarray, style: np.ndarray, seed: int) -> np.ndarray:
+    """Relational traits (steer, close, voice) in -1..1. Drawn from their own stream, so adding
+    them left every earlier synthetic cohort unchanged."""
+    rng = np.random.default_rng([seed, 4242])
+    n = len(social)
+    z = np.stack([0.3 * social + rng.normal(0, .95, n),
+                  0.4 * social + rng.normal(0, .92, n),
+                  0.9 * (1 - style.astype(float)) + rng.normal(0, .7, n)], 1)
+    return np.clip(np.rint(np.tanh(0.6 * z) * 15) / 15, -1, 1).astype(np.float32)
 
 
 def make_rooms(n_students: int, triple_share: float = 0.25, slack: float = 0.0):
