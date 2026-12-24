@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import hmac
 import io
 import json
 import re
@@ -27,7 +28,7 @@ from ..persona import DECK_VERSION, build_report, score_deck
 from ..persona.content import CARDS, QUESTS
 from ..scoring import Scorer, ScoringConfig
 from . import pages
-from .store import Store, now
+from .store import Store, now, scrypt
 
 RULESET = ScoringConfig(robust_samples=8, chemistry=PRODUCT_WEIGHT, version="product-v1")
 MAX_ROWS, MAX_ANSWERS = 6000, 200
@@ -270,9 +271,20 @@ class Service:
                 self._unpublished(st["hostel_id"])
                 if st["stage"] not in ("submitted", "opted_out"):
                     raise ApiError(409, "This survey is already open")
-                self.s.run("UPDATE students SET stage = 'started', record = NULL, submitted_at = NULL WHERE id = ?", sid)
+                self.s.run("UPDATE students SET stage = 'started', record = NULL, submitted_at = NULL, sealed = 0 "
+                           "WHERE id = ?", sid)
             elif action == "new_link":
-                self.s.run("UPDATE students SET token = ? WHERE id = ?", secrets.token_urlsafe(16), sid)
+                # The PIN goes with the old link, so whoever holds the new one must not find answers
+                # behind it: an open survey starts again, a sent one stays in use but shut.
+                self.s.run("UPDATE students SET token = ?, pin = NULL, pin_salt = NULL, progress = NULL, "
+                           "sealed = (stage = 'submitted'), consent = CASE stage WHEN 'started' THEN NULL ELSE consent END, "
+                           "stage = CASE stage WHEN 'started' THEN 'invited' ELSE stage END WHERE id = ?",
+                           secrets.token_urlsafe(16), sid)
+                self.s.run("DELETE FROM devices WHERE student_id = ?", sid)
+            elif action == "erase":
+                self.s.run("UPDATE students SET stage = 'opted_out', consent = NULL, progress = NULL, record = NULL, "
+                           "submitted_at = NULL, sealed = 0 WHERE id = ?", sid)
+                self.s.run("DELETE FROM checkins WHERE student_id = ?", sid)
             elif action == "remove":
                 self._unpublished(st["hostel_id"])
                 self.s.run("DELETE FROM students WHERE id = ?", sid)
@@ -307,6 +319,39 @@ class Service:
             raise ApiError(404, "This link doesn't work any more. Ask your hostel office for a new one.")
         return dict(r)
 
+    # The office hands out the links, so a link alone must not open a student's answers. The
+    # student picks a PIN at the start; their browser then holds a device key.
+
+    def guard(self, token: str, device: str) -> None:
+        st = self._by_token(token)
+        if st["pin"] is not None and not self.s.one("SELECT 1 FROM devices WHERE student_id = ? AND token_hash = ?",
+                                                    st["id"], hashlib.sha256(device.encode()).hexdigest()):
+            raise ApiError(401, "Enter your PIN to open this", pin=True, name=pages.first_name(st["name"]))
+
+    def _new_device(self, sid: int) -> str:
+        key = secrets.token_urlsafe(24)
+        self.s.run("INSERT INTO devices VALUES (?,?)", hashlib.sha256(key.encode()).hexdigest(), sid)
+        return key
+
+    def unlock(self, token: str, pin) -> str | None:
+        """A device key for the right PIN, None for a wrong one."""
+        st = self._by_token(token)
+        if st["pin"] is None or not hmac.compare_digest(scrypt(str(pin)[:20], st["pin_salt"]), st["pin"]):
+            return None
+        return self._new_device(st["id"])
+
+    def set_pin(self, token: str, pin) -> str | None:
+        """First-time PIN; returns the device key, or None when one is already set."""
+        with self.s.tx():
+            st = self._by_token(token)
+            if st["pin"] is not None:
+                return None
+            if not re.fullmatch(r"[0-9]{4}", str(pin or "")):
+                raise ApiError(400, "Choose a PIN of 4 digits")
+            salt = secrets.token_bytes(16)
+            self.s.run("UPDATE students SET pin = ?, pin_salt = ? WHERE id = ?", scrypt(pin, salt), salt, st["id"])
+            return self._new_device(st["id"])
+
     def _survey_open(self, st: dict) -> None:
         if self.settings()["stage"] != "open":
             raise ApiError(409, "The survey isn't open right now. Ask your hostel office if you think it should be.")
@@ -322,7 +367,8 @@ class Service:
                "instrument": INSTRUMENT_VERSION, "deck": DECK_VERSION}
         if st["stage"] == "started":
             out["progress"] = json.loads(st["progress"]) if st["progress"] else None
-        if st["stage"] == "submitted":
+        out["sealed"] = bool(st["sealed"])
+        if st["stage"] == "submitted" and not st["sealed"]:
             out["report"] = self._report(json.loads(st["record"]))
         room = self._room_of(st)
         if room:
@@ -668,8 +714,7 @@ class Service:
                     k not in allowed or not (v is None or (type(v) is int and 0 <= v < allowed[k])) for k, v in seen.items()):
                 raise ApiError(400, "Please answer how it's going and what you'd like next")
             self.s.run("INSERT INTO checkins VALUES (?,?,?)", st["id"], json.dumps(
-                {"feeling": body["feeling"], "want": body["want"], "seen": seen,
-                 "note": str(body.get("note") or "")[:500]}), now())
+                {"feeling": body["feeling"], "want": body["want"], "seen": seen}), now())
         return self.student_state(token)
 
     def ask_help(self, token: str, text, urgent) -> dict:

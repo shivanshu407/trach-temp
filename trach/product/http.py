@@ -23,11 +23,11 @@ from .service import Service
 
 WEB = Path(__file__).resolve().parents[2] / "web"
 ROOTS = {"app": WEB / "app", "engine": WEB / "roomverse" / "js"}      # /static/<root>/...
-ENGINE_FILES = {"data.js", "game.js"}
+ENGINE_FILES = {"game.js"}
 MAX_BODY = 2_000_000
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
-COOKIE = "trach_staff"
+COOKIE, DEVICE = "trach_staff", "trach_me"
 
 
 class Limiter:
@@ -104,13 +104,13 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                 raise ApiError(400, "That request couldn't be read")
             return data
 
-        def _cookie(self) -> str:
+        def _cookie(self, name: str = COOKIE) -> str:
             c = SimpleCookie()
             try:
                 c.load(self.headers.get("Cookie") or "")
             except Exception:  # noqa: BLE001 - a malformed cookie is no cookie
                 return ""
-            return c[COOKIE].value if COOKIE in c else ""
+            return c[name].value if name in c else ""
 
         def _staff(self) -> str:
             user = svc.s.login_user(self._cookie())
@@ -175,6 +175,24 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
 
         def _student(self, method: str, rest: str, b: dict):
             token, _, action = rest.partition("/")
+            if not re.fullmatch(r"[A-Za-z0-9_-]{10,64}", token):
+                raise ApiError(404, "Not found")
+            keep = lambda key: {"Set-Cookie": f"{DEVICE}={key}; Path=/api/s/{token}; HttpOnly; SameSite=Strict; "  # noqa: E731
+                                              f"Max-Age=31536000" + ("; Secure" if secure else "")}
+            if (method, action) == ("POST", "unlock"):
+                if limiter.blocked(token):
+                    raise ApiError(429, "Too many tries. Wait 15 minutes and try again.")
+                key = svc.unlock(token, b.get("pin"))
+                if key is None:
+                    limiter.fail(token)
+                    raise ApiError(403, "That PIN isn't right")
+                return self._json(200, {"ok": True}, keep(key))
+            svc.guard(token, self._cookie(DEVICE))
+            if (method, action) == ("POST", "consent") and b.get("agree") is True:
+                with svc.s.tx():
+                    state = svc.consent(token, True, b.get("adult"))
+                    key = svc.set_pin(token, b.get("pin"))
+                return self._json(200, state, keep(key) if key else None)
             if method == "GET" and action == "":
                 return self._json(200, svc.student_state(token))
             routes = {"consent": lambda: svc.consent(token, b.get("agree"), b.get("adult")),

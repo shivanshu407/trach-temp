@@ -26,7 +26,11 @@ CREATE TABLE IF NOT EXISTS students (
     hostel_id INTEGER NOT NULL REFERENCES hostels(id), token TEXT NOT NULL UNIQUE,
     stage TEXT NOT NULL DEFAULT 'invited' CHECK (stage IN ('invited','started','submitted','opted_out')),
     guardian TEXT NOT NULL DEFAULT 'not_needed' CHECK (guardian IN ('not_needed','pending','confirmed')),
-    consent TEXT, seed INTEGER NOT NULL, progress TEXT, record TEXT, submitted_at TEXT);
+    consent TEXT, seed INTEGER NOT NULL, progress TEXT, record TEXT, submitted_at TEXT,
+    pin_salt BLOB, pin BLOB,                                -- the student's own PIN: a link alone doesn't open answers
+    sealed INTEGER NOT NULL DEFAULT 0);                     -- 1: the office replaced the link, so the report stays shut
+CREATE TABLE IF NOT EXISTS devices (token_hash TEXT PRIMARY KEY, student_id INTEGER NOT NULL
+    REFERENCES students(id) ON DELETE CASCADE);
 CREATE INDEX IF NOT EXISTS students_hostel ON students(hostel_id, stage);
 CREATE TABLE IF NOT EXISTS published (
     hostel_id INTEGER NOT NULL, room TEXT NOT NULL, version INTEGER NOT NULL, members TEXT NOT NULL,
@@ -47,7 +51,7 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _scrypt(password: str, salt: bytes) -> bytes:
+def scrypt(password: str, salt: bytes) -> bytes:
     return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32)
 
 
@@ -117,13 +121,13 @@ class Store:
         salt = secrets.token_bytes(16)
         with self.tx():
             self.run("INSERT INTO staff (username, salt, hash) VALUES (?,?,?) ON CONFLICT(username) DO UPDATE "
-                     "SET salt = excluded.salt, hash = excluded.hash", username, salt, _scrypt(password, salt))
+                     "SET salt = excluded.salt, hash = excluded.hash", username, salt, scrypt(password, salt))
             self.run("DELETE FROM logins WHERE staff_id = (SELECT id FROM staff WHERE username = ?)", username)
 
     def check_password(self, username: str, password: str) -> int | None:
         r = self.one("SELECT * FROM staff WHERE username = ?", username)
         salt, want = (r["salt"], r["hash"]) if r else (b"\0" * 16, b"\0" * 32)
-        ok = hmac.compare_digest(_scrypt(password, salt), want)     # same work for unknown users
+        ok = hmac.compare_digest(scrypt(password, salt), want)     # same work for unknown users
         return r["id"] if r and ok else None
 
     def open_login(self, staff_id: int) -> str:
