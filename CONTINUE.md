@@ -1,6 +1,6 @@
 # Continue here
 
-Updated 24 Dec 2026. The first full product is in (`python -m trach.product --demo`). Run
+Updated 25 Dec 2026. The first full product is in (`python -m trach.product --demo`). Run
 `python -m pytest -q tests` before you start, to see where things stand.
 
 Read `docs/MATCHING_DESIGN.md` → "The direction on one page" first, then `CLAUDE.md`
@@ -15,10 +15,10 @@ Read `docs/MATCHING_DESIGN.md` → "The direction on one page" first, then `CLAU
 | Warden operations | `trach/ops.py`, `trach/explain.py` | Done: edit validation (capacity, locks, named blockers), swap exchange, stable room numbers |
 | Older warden console | `trach/api.py`, `web/warden/` | Prototype; the product uses its engine class, not its pages: `python -m trach.api --port 8765 --run` |
 | **Product** | `trach/product/`, `web/app/` | First version: import, links, PIN, survey, report, match, approve, publish, check-in, swaps, erase. Design §19 |
-| Deck and report | `trach/persona/` | Version 1.1, wording reviewed at a desk. **Not tested with real students** |
+| Deck and report | `trach/persona/` | Version 2.0, wording reviewed at a desk against research. **Not tested with real students** |
 | Chemistry | `trach/chemistry.py` | Done; weights are judgement (§19.4). Cost measured in §12.14 |
 | Running it | `docs/DEPLOY.md`, `Dockerfile` | Image built, started, backed up and restored once in a test |
-| Survey engine | `trach/instrument/` | Done (v1 question order) |
+| Survey engine | `trach/instrument/` | Version 2.1: nine topics, veg / non-veg asked but not ranked (§4.2, §13.3) |
 | Older student app | `trach/student_api.py`, `web/student/` | Working, gamified, minimal: `python -m trach.student_api --port 8766` |
 | Simulated world + learning | `trach/sim/`, `trach/learn/` (calibrate, ope, nonresponse, reporting) | Done |
 | Fairness audit | `trach/fairness.py` | Done |
@@ -30,16 +30,16 @@ Read `docs/MATCHING_DESIGN.md` → "The direction on one page" first, then `CLAU
    placement. Start with whether one side of a card looks better. Self-flattering
    answers are the largest measured loss (§12.9 value of information). The learned
    per-topic rates point at clutter and noise items first.
-2. **Segregation audit with chemistry on.** §12.11 was measured without it, and interests can
-   stand in for background (§19.6).
+2. **A three-arm pilot**: random rooms, a short habits form, and full Trach. No trial we found
+   shows any questionnaire beating chance (§10, §19.6).
 3. **Staff roles:** every login sees every hostel, and logins can't be deleted from the console
    or the command line.
 4. **2,000-student speed:** the single-stage solve is in, but timings were measured only
    under CPU contention. Re-measure on an idle machine
    (`python -m bench.run_bench --only scale`) and update §14. If it's still over 2 min,
    try `shortlist 16/12` above ~1,500 students (cost: ~0.3% friction).
-5. **Food-topic policy:** take the §12.11 trade-off to partner colleges ("limits only"
-   halves segregation for +27% friction) before the pilot.
+5. **Food-topic policy:** show partner colleges the §12.11 rows for food, and agree a threshold
+   before the pilot.
 6. **Pilot prerequisites:** a lawyer's reading of the DPDP Rules, 2025 (§13.1; guardian
    permission under 18 is built in), an
    in-person RA follow-up plan for flagged rooms (non-response, §9.6), and the trial

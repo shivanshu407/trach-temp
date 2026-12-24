@@ -95,7 +95,7 @@
   // The same values as label.css, for pictures that leave the page.
   var INKS = {
     dawn: ['#ffc400', '#2a0f5e', WHT, '#ffe27a', ORG, RED, WHT], gulabi: [PNK, '#3a0838', WHT, '#ffd0df', YEL, '#007a80', WHT], breeze: [SKY, '#0b1d6b', WHT, '#bfeafb', PNK, RED, WHT],
-    parrot: ['#0a8a43', '#042f2b', '#fff6b8', '#ffe14d', PNK, RED, WHT], jamun: [PUR, '#1c0750', WHT, LIM, PNK, '#ff5a1f', '#1c0750'], chilli: [RED, '#3c0410', WHT, '#ffd23f', SKY, YEL, '#3c0410'],
+    parrot: ['#08803d', '#042f2b', '#fff6b8', '#ffe14d', PNK, RED, WHT], jamun: [PUR, '#1c0750', WHT, LIM, PNK, '#ff5a1f', '#1c0750'], chilli: [RED, '#3c0410', WHT, '#ffd23f', SKY, YEL, '#3c0410'],
     kesar: [ORG, '#33105c', WHT, YEL, PNK, PUR, WHT], neem: ['#00a69a', '#06263f', WHT, '#b9efe4', ORG, '#b3125c', WHT]
   };
   var NAMES = ['bg', 'ink', 'sheet', 'ray', 'pop', 'hot', 'onhot'];

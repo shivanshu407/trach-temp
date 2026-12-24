@@ -23,7 +23,7 @@ product built on it (`trach/product/`, `web/app/`, design §19). No real student
 | `trach/persona/` | The this-or-that deck, its scoring, and the student's private report | Text or keying changes bump `DECK_VERSION`; then run `python web/app/tools/gen_data.py` |
 | `trach/chemistry.py` | Who lives well together: small bounded term on top of house rules | Off by default; the product sets `PRODUCT_WEIGHT`. Never outranks a firm limit |
 | `trach/product/` | One college's intake: `service.py` workflow, `pages.py` who may read what, `store.py` SQLite, `http.py` server, `demo.py` fictional college | Every privacy rule lives in `pages.py`. One process per database file |
-| `web/app/` | The product's pages: `home.html`, `student.html`, `staff.html`, shared drawings, browser-only demo | No build step, no inline script. `survey-data.js` and `persona-data.js` are generated, never hand-edited |
+| `web/app/` | The product's pages in the matchbox-label look: `home.html`, `student.html`, `staff.html`, browser-only demo. `shared/label.css` has the inks and parts, `objects2.js` the draggable objects, `faces.js` the report labels and card pictures | No build step, no inline script. `survey-data.js` and `persona-data.js` are generated, never hand-edited |
 | `web/roomverse/js/game.js` | The survey engine in the browser; the product uses it | Parity-tested against `trach/instrument/`. The rest of `web/roomverse` has borrowed-looking names: not for sale |
 | `web/student/`, `web/warden/` | Older prototypes | Leave alone |
 | `bench/` | Benchmarks; `report.py` writes §12 of the design doc from the JSON results | Never hand-edit numbers between `<!-- BENCH -->` markers |
@@ -55,6 +55,10 @@ python -m bench.run_bench && python -m bench.learning_bench && python -m bench.i
 The full benchmark run takes about an hour on 4 cores. Run it before changing any number
 in the design doc.
 
+```bash
+python web/app/demo/record.py && python web/app/demo/build.py <folder>    # the browser-only demo; re-record after any engine or survey change
+```
+
 ## Rules for changes
 
 - **Firm limits are hard constraints.** No change may let the optimiser place a student
@@ -63,6 +67,9 @@ in the design doc.
   sexuality or mental-health fields to matching. Accommodations go through the staff path.
 - **No answer may look right or wrong.** Both sides of a card are ends of one trait and equally
   likeable. Report lines say what answers lean towards, never a talent or a prediction.
+- **Food (veg / non-veg) is a habit, never a label.** It is not ranked against other topics, a preference counts at the
+  lowest weight, and what a room agrees about it is shown to the roommates only (`pages.for_staff`, design §13.3).
+- **Phones first.** Every survey screen fits 360 x 640 without scrolling; `tests/e2e/student.js` checks it.
 - **No one at the college reads a student's answers.** A screen, download or error message that
   reveals one is a bug (design §19.5).
 - **Determinism.** A draft must be reproducible from `(inputs, ScoringConfig, seed)`. No

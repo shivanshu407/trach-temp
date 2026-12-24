@@ -876,7 +876,7 @@ All engine rows use robust scoring. Burden and disruption are over feasible room
 - Raw answers are deleted or aggregated after the outcome window (e.g. end of first semester + 3 months).
 - De-identified data is kept for model training only with consent.
 - Data stays in India (e.g. AWS Mumbai).
-- Per-college tenant isolation; role-based access (wardens see their hostel only); every read of student data is audit-logged.
+- Per-college tenant isolation. *Still to build:* wardens limited to their own hostel, and a log of every read. Today every staff login sees every hostel, and the log covers changes and sign-ins (§19.5).
 - Students can see and correct their profile summary before matching.
 
 ### 13.3 Fairness and proxy discrimination
