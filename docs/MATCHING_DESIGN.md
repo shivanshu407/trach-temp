@@ -121,7 +121,7 @@ The previous plan is sensible: behaviour over traits, warden review, conservativ
 | 4 | Students mark firm limits freely | **Firm-limit budget (max 3)** and **public commitments** | Without a budget, marking everything "firm" is a free, dominant strategy. Commitments shown to the roommate make "I can change" costly to fake (§4.4) |
 | 5 | Lexicographic: total compromises, then worst-off as tiebreak | **Coverage first, then a convex welfare function** φ(x)=x+γx² over per-student burden | A single tunable "inequality aversion" knob. Measured: the default costs **+1.4% total friction** and cuts the **worst-off student's burden by a quarter** (8 → 6) vs. pure total-minimisation (§12.5b) |
 | 6 | Related topics may double count; keep reasons visible | **Disruption channels**: topics map to sleep/focus/space/privacy/comfort; within a channel, cost = max + ½·rest | One bad night that is loud *and* bright is one bad night |
-| 7 | OR-Tools CP-SAT | **LP-based MIP (HiGHS) with greedy warm start, CP-SAT as fallback** | Measured on the same candidates and a 30 s limit: CP-SAT was 37% worse at 200 students and 102% worse at 1,000; HiGHS finished in under 2 s at 200. At 1,000 students the full job runs in 19–42 s with a certified gap ≤ 0.1% (§12.1) |
+| 7 | OR-Tools CP-SAT | **LP-based MIP (HiGHS) with greedy warm start, CP-SAT as fallback** | Measured on the same candidates and a 30 s limit: CP-SAT was 37% worse at 200 students and 102% worse at 1,000; HiGHS finished in under 2 s at 200. At 1,000 students the full job runs in 35–45 s with a certified gap ≤ 0.1% (§12.1) |
 | 8 | Learn later with "a simple model" | **Design for learning from day one**: log everything, and **randomise among near-optimal assignments** with known probabilities | Without this you only ever see outcomes for rooms your own rules chose (selective labels), and you cannot learn which rules are wrong (§9.3) |
 | 9 | Re-run keeps confirmed placements fixed | Also add a **minimal-disruption rerun** (penalise changes vs. the last draft) | Wardens lose trust when one edit reshuffles 300 unrelated rooms |
 | 10 | Generic compliance | **India-specific**: DPDP Act consent incl. verifiable parental consent for under-18s, proxy-discrimination audits (food above all, §13.3), regional-language instruments, WhatsApp/OTP flows | First-years can be 17 (the 2025 Rules exempt educational institutions from parental consent only for permitted purposes, so whether matching qualifies is a question for counsel); everyday habits can stand in for religion and caste, so a lifestyle matcher can silently segregate (§13) |
@@ -385,7 +385,7 @@ The useful notion is **exchange stability**: no two students in different rooms 
 
 | Stage | What | Scale (n = 1,000 / 2,000) |
 |---|---|---|
-| 1. Pair scoring | **Exact, all pairs**, vectorised negotiation | 499,500 / 1,999,000 pairs; ~1.7 s / ~7 s (§12.1) |
+| 1. Pair scoring | **Exact, all pairs**, vectorised negotiation | 499,500 / 1,999,000 pairs; ~1.2 s / ~4.6 s (§12.1) |
 | 2. Shortlists | Top K=32 feasible partners per student. **Students with ≤ K options keep all of them** | |
 | 3. Triples | Combine two shortlist partners with the student; require all three pairs feasible (necessary, §5.4), then score the triple as a room. Keep top 24 per student; dedupe | ~18k–40k candidate triples |
 | 4. Optimise | Set packing MIP (below) | seconds to tens of seconds |
@@ -517,7 +517,7 @@ If the engine always picks the single best draft, every outcome we observe comes
 2. Generate $K$ (e.g. 5) **diverse near-optimal drafts**, each within $(1+\varepsilon)C^*$ of the optimum (ε = 2%) and each differing from the others by at least 5% of rooms.
 3. Pick one uniformly at random and log it. Each room's propensity = the share of the K drafts that contain it.
 
-Cost: at most ε extra friction by our own rules, which are themselves uncertain to more than ε. Measured (§12.7): five drafts all within **±0.05%** of each other (the solver stops within 0.1% of optimal, so some alternatives even come out slightly better than the first), yet **~22% of rooms vary** between them. There are many near-equivalent assignments, so exploration is almost free. Benefit: outcome data with variation the rules didn't fully control, enabling **inverse-propensity and doubly-robust estimates** (Dudík, Langford & Li, ICML 2011) of how alternative rules would have performed.
+Cost: at most ε extra friction by our own rules, which are themselves uncertain to more than ε. Measured (§12.7): five drafts all within **0.05%** of each other (the solver stops within 0.1% of optimal, so some alternatives even come out slightly better than the first), yet **~24% of rooms vary** between them. There are many near-equivalent assignments, so exploration is almost free. Benefit: outcome data with variation the rules didn't fully control, enabling **inverse-propensity and doubly-robust estimates** (Dudík, Langford & Li, ICML 2011) of how alternative rules would have performed.
 
 **But it buys less than you'd hope** (§12.9). Near-equivalent drafts are near-equivalent *in the features that matter*, so they add little information about severities. Keep logged randomisation for honest off-policy evaluation of small changes. The trial's control arm is the main source of learning signal (§9.6).
 
@@ -534,12 +534,12 @@ Cost: at most ε extra friction by our own rules, which are themselves uncertain
    - The engine avoids exactly the rooms that would reveal severities.
    - With a few hundred noisy, partly missing outcomes, the fitted weights are unstable.
    - Even *perfectly* known severities barely change outcomes, because a rich pool lets the optimiser avoid most trade-offs altogether.
-2. **The trial's control arm is the best training data.** Random-ish placement produces the high-friction rooms the engine never chooses. Severities learned from the engine's own placements were *anti-correlated* with the truth (rank correlation −0.11). Learned from a pool-split intake, the correlation was +0.50, and two pooled intakes gave the smallest error (§12.9).
+2. **The trial's control arm is the best training data.** Random-ish placement produces the high-friction rooms the engine never chooses. Severities learned from the engine's own placements matched the true order only weakly (rank correlation +0.36), and drafts drawn from near-equal alternatives did not help (−0.01). Learned from a pool-split intake, the correlation was +0.60, and two pooled intakes gave +0.77 and the smallest error (§12.9).
 3. **The gain from learning is small next to measurement and the week-2 loop, and naive use is dangerous.** Sequence the roadmap accordingly.
    - An earlier draft claimed severities matter more in *scarce* pools. The simulation does not support that (§12.13). Plugging even the *true* severities into the scoring weights moved disruption by less than one point in every pool, up in two and down in the tightest one.
    - Robust scoring helped in every pool, cutting students past a true firm limit by between a fifth and a third.
    - **Rule:** don't copy outcome coefficients into burden weights. Learn a model of the *outcome itself*, including dealbreaker risk under misreporting. Adopt it only if it beats robust rules v1 prospectively (§9.5).
-4. **Non-response is outcome-dependent, and it dominates everything else.** Unhappy students answer less. In the off-policy test (§12.12), every estimator underestimated true disruption by ~3 points, *even for a small change with 92% overlap*. That's larger than the ~1-point differences between rulesets worth detecting.
+4. **Non-response is outcome-dependent, and it dominates everything else.** Unhappy students answer less. In the off-policy test (§12.12), every estimator underestimated true disruption, by 3 to 4 points *even for a small change with 97% overlap*. That's larger than the ~1-point differences between rulesets worth detecting.
    - Even a randomised trial with identical follow-up effort in both arms only **attenuates** the bias; it does not cancel it. The bias grows with the disruption rate, so the worse arm loses more unhappy respondents. In simulation the trial understated a true 26-point effect by ~4 points (`bench/nonresponse_bench.py`). That's conservative, and acceptable for proving value, but not zero.
    - Weighting week-6 responders by week-2 pulse status (`trach/learn/nonresponse.py`) removed only a little of it in simulation (effect bias −3.9 → −3.3). In the simulated world, week-2 and week-6 outcomes are independent draws given the room. Real room problems persist, so measure how much it helps in the pilot.
    - Worst-case bounds were ~24 points wide, which is uninformative.
@@ -616,10 +616,10 @@ Research says roommates adapt, and communication and responsiveness predict rela
 
 | Students | Seed | Pair scoring (s) | Candidates (s) | Solve (s) | **Total (s)** | Candidate pairs | Candidate triples | Placed / beds | Certified gap |
 |---|---|---|---|---|---|---|---|---|---|
-| 1000 | 1 | 1.53 | 2.46 | 40.81 | **44.79** | 24,326 | 20,288 | 999 / 999 | 0.042% |
-| 1000 | 2 | 1.41 | 2.23 | 45.28 | **48.91** | 24,554 | 20,350 | 999 / 999 | 0.055% |
-| 2000 | 1 | 5.11 | 4.45 | 120.68 | **130.24** | 50,860 | 42,055 | 1999 / 1999 | 0.113% |
-| 2000 | 2 | 4.99 | 4.88 | 338.01 | **347.89** | 50,066 | 41,686 | 1999 / 1999 | 0.115% |
+| 1000 | 1 | 1.09 | 1.83 | 32.1 | **35.02** | 24,326 | 20,288 | 999 / 999 | 0.042% |
+| 1000 | 2 | 1.24 | 1.93 | 42.26 | **45.43** | 24,554 | 20,350 | 999 / 999 | 0.055% |
+| 2000 | 1 | 4.72 | 3.81 | 120.69 | **129.22** | 50,860 | 42,055 | 1999 / 1999 | 0.113% |
+| 2000 | 2 | 4.42 | 2.73 | 120.37 | **127.52** | 50,066 | 41,686 | 1999 / 1999 | 0.253% |
 
 Pair scoring is exhaustive (every pair, full negotiation over all norms). *Certified gap* is the solver's proven distance from the best assignment over the candidate set; §12.2–12.3 measure what the candidate set itself costs.
 
@@ -699,12 +699,12 @@ Exchange stability: of 39,888 sampled cross-room swaps, **30** (0.08%) would mak
 | Draft | Objective | vs. optimum | Students placed | Rooms shared with optimum |
 |---|---|---|---|---|
 | 1 | 19405 | +0.00% | 999 | — |
-| 2 | 19405 | +0.00% | 999 | 93.4% |
-| 3 | 19002 | -2.08% | 996 | 85.6% |
-| 4 | 19408 | +0.02% | 999 | 86.0% |
-| 5 | 19183 | -1.14% | 997 | 89.1% |
+| 2 | 19408 | +0.02% | 999 | 95.2% |
+| 3 | 19405 | +0.00% | 999 | 93.4% |
+| 4 | 19407 | +0.01% | 999 | 86.9% |
+| 5 | 19408 | +0.02% | 999 | 86.0% |
 
-All drafts are within ε = 2% of the first (negative = slightly better: the solver stops within 0.1% of optimal). Only **76.9%** of rooms appear in all 5 drafts. The rest carry known propensities < 1, which is what makes unbiased learning possible.
+All drafts are within ε = 2% of the first (negative = slightly better: the solver stops within 0.1% of optimal). Only **75.8%** of rooms appear in all 5 drafts. The rest carry known propensities < 1, which is what makes unbiased learning possible.
 
 ### 12.8 Power for the confirmatory trial
 
@@ -749,7 +749,7 @@ Students misreport (idealise 20%, slip 10%, over-claim flexibility 15%), keep 75
 | Training data | Severity error (mean abs., normalised) | Rank correlation with truth | Next-intake disruption |
 |---|---|---|---|
 | deterministic optimum | 0.72 | 0.36 | 16.7% |
-| random among near-optimal drafts (K=5, eps=2%) | 0.82 | 0.06 | 15.9% |
+| random among near-optimal drafts (K=5, eps=2%) | 0.86 | -0.01 | 16.3% |
 | pool split: half engine, half random (the trial) | 0.47 | 0.60 | 15.2% |
 | pool split, two intakes pooled | 0.38 | 0.77 | 15.2% |
 
@@ -838,10 +838,10 @@ Logged: rules v1, one near-optimal draft at random. Each estimator predicts a ca
 
 | Candidate ruleset | Estimator | True disruption | Bias | RMSE |
 |---|---|---|---|---|
-| local change: fairness gamma 0.25 | Direct model | 14.8% | -3.2 pts | 3.5 pts |
-| local change: fairness gamma 0.25 | IPS | 14.8% | -3.6 pts | 3.8 pts |
-| local change: fairness gamma 0.25 | Self-normalised IPS | 14.8% | -3.3 pts | 3.5 pts |
-| local change: fairness gamma 0.25 | Doubly robust | 14.8% | -3.2 pts | 3.5 pts |
+| local change: fairness gamma 0.25 | Direct model | 14.7% | -3.1 pts | 3.5 pts |
+| local change: fairness gamma 0.25 | IPS | 14.7% | -3.6 pts | 3.8 pts |
+| local change: fairness gamma 0.25 | Self-normalised IPS | 14.7% | -3.2 pts | 3.5 pts |
+| local change: fairness gamma 0.25 | Doubly robust | 14.7% | -3.2 pts | 3.5 pts |
 | global change: robust scoring | Direct model | 13.7% | -1.3 pts | 2.3 pts |
 | global change: robust scoring | IPS | 13.7% | -10.9 pts | 11.0 pts |
 | global change: robust scoring | Self-normalised IPS | 13.7% | -4.9 pts | 5.6 pts |
@@ -942,7 +942,7 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 | API | Typed REST/JSON; OpenAPI; idempotent job submission |
 | Engine | Python service (`trach/`), stateless workers on a job queue; HiGHS + OR-Tools; pinned versions; container per ruleset version |
 | Storage | Postgres with row-level tenant isolation; object storage for job artifacts (inputs hash, drafts, alternatives); append-only event log → analytics warehouse |
-| SLOs | Placement job for 2,000 students ≤ 2 min p95 (measured 139–156 s: **not yet met**. About a third of it is the coverage stage, which the greedy-start shortcut skips only when greedy already fills every bed, and at 2,000 it doesn't. Next steps: a repair heuristic to complete the greedy packing, or a single weighted objective instead of two stages); survey screen ≤ 2 s p95 on 3G; 99.5% availability during intake windows (they are seasonal and spiky: scale for August) |
+| SLOs | Placement job for 2,000 students ≤ 2 min p95 (measured 128–129 s: **just missed**. The solver uses its whole 120 s limit and stops at a certified gap of 0.1–0.3%, with every bed filled. A shorter limit would meet the target and cost a little friction); survey screen ≤ 2 s p95 on 3G; 99.5% availability during intake windows (they are seasonal and spiky: scale for August) |
 | Observability | Job metrics (stage timings, candidate counts, solver gap, unplaced by reason), survey funnel, override rates, alerting on solver gap > 1% or unknown-rate spikes |
 | Reproducibility | `draft = f(inputs_hash, ruleset_version, seed)`. Any historical draft can be regenerated bit-for-bit for audits and disputes |
 | Testing | Unit tests of every rule (one-sided conflict, firm limits, confirmed change, additive triples, Helly property, channel dedup, unknowns → review); integration tests (inventory, locks, odd rosters, manual mode, determinism); exhaustive-vs-shortlist regression; perf regression at 1k/2k |
@@ -1007,7 +1007,7 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 | Wardens don't trust or don't use drafts | Medium | Severe | Explanations, live validation, minimal-disruption reruns, approval control stays with them |
 | Single-college pilot is mistaken for proof | High | Medium | Power analysis in sales material; multi-college trial design |
 | Data breach / consent failure with minors | Low | Severe | DPDP compliance, parental consent flow, India residency, minimisation, pen-test |
-| Seasonal load spike at intake | High | Medium | Queue-based jobs, pre-scaled capacity; the 2,000-student job (139–156 s) misses the 2-minute target until the coverage stage is sped up (§14) |
+| Seasonal load spike at intake | High | Medium | Queue-based jobs, pre-scaled capacity; the 2,000-student job (128–129 s) just misses the 2-minute target (§14) |
 
 ---
 

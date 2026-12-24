@@ -6,16 +6,16 @@
     {
       "n": 1000,
       "seed": 1,
-      "pair_scoring": 1.53,
-      "candidates_r0": 2.46,
-      "solve_r0": 40.81,
-      "total": 44.79,
+      "pair_scoring": 1.09,
+      "candidates_r0": 1.83,
+      "solve_r0": 32.1,
+      "total": 35.02,
       "pairs": 24326,
       "triples": 20288,
       "solver_status": "Optimal",
       "gap_pct": 0.042,
       "stage_times": {
-        "single_stage": 40.42
+        "single_stage": 31.76
       },
       "beds": 999,
       "placed": 999,
@@ -33,16 +33,16 @@
     {
       "n": 1000,
       "seed": 2,
-      "pair_scoring": 1.41,
-      "candidates_r0": 2.23,
-      "solve_r0": 45.28,
-      "total": 48.91,
+      "pair_scoring": 1.24,
+      "candidates_r0": 1.93,
+      "solve_r0": 42.26,
+      "total": 45.43,
       "pairs": 24554,
       "triples": 20350,
       "solver_status": "Optimal",
       "gap_pct": 0.055,
       "stage_times": {
-        "single_stage": 44.99
+        "single_stage": 42.05
       },
       "beds": 999,
       "placed": 999,
@@ -60,16 +60,16 @@
     {
       "n": 2000,
       "seed": 1,
-      "pair_scoring": 5.11,
-      "candidates_r0": 4.45,
-      "solve_r0": 120.68,
-      "total": 130.24,
+      "pair_scoring": 4.72,
+      "candidates_r0": 3.81,
+      "solve_r0": 120.69,
+      "total": 129.22,
       "pairs": 50860,
       "triples": 42055,
       "solver_status": "Time limit reached",
       "gap_pct": 0.113,
       "stage_times": {
-        "single_stage": 120.19
+        "single_stage": 120.27
       },
       "beds": 1999,
       "placed": 1999,
@@ -87,28 +87,26 @@
     {
       "n": 2000,
       "seed": 2,
-      "pair_scoring": 4.99,
-      "candidates_r0": 4.88,
-      "solve_r0": 338.01,
-      "total": 347.89,
+      "pair_scoring": 4.42,
+      "candidates_r0": 2.73,
+      "solve_r0": 120.37,
+      "total": 127.52,
       "pairs": 50066,
       "triples": 41686,
       "solver_status": "Time limit reached",
-      "gap_pct": 0.115,
+      "gap_pct": 0.253,
       "stage_times": {
-        "single_stage_fallback": 120.16,
-        "coverage": 96.36,
-        "friction": 120.63
+        "single_stage": 120.12
       },
       "beds": 1999,
       "placed": 1999,
       "coverage": 0.9995,
-      "total_burden": 2925.0,
-      "mean": 1.4632315635681152,
+      "total_burden": 2930.5,
+      "mean": 1.4659830331802368,
       "p90": 3.0,
       "max": 6.0,
-      "share_zero": 0.21660830415207605,
-      "gini": 0.43,
+      "share_zero": 0.21560780390195097,
+      "gini": 0.428,
       "unplaced_reasons": {
         "room shortage: no complete room left": 1
       }
@@ -323,7 +321,7 @@
       "max": 8.0,
       "share_zero": 0.232,
       "gini": 0.472,
-      "solve_seconds": 27.3
+      "solve_seconds": 36.6
     },
     {
       "policy": "convex (gamma=0.125, default)",
@@ -335,7 +333,7 @@
       "max": 6.0,
       "share_zero": 0.171,
       "gini": 0.403,
-      "solve_seconds": 23.6
+      "solve_seconds": 31.8
     },
     {
       "policy": "strongly convex (gamma=0.5)",
@@ -347,7 +345,7 @@
       "max": 6.0,
       "share_zero": 0.143,
       "gini": 0.37,
-      "solve_seconds": 22.9
+      "solve_seconds": 26.1
     },
     {
       "policy": "minimax first, then total",
@@ -359,7 +357,7 @@
       "max": 5.0,
       "share_zero": 0.166,
       "gini": 0.394,
-      "solve_seconds": 90.2
+      "solve_seconds": 107.2
     }
   ],
   "robustness": {
@@ -424,24 +422,24 @@
     "epsilon": 0.02,
     "costs": [
       19405,
-      19405,
-      19002,
       19408,
-      19183
+      19405,
+      19407,
+      19408
     ],
     "room_overlap_with_optimum": [
+      0.952,
       0.934,
-      0.856,
-      0.86,
-      0.891
+      0.869,
+      0.86
     ],
-    "rooms_in_every_solution_pct": 76.9,
+    "rooms_in_every_solution_pct": 75.8,
     "placed": [
       999,
       999,
-      996,
       999,
-      997
+      999,
+      999
     ]
   },
   "power": {

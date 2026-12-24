@@ -251,21 +251,21 @@
   },
   "learning_data": {
     "deterministic optimum": {
-      "l1_error": 0.7169512976010641,
+      "l1_error": 0.716951297601064,
       "spearman": 0.363202886388646,
       "next_intake_disruption": 0.16681270298783693,
       "n_obs": 452.3333333333333
     },
     "random among near-optimal drafts (K=5, eps=2%)": {
-      "l1_error": 0.8231385674476623,
-      "spearman": 0.060874597374975505,
-      "next_intake_disruption": 0.15937558167278965,
-      "n_obs": 454.0
+      "l1_error": 0.8599175992012024,
+      "spearman": -0.011903968784388355,
+      "next_intake_disruption": 0.16326134511404633,
+      "n_obs": 454.3333333333333
     },
     "pool split: half engine, half random (the trial)": {
       "l1_error": 0.46779774999618534,
       "spearman": 0.6,
-      "next_intake_disruption": 0.1516138204858572,
+      "next_intake_disruption": 0.15161382048585717,
       "n_obs": 435.0
     },
     "pool split, two intakes pooled": {
