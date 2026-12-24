@@ -203,17 +203,17 @@ def test_edit_from_summary_reopens_item_and_reruns_sleep_check(base):
     s = drive_http(base, tok, s, neutral({"beh:late_activity": 1, "beh:early_alarm": 4}))
     fields = ok(base, f"/api/session/{tok}/summary")["fields"]
     f = next(x for x in fields if x["item_id"] == "beh:late_activity")
-    assert f["editable"] and "23:00" in f["text"]
+    assert f["editable"] and "11:30 pm" in f["text"]
     s = ok(base, f"/api/session/{tok}/edit", {"field_id": f["field_id"]})
     assert s["item"]["id"] == "beh:late_activity" and s["item"]["editing"]
     assert s["item"]["previous"] == 1
-    # lights off after 01:30 with an alarm before 05:00: the sleep check fires again
+    # lights off after 1:30 am with an alarm before 5 am: the sleep check fires again
     s = ok(base, f"/api/session/{tok}/answer", {"item_id": "beh:late_activity", "value": 4})
     assert s["item"]["kind"] == "confirm" and s["item"]["check"] == "sleep"
     assert s["item"]["options"][0] == {"value": "keep", "label": "Yes, that's right"}
     # behaviour now above the typical tolerance: the engine asks the promise question too
     s = ok(base, f"/api/session/{tok}/answer", {"item_id": s["item"]["id"], "value": "keep"})
-    # the earlier promise ("not reliably - I'd stay at 23:30") no longer fits: asked again,
+    # the earlier promise ("not reliably - I'd stay at 11:30 pm") no longer fits: asked again,
     # with options rebuilt for the new level and no stale pre-selection
     it = s["item"]
     assert it["id"] == "flex:late_activity" and it["editing"] and it["own_level"] == 4
@@ -221,7 +221,7 @@ def test_edit_from_summary_reopens_item_and_reruns_sleep_check(base):
     s = ok(base, f"/api/session/{tok}/answer", {"item_id": it["id"], "value": 4})
     assert s["done"]
     texts = [x["text"] for x in ok(base, f"/api/session/{tok}/summary")["fields"]]
-    assert any("after 01:30" in t for t in texts)
+    assert any("past 1:30 am" in t for t in texts)
     assert any("rather not change" in t for t in texts)
     conf = ok(base, f"/api/session/{tok}/submit", {})
     assert conf["responses"]["topics"]["late_activity"]["flex"] == 4
@@ -274,7 +274,7 @@ def test_firm_limit_budget_resolution_path(base):
     assert it["kind"] == "firm_resolve" and it["budget"] == FIRM_BUDGET == 3
     assert [o["value"] for o in it["options"]] == strict_keys
     assert it["prompt"].startswith("You've marked something as 'not OK for me' in 5 topics")
-    for bad, msg in (([*strict_keys[:4]], "up to 3"), (["food"], "listed"), (["guests", "guests"], "listed"),
+    for bad, msg in (([*strict_keys[:4]], "up to 3"), (["late_talk"], "listed"), (["guests", "guests"], "listed"),
                      ("guests", "Choose up to")):
         status, err = call(base, f"/api/session/{tok}/answer", {"item_id": "firm_resolve", "value": bad})
         assert status == 400 and msg in err["error"], (bad, err)
@@ -390,11 +390,11 @@ def test_validation_errors_return_400_with_human_message(base):
         assert status == 400 and msg in err["error"], (v, err)
     status, s = call(base, p, {"item_id": it["id"], "value": {"most": a, "least": b}})
     assert status == 200
-    # sociability has no "not sure" in the engine
-    while s["item"]["kind"] != "sociability":
+    # the interests have no "not sure": none picked is an answer of its own
+    while s["item"]["kind"] != "interests":
         s = ok(base, p, {"item_id": s["item"]["id"], "value": fn(s["item"])})
     assert s["item"]["not_sure"] is None
-    status, err = call(base, p, {"item_id": "sociability", "value": None})
+    status, err = call(base, p, {"item_id": "interests", "value": None})
     assert status == 400
 
 

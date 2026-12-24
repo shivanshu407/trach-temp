@@ -64,20 +64,20 @@
   },
   "scenarios": {
     "no_noise": {
-      "items_mean": 31.518,
-      "items_p90": 33.0,
-      "minutes_mean": 6.1799,
-      "minutes_p90": 6.416666666666667,
-      "taps_mean": 49.154,
-      "taps_p90": 52.0,
+      "items_mean": 29.472,
+      "items_p90": 31.0,
+      "minutes_mean": 5.940166666666666,
+      "minutes_p90": 6.183333333333334,
+      "taps_mean": 47.01,
+      "taps_p90": 50.0,
       "flex_any_rate": 1.0,
-      "flex_items_mean": 5.77,
-      "flex_topic_rate": 0.8242857142857143,
-      "tiebreak_mean": 0.714,
-      "sleep_prompt_rate": 0.002,
-      "own_vs_tol_prompt_rate": 0.052,
+      "flex_items_mean": 5.686,
+      "flex_topic_rate": 0.8122857142857143,
+      "tiebreak_mean": 0.73,
+      "sleep_prompt_rate": 0.0,
+      "own_vs_tol_prompt_rate": 0.08,
       "firm_resolve_rate": 0.0,
-      "not_sure_behaviour_rate": 0.03,
+      "not_sure_behaviour_rate": 0.03075,
       "flex_truly_flexible_asked": 1.0,
       "flex_exact_when_asked": 1.0,
       "per_topic": {
@@ -89,7 +89,7 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.77
+          "tier_exact": 0.724
         },
         "early_alarm": {
           "beh_exact": 1.0,
@@ -99,7 +99,7 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.772
+          "tier_exact": 0.752
         },
         "in_room_audio": {
           "beh_exact": 1.0,
@@ -109,7 +109,7 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.71
+          "tier_exact": 0.77
         },
         "guests": {
           "beh_exact": 1.0,
@@ -119,7 +119,7 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.756
+          "tier_exact": 0.72
         },
         "clutter": {
           "beh_exact": 1.0,
@@ -129,9 +129,9 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.754
+          "tier_exact": 0.72
         },
-        "food": {
+        "late_talk": {
           "beh_exact": 1.0,
           "beh_within1": 1.0,
           "pref_exact": 1.0,
@@ -139,7 +139,7 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.762
+          "tier_exact": 0.75
         },
         "borrowing": {
           "beh_exact": 1.0,
@@ -149,38 +149,38 @@
           "acc_exact": 1.0,
           "acc_within1": 1.0,
           "firm_agree": 1.0,
-          "tier_exact": 0.706
+          "tier_exact": 0.678
         },
         "fan_ac": {
           "beh_exact": 1.0,
           "beh_within1": 1.0,
           "pref_exact": 1.0,
           "pref_within1": 1.0,
-          "acc_exact": 0.994,
-          "acc_within1": 0.994,
+          "acc_exact": 0.996,
+          "acc_within1": 0.996,
           "firm_agree": 1.0,
-          "tier_exact": 0.746
+          "tier_exact": 0.728
         }
       },
-      "tier_exact_vs_truth": 0.747,
-      "tier_exact_vs_truth_intensity": 0.7471428571428571,
-      "tier_within1_vs_truth": 0.99725,
+      "tier_exact_vs_truth": 0.73025,
+      "tier_exact_vs_truth_intensity": 0.7305714285714285,
+      "tier_within1_vs_truth": 0.9975,
       "tier_exact_vs_oracle": 1.0,
-      "top_tier_recall_vs_truth": 0.6942496493688639,
-      "top_tier_precision_vs_truth": 0.9357277882797732,
+      "top_tier_recall_vs_truth": 0.68188302425107,
+      "top_tier_precision_vs_truth": 0.9096098953377736,
       "truth_tier_shares": {
-        "1": 0.35825,
-        "2": 0.28525,
-        "4": 0.3565
+        "1": 0.36775,
+        "2": 0.28175,
+        "4": 0.3505
       },
       "measured_tier_shares": {
-        "1": 0.3605,
+        "1": 0.36225,
         "2": 0.375,
-        "4": 0.2645
+        "4": 0.26275
       },
-      "firm_limits_mean_truth": 1.398,
-      "firm_limits_mean_measured": 1.398,
-      "seconds": 0.5338134330000344,
+      "firm_limits_mean_truth": 1.31,
+      "firm_limits_mean_measured": 1.31,
+      "seconds": 0.882362414000454,
       "final_tau": [
         0,
         0,
@@ -193,123 +193,639 @@
       ]
     },
     "realistic": {
-      "items_mean": 31.354,
-      "items_p90": 33.0,
-      "minutes_mean": 6.181799999999999,
-      "minutes_p90": 6.466666666666667,
-      "taps_mean": 49.254,
-      "taps_p90": 53.0,
-      "flex_any_rate": 1.0,
-      "flex_items_mean": 5.136,
-      "flex_topic_rate": 0.7337142857142858,
-      "tiebreak_mean": 1.208,
+      "items_mean": 29.256,
+      "items_p90": 31.0,
+      "minutes_mean": 5.931966666666666,
+      "minutes_p90": 6.233333333333333,
+      "taps_mean": 46.958,
+      "taps_p90": 50.0,
+      "flex_any_rate": 0.998,
+      "flex_items_mean": 5.042,
+      "flex_topic_rate": 0.7202857142857143,
+      "tiebreak_mean": 1.18,
       "sleep_prompt_rate": 0.0,
-      "own_vs_tol_prompt_rate": 0.052,
+      "own_vs_tol_prompt_rate": 0.082,
       "firm_resolve_rate": 0.0,
-      "not_sure_behaviour_rate": 0.064,
-      "flex_truly_flexible_asked": 0.8822605965463108,
-      "flex_exact_when_asked": 0.838006230529595,
+      "not_sure_behaviour_rate": 0.06325,
+      "flex_truly_flexible_asked": 0.8786707882534776,
+      "flex_exact_when_asked": 0.843316144387148,
       "per_topic": {
         "late_activity": {
-          "beh_exact": 0.7813163481953291,
-          "beh_within1": 0.9957537154989384,
-          "pref_exact": 0.88,
-          "pref_within1": 0.998,
-          "acc_exact": 0.98,
-          "acc_within1": 1.0,
-          "firm_agree": 0.996,
-          "tier_exact": 0.636
+          "beh_exact": 0.7547974413646056,
+          "beh_within1": 0.9957356076759062,
+          "pref_exact": 0.902,
+          "pref_within1": 0.988,
+          "acc_exact": 0.97,
+          "acc_within1": 0.99,
+          "firm_agree": 0.982,
+          "tier_exact": 0.622
         },
         "early_alarm": {
-          "beh_exact": 0.7804347826086957,
-          "beh_within1": 0.9956521739130435,
-          "pref_exact": 0.892,
+          "beh_exact": 0.7730192719486081,
+          "beh_within1": 0.9935760171306209,
+          "pref_exact": 0.906,
           "pref_within1": 0.992,
-          "acc_exact": 0.97,
-          "acc_within1": 1.0,
-          "firm_agree": 0.992,
-          "tier_exact": 0.702
+          "acc_exact": 0.974,
+          "acc_within1": 0.994,
+          "firm_agree": 0.99,
+          "tier_exact": 0.658
         },
         "in_room_audio": {
-          "beh_exact": 0.7610993657505285,
-          "beh_within1": 0.9957716701902748,
-          "pref_exact": 0.916,
+          "beh_exact": 0.7649572649572649,
+          "beh_within1": 0.9957264957264957,
+          "pref_exact": 0.894,
           "pref_within1": 0.998,
+          "acc_exact": 0.976,
+          "acc_within1": 0.996,
+          "firm_agree": 0.994,
+          "tier_exact": 0.684
+        },
+        "guests": {
+          "beh_exact": 0.7655913978494624,
+          "beh_within1": 0.989247311827957,
+          "pref_exact": 0.896,
+          "pref_within1": 0.996,
+          "acc_exact": 0.982,
+          "acc_within1": 0.998,
+          "firm_agree": 0.992,
+          "tier_exact": 0.616
+        },
+        "clutter": {
+          "beh_exact": 0.7590618336886994,
+          "beh_within1": 0.9936034115138592,
+          "pref_exact": 0.902,
+          "pref_within1": 0.994,
+          "acc_exact": 0.984,
+          "acc_within1": 0.998,
+          "firm_agree": 0.988,
+          "tier_exact": 0.58
+        },
+        "late_talk": {
+          "beh_exact": 0.7761194029850746,
+          "beh_within1": 0.9936034115138592,
+          "pref_exact": 0.878,
+          "pref_within1": 0.99,
           "acc_exact": 0.972,
           "acc_within1": 0.996,
           "firm_agree": 0.99,
-          "tier_exact": 0.612
-        },
-        "guests": {
-          "beh_exact": 0.7647058823529411,
-          "beh_within1": 0.9891067538126361,
-          "pref_exact": 0.898,
-          "pref_within1": 0.996,
-          "acc_exact": 0.972,
-          "acc_within1": 0.996,
-          "firm_agree": 0.984,
-          "tier_exact": 0.606
-        },
-        "clutter": {
-          "beh_exact": 0.7579617834394905,
-          "beh_within1": 0.9936305732484076,
-          "pref_exact": 0.888,
-          "pref_within1": 0.994,
-          "acc_exact": 0.976,
-          "acc_within1": 0.998,
-          "firm_agree": 0.994,
-          "tier_exact": 0.646
-        },
-        "food": {
-          "beh_exact": 0.7547568710359408,
-          "beh_within1": 0.9957716701902748,
-          "pref_exact": 0.91,
-          "pref_within1": 1.0,
-          "acc_exact": 0.97,
-          "acc_within1": 1.0,
-          "firm_agree": 0.982,
-          "tier_exact": 0.72
+          "tier_exact": 0.65
         },
         "borrowing": {
-          "beh_exact": 0.7718550106609808,
-          "beh_within1": 0.9872068230277186,
-          "pref_exact": 0.882,
+          "beh_exact": 0.7531645569620253,
+          "beh_within1": 0.9873417721518988,
+          "pref_exact": 0.904,
           "pref_within1": 0.998,
-          "acc_exact": 0.992,
+          "acc_exact": 0.986,
           "acc_within1": 1.0,
-          "firm_agree": 0.994,
-          "tier_exact": 0.598
+          "firm_agree": 0.996,
+          "tier_exact": 0.626
         },
         "fan_ac": {
-          "beh_exact": 0.9102564102564102,
+          "beh_exact": 0.9184549356223176,
           "beh_within1": 1.0,
           "pref_exact": 1.0,
           "pref_within1": 1.0,
-          "acc_exact": 0.972,
-          "acc_within1": 0.978,
+          "acc_exact": 0.966,
+          "acc_within1": 0.972,
           "firm_agree": 1.0,
-          "tier_exact": 0.64
+          "tier_exact": 0.622
         }
       },
-      "tier_exact_vs_truth": 0.645,
-      "tier_exact_vs_truth_intensity": 0.6457142857142857,
-      "tier_within1_vs_truth": 0.97575,
-      "tier_exact_vs_oracle": 0.72025,
-      "top_tier_recall_vs_truth": 0.64726507713885,
-      "top_tier_precision_vs_truth": 0.8765432098765432,
+      "tier_exact_vs_truth": 0.63225,
+      "tier_exact_vs_truth_intensity": 0.6337142857142857,
+      "tier_within1_vs_truth": 0.9755,
+      "tier_exact_vs_oracle": 0.7235,
+      "top_tier_recall_vs_truth": 0.6426533523537803,
+      "top_tier_precision_vs_truth": 0.8638542665388304,
       "truth_tier_shares": {
-        "1": 0.35825,
-        "2": 0.28525,
-        "4": 0.3565
+        "1": 0.36775,
+        "2": 0.28175,
+        "4": 0.3505
       },
       "measured_tier_shares": {
-        "1": 0.36175,
+        "1": 0.36425,
         "2": 0.375,
-        "4": 0.26325
+        "4": 0.26075
       },
-      "firm_limits_mean_truth": 1.398,
-      "firm_limits_mean_measured": 1.33,
-      "seconds": 0.5852782339999862,
+      "firm_limits_mean_truth": 1.31,
+      "firm_limits_mean_measured": 1.242,
+      "seconds": 1.2245145100005175,
+      "final_tau": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    },
+    "slips_only": {
+      "items_mean": 29.438,
+      "items_p90": 31.0,
+      "minutes_mean": 5.9352,
+      "minutes_p90": 6.183333333333334,
+      "taps_mean": 46.97,
+      "taps_p90": 50.0,
+      "flex_any_rate": 1.0,
+      "flex_items_mean": 5.62,
+      "flex_topic_rate": 0.8028571428571428,
+      "tiebreak_mean": 0.732,
+      "sleep_prompt_rate": 0.002,
+      "own_vs_tol_prompt_rate": 0.094,
+      "firm_resolve_rate": 0.0,
+      "not_sure_behaviour_rate": 0.03075,
+      "flex_truly_flexible_asked": 0.9837712519319938,
+      "flex_exact_when_asked": 0.9177935943060498,
+      "per_topic": {
+        "late_activity": {
+          "beh_exact": 0.9318181818181818,
+          "beh_within1": 1.0,
+          "pref_exact": 0.922,
+          "pref_within1": 1.0,
+          "acc_exact": 0.99,
+          "acc_within1": 1.0,
+          "firm_agree": 0.998,
+          "tier_exact": 0.724
+        },
+        "early_alarm": {
+          "beh_exact": 0.9051546391752577,
+          "beh_within1": 1.0,
+          "pref_exact": 0.924,
+          "pref_within1": 1.0,
+          "acc_exact": 0.984,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.752
+        },
+        "in_room_audio": {
+          "beh_exact": 0.9257731958762887,
+          "beh_within1": 1.0,
+          "pref_exact": 0.918,
+          "pref_within1": 1.0,
+          "acc_exact": 0.984,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.772
+        },
+        "guests": {
+          "beh_exact": 0.8916666666666667,
+          "beh_within1": 1.0,
+          "pref_exact": 0.916,
+          "pref_within1": 1.0,
+          "acc_exact": 0.982,
+          "acc_within1": 1.0,
+          "firm_agree": 0.996,
+          "tier_exact": 0.716
+        },
+        "clutter": {
+          "beh_exact": 0.9213250517598344,
+          "beh_within1": 1.0,
+          "pref_exact": 0.92,
+          "pref_within1": 1.0,
+          "acc_exact": 0.994,
+          "acc_within1": 1.0,
+          "firm_agree": 0.996,
+          "tier_exact": 0.714
+        },
+        "late_talk": {
+          "beh_exact": 0.9028925619834711,
+          "beh_within1": 1.0,
+          "pref_exact": 0.89,
+          "pref_within1": 1.0,
+          "acc_exact": 0.976,
+          "acc_within1": 1.0,
+          "firm_agree": 0.994,
+          "tier_exact": 0.748
+        },
+        "borrowing": {
+          "beh_exact": 0.9163265306122449,
+          "beh_within1": 1.0,
+          "pref_exact": 0.902,
+          "pref_within1": 1.0,
+          "acc_exact": 0.99,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.682
+        },
+        "fan_ac": {
+          "beh_exact": 0.9074074074074074,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 0.978,
+          "acc_within1": 0.986,
+          "firm_agree": 1.0,
+          "tier_exact": 0.726
+        }
+      },
+      "tier_exact_vs_truth": 0.72925,
+      "tier_exact_vs_truth_intensity": 0.7297142857142858,
+      "tier_within1_vs_truth": 0.9975,
+      "tier_exact_vs_oracle": 0.9965,
+      "top_tier_recall_vs_truth": 0.6790299572039943,
+      "top_tier_precision_vs_truth": 0.9092645654250239,
+      "truth_tier_shares": {
+        "1": 0.36775,
+        "2": 0.28175,
+        "4": 0.3505
+      },
+      "measured_tier_shares": {
+        "1": 0.36325,
+        "2": 0.375,
+        "4": 0.26175
+      },
+      "firm_limits_mean_truth": 1.31,
+      "firm_limits_mean_measured": 1.294,
+      "seconds": 1.2718175840000185,
+      "final_tau": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    },
+    "idealise_only": {
+      "items_mean": 28.988,
+      "items_p90": 31.0,
+      "minutes_mean": 5.867900000000001,
+      "minutes_p90": 6.183333333333334,
+      "taps_mean": 46.526,
+      "taps_p90": 49.0,
+      "flex_any_rate": 0.998,
+      "flex_items_mean": 5.222,
+      "flex_topic_rate": 0.746,
+      "tiebreak_mean": 0.73,
+      "sleep_prompt_rate": 0.0,
+      "own_vs_tol_prompt_rate": 0.064,
+      "firm_resolve_rate": 0.0,
+      "not_sure_behaviour_rate": 0.03075,
+      "flex_truly_flexible_asked": 0.9204018547140649,
+      "flex_exact_when_asked": 0.9253159708923784,
+      "per_topic": {
+        "late_activity": {
+          "beh_exact": 0.8388429752066116,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.724
+        },
+        "early_alarm": {
+          "beh_exact": 0.8577319587628865,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.752
+        },
+        "in_room_audio": {
+          "beh_exact": 0.8391752577319588,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.77
+        },
+        "guests": {
+          "beh_exact": 0.825,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.72
+        },
+        "clutter": {
+          "beh_exact": 0.7991718426501035,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.72
+        },
+        "late_talk": {
+          "beh_exact": 0.8099173553719008,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.75
+        },
+        "borrowing": {
+          "beh_exact": 0.8122448979591836,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.678
+        },
+        "fan_ac": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 0.996,
+          "acc_within1": 0.996,
+          "firm_agree": 1.0,
+          "tier_exact": 0.728
+        }
+      },
+      "tier_exact_vs_truth": 0.73025,
+      "tier_exact_vs_truth_intensity": 0.7305714285714285,
+      "tier_within1_vs_truth": 0.9975,
+      "tier_exact_vs_oracle": 1.0,
+      "top_tier_recall_vs_truth": 0.68188302425107,
+      "top_tier_precision_vs_truth": 0.9096098953377736,
+      "truth_tier_shares": {
+        "1": 0.36775,
+        "2": 0.28175,
+        "4": 0.3505
+      },
+      "measured_tier_shares": {
+        "1": 0.36225,
+        "2": 0.375,
+        "4": 0.26275
+      },
+      "firm_limits_mean_truth": 1.31,
+      "firm_limits_mean_measured": 1.31,
+      "seconds": 1.1320033349984442,
+      "final_tau": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    },
+    "bws_noise_only": {
+      "items_mean": 29.91,
+      "items_p90": 32.0,
+      "minutes_mean": 6.0277666666666665,
+      "minutes_p90": 6.383333333333334,
+      "taps_mean": 47.886,
+      "taps_p90": 51.0,
+      "flex_any_rate": 1.0,
+      "flex_items_mean": 5.686,
+      "flex_topic_rate": 0.8122857142857143,
+      "tiebreak_mean": 1.168,
+      "sleep_prompt_rate": 0.0,
+      "own_vs_tol_prompt_rate": 0.08,
+      "firm_resolve_rate": 0.0,
+      "not_sure_behaviour_rate": 0.03075,
+      "flex_truly_flexible_asked": 1.0,
+      "flex_exact_when_asked": 1.0,
+      "per_topic": {
+        "late_activity": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.642
+        },
+        "early_alarm": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.64
+        },
+        "in_room_audio": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.696
+        },
+        "guests": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.63
+        },
+        "clutter": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.61
+        },
+        "late_talk": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.682
+        },
+        "borrowing": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.622
+        },
+        "fan_ac": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 0.996,
+          "acc_within1": 0.996,
+          "firm_agree": 1.0,
+          "tier_exact": 0.612
+        }
+      },
+      "tier_exact_vs_truth": 0.64175,
+      "tier_exact_vs_truth_intensity": 0.646,
+      "tier_within1_vs_truth": 0.981,
+      "tier_exact_vs_oracle": 0.7345,
+      "top_tier_recall_vs_truth": 0.6526390870185449,
+      "top_tier_precision_vs_truth": 0.8705994291151284,
+      "truth_tier_shares": {
+        "1": 0.36775,
+        "2": 0.28175,
+        "4": 0.3505
+      },
+      "measured_tier_shares": {
+        "1": 0.36225,
+        "2": 0.375,
+        "4": 0.26275
+      },
+      "firm_limits_mean_truth": 1.31,
+      "firm_limits_mean_measured": 1.31,
+      "seconds": 1.2716414980004629,
+      "final_tau": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    },
+    "flex_always": {
+      "items_mean": 29.472,
+      "items_p90": 31.0,
+      "minutes_mean": 5.940166666666666,
+      "minutes_p90": 6.183333333333334,
+      "taps_mean": 47.01,
+      "taps_p90": 50.0,
+      "flex_any_rate": 1.0,
+      "flex_items_mean": 5.686,
+      "flex_topic_rate": 0.8122857142857143,
+      "tiebreak_mean": 0.73,
+      "sleep_prompt_rate": 0.0,
+      "own_vs_tol_prompt_rate": 0.08,
+      "firm_resolve_rate": 0.0,
+      "not_sure_behaviour_rate": 0.03075,
+      "flex_truly_flexible_asked": 1.0,
+      "flex_exact_when_asked": 1.0,
+      "per_topic": {
+        "late_activity": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.724
+        },
+        "early_alarm": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.752
+        },
+        "in_room_audio": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.77
+        },
+        "guests": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.72
+        },
+        "clutter": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.72
+        },
+        "late_talk": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.75
+        },
+        "borrowing": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 1.0,
+          "acc_within1": 1.0,
+          "firm_agree": 1.0,
+          "tier_exact": 0.678
+        },
+        "fan_ac": {
+          "beh_exact": 1.0,
+          "beh_within1": 1.0,
+          "pref_exact": 1.0,
+          "pref_within1": 1.0,
+          "acc_exact": 0.996,
+          "acc_within1": 0.996,
+          "firm_agree": 1.0,
+          "tier_exact": 0.728
+        }
+      },
+      "tier_exact_vs_truth": 0.73025,
+      "tier_exact_vs_truth_intensity": 0.7305714285714285,
+      "tier_within1_vs_truth": 0.9975,
+      "tier_exact_vs_oracle": 1.0,
+      "top_tier_recall_vs_truth": 0.68188302425107,
+      "top_tier_precision_vs_truth": 0.9096098953377736,
+      "truth_tier_shares": {
+        "1": 0.36775,
+        "2": 0.28175,
+        "4": 0.3505
+      },
+      "measured_tier_shares": {
+        "1": 0.36225,
+        "2": 0.375,
+        "4": 0.26275
+      },
+      "firm_limits_mean_truth": 1.31,
+      "firm_limits_mean_measured": 1.31,
+      "seconds": 0.8502596539983642,
       "final_tau": [
         0,
         0,
@@ -338,6 +854,38 @@
       "bws_scale": 1.0,
       "importance_jitter": 0.3,
       "fix_rate": 0.7
+    },
+    "slips_only": {
+      "idealise": 0.0,
+      "error": 0.1,
+      "not_sure": 0.0,
+      "bws_scale": 0.0,
+      "importance_jitter": 0.3,
+      "fix_rate": 0.7
+    },
+    "idealise_only": {
+      "idealise": 0.2,
+      "error": 0.0,
+      "not_sure": 0.0,
+      "bws_scale": 0.0,
+      "importance_jitter": 0.3,
+      "fix_rate": 0.7
+    },
+    "bws_noise_only": {
+      "idealise": 0.0,
+      "error": 0.0,
+      "not_sure": 0.0,
+      "bws_scale": 1.0,
+      "importance_jitter": 0.3,
+      "fix_rate": 0.7
+    },
+    "flex_always": {
+      "idealise": 0.0,
+      "error": 0.0,
+      "not_sure": 0.0,
+      "bws_scale": 0.0,
+      "importance_jitter": 0.3,
+      "fix_rate": 0.7
     }
   },
   "matching": {
@@ -345,23 +893,51 @@
       "placed": 500,
       "rooms": 229,
       "rooms_breaking_a_true_firm_limit": 0,
-      "true_mean_burden": 1.847000002861023,
-      "true_p90_burden": 4.0
+      "true_mean_burden": 1.7000000476837158,
+      "true_p90_burden": 3.549999952316284
     },
     "no_noise": {
       "placed": 500,
       "rooms": 229,
       "rooms_breaking_a_true_firm_limit": 0,
-      "true_mean_burden": 2.052999973297119,
+      "true_mean_burden": 1.8200000524520874,
       "true_p90_burden": 4.0
     },
     "realistic": {
       "placed": 500,
       "rooms": 229,
-      "rooms_breaking_a_true_firm_limit": 36,
-      "true_mean_burden": 3.1353919506073,
+      "rooms_breaking_a_true_firm_limit": 42,
+      "true_mean_burden": 2.779268264770508,
       "true_p90_burden": 6.0
+    },
+    "slips_only": {
+      "placed": 500,
+      "rooms": 229,
+      "rooms_breaking_a_true_firm_limit": 13,
+      "true_mean_burden": 2.3429486751556396,
+      "true_p90_burden": 5.0
+    },
+    "idealise_only": {
+      "placed": 500,
+      "rooms": 229,
+      "rooms_breaking_a_true_firm_limit": 27,
+      "true_mean_burden": 2.244966506958008,
+      "true_p90_burden": 5.0
+    },
+    "bws_noise_only": {
+      "placed": 500,
+      "rooms": 229,
+      "rooms_breaking_a_true_firm_limit": 0,
+      "true_mean_burden": 1.944000005722046,
+      "true_p90_burden": 4.0
+    },
+    "flex_always": {
+      "placed": 500,
+      "rooms": 229,
+      "rooms_breaking_a_true_firm_limit": 0,
+      "true_mean_burden": 1.8200000524520874,
+      "true_p90_burden": 4.0
     }
   },
-  "markdown": "| Metric | no_noise | realistic |\n|---|---|---|\n| Items per student, mean / p90 | 31.5 / 33 | 31.4 / 33 |\n| Estimated minutes, mean / p90 | 6.2 / 6.4 | 6.2 / 6.5 |\n| Taps, mean / p90 | 49.2 / 52 | 49.3 / 53 |\n| Students asked any flexibility item | 100% | 100% |\n| Flexibility items per student | 5.77 | 5.14 |\n| Truly flexible topics that were asked | 100% | 88% |\n| Flex floor exact when asked | 100% | 84% |\n| BWS tie-break screens per student | 0.71 | 1.21 |\n| Sleep-check prompt shown | 0.2% | 0.0% |\n| Own-vs-tolerance prompt shown | 5.2% | 5.2% |\n| Firm-limit resolution shown | 0.0% | 0.0% |\n| Firm limits per student (truth -> measured) | 1.40 -> 1.40 | 1.40 -> 1.33 |\n| Tier agreement vs synthetic truth (all / intensity) | 75% / 75% | 64% / 65% |\n| Tier agreement within one tier | 100% | 98% |\n| Tier agreement vs oracle (BWS measurement only) | 100% | 72% |\n| Top-tier recall / precision vs truth | 69% / 94% | 65% / 88% |\n\nPer-topic recovery, exact / within one level (no_noise vs realistic):\n\n| Topic | behaviour | pref | acc | firm limit agrees | tier exact |\n|---|---|---|---|---|---|\n| late_activity | 100%/100% vs 78%/100% | 100%/100% vs 88%/100% | 100%/100% vs 98%/100% | 100% vs 100% | 77% vs 64% |\n| early_alarm | 100%/100% vs 78%/100% | 100%/100% vs 89%/99% | 100%/100% vs 97%/100% | 100% vs 99% | 77% vs 70% |\n| in_room_audio | 100%/100% vs 76%/100% | 100%/100% vs 92%/100% | 100%/100% vs 97%/100% | 100% vs 99% | 71% vs 61% |\n| guests | 100%/100% vs 76%/99% | 100%/100% vs 90%/100% | 100%/100% vs 97%/100% | 100% vs 98% | 76% vs 61% |\n| clutter | 100%/100% vs 76%/99% | 100%/100% vs 89%/99% | 100%/100% vs 98%/100% | 100% vs 99% | 75% vs 65% |\n| food | 100%/100% vs 75%/100% | 100%/100% vs 91%/100% | 100%/100% vs 97%/100% | 100% vs 98% | 76% vs 72% |\n| borrowing | 100%/100% vs 77%/99% | 100%/100% vs 88%/100% | 100%/100% vs 99%/100% | 100% vs 99% | 71% vs 60% |\n| fan_ac | 100%/100% vs 91%/100% | 100%/100% vs 100%/100% | 99%/99% vs 97%/98% | 100% vs 100% | 75% vs 64% |\n\nMatching on measured answers, rooms scored with the true answers:\n\n| Scenario | placed | rooms breaking a true firm limit | true mean burden | true p90 burden |\n|---|---|---|---|---|\n| placed on true answers | 500 | 0 / 229 | 1.85 | 4.00 |\n| placed on no_noise answers | 500 | 0 / 229 | 2.05 | 4.00 |\n| placed on realistic answers | 500 | 36 / 229 | 3.14 | 6.00 |"
+  "markdown": "| Metric | no_noise | realistic | slips_only | idealise_only | bws_noise_only | flex_always |\n|---|---|---|---|---|---|---|\n| Items per student, mean / p90 | 29.5 / 31 | 29.3 / 31 | 29.4 / 31 | 29.0 / 31 | 29.9 / 32 | 29.5 / 31 |\n| Estimated minutes, mean / p90 | 5.9 / 6.2 | 5.9 / 6.2 | 5.9 / 6.2 | 5.9 / 6.2 | 6.0 / 6.4 | 5.9 / 6.2 |\n| Taps, mean / p90 | 47.0 / 50 | 47.0 / 50 | 47.0 / 50 | 46.5 / 49 | 47.9 / 51 | 47.0 / 50 |\n| Students asked any flexibility item | 100% | 100% | 100% | 100% | 100% | 100% |\n| Flexibility items per student | 5.69 | 5.04 | 5.62 | 5.22 | 5.69 | 5.69 |\n| Truly flexible topics that were asked | 100% | 88% | 98% | 92% | 100% | 100% |\n| Flex floor exact when asked | 100% | 84% | 92% | 93% | 100% | 100% |\n| BWS tie-break screens per student | 0.73 | 1.18 | 0.73 | 0.73 | 1.17 | 0.73 |\n| Sleep-check prompt shown | 0.0% | 0.0% | 0.2% | 0.0% | 0.0% | 0.0% |\n| Own-vs-tolerance prompt shown | 8.0% | 8.2% | 9.4% | 6.4% | 8.0% | 8.0% |\n| Firm-limit resolution shown | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |\n| Firm limits per student (truth -> measured) | 1.31 -> 1.31 | 1.31 -> 1.24 | 1.31 -> 1.29 | 1.31 -> 1.31 | 1.31 -> 1.31 | 1.31 -> 1.31 |\n| Tier agreement vs synthetic truth (all / intensity) | 73% / 73% | 63% / 63% | 73% / 73% | 73% / 73% | 64% / 65% | 73% / 73% |\n| Tier agreement within one tier | 100% | 98% | 100% | 100% | 98% | 100% |\n| Tier agreement vs oracle (BWS measurement only) | 100% | 72% | 100% | 100% | 73% | 100% |\n| Top-tier recall / precision vs truth | 68% / 91% | 64% / 86% | 68% / 91% | 68% / 91% | 65% / 87% | 68% / 91% |\n\nPer-topic recovery, exact / within one level (no_noise vs realistic):\n\n| Topic | behaviour | pref | acc | firm limit agrees | tier exact |\n|---|---|---|---|---|---|\n| late_activity | 100%/100% vs 75%/100% | 100%/100% vs 90%/99% | 100%/100% vs 97%/99% | 100% vs 98% | 72% vs 62% |\n| early_alarm | 100%/100% vs 77%/99% | 100%/100% vs 91%/99% | 100%/100% vs 97%/99% | 100% vs 99% | 75% vs 66% |\n| in_room_audio | 100%/100% vs 76%/100% | 100%/100% vs 89%/100% | 100%/100% vs 98%/100% | 100% vs 99% | 77% vs 68% |\n| guests | 100%/100% vs 77%/99% | 100%/100% vs 90%/100% | 100%/100% vs 98%/100% | 100% vs 99% | 72% vs 62% |\n| clutter | 100%/100% vs 76%/99% | 100%/100% vs 90%/99% | 100%/100% vs 98%/100% | 100% vs 99% | 72% vs 58% |\n| late_talk | 100%/100% vs 78%/99% | 100%/100% vs 88%/99% | 100%/100% vs 97%/100% | 100% vs 99% | 75% vs 65% |\n| borrowing | 100%/100% vs 75%/99% | 100%/100% vs 90%/100% | 100%/100% vs 99%/100% | 100% vs 100% | 68% vs 63% |\n| fan_ac | 100%/100% vs 92%/100% | 100%/100% vs 100%/100% | 100%/100% vs 97%/97% | 100% vs 100% | 73% vs 62% |\n\nMatching on measured answers, rooms scored with the true answers:\n\n| Scenario | placed | rooms breaking a true firm limit | true mean burden | true p90 burden |\n|---|---|---|---|---|\n| placed on true answers | 500 | 0 / 229 | 1.70 | 3.55 |\n| placed on no_noise answers | 500 | 0 / 229 | 1.82 | 4.00 |\n| placed on realistic answers | 500 | 42 / 229 | 2.78 | 6.00 |\n| placed on slips_only answers | 500 | 13 / 229 | 2.34 | 5.00 |\n| placed on idealise_only answers | 500 | 27 / 229 | 2.24 | 5.00 |\n| placed on bws_noise_only answers | 500 | 0 / 229 | 1.94 | 4.00 |\n| placed on flex_always answers | 500 | 0 / 229 | 1.82 | 4.00 |"
 }

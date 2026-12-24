@@ -4,7 +4,8 @@
   * A roommate sees first names, the interests both picked, and the house rules. Never answers,
     traits, or whose habit led to a rule.
   * Staff see rooms, house rules, topics to talk about and a room-level comfort word. Never a
-    student's answers, burden, traits, report, or whose limit blocks a move.
+    student's answers, burden, traits, report, or whose limit blocks a move. No line staff read
+    may depend on personality at all: in a room of two, "you're alike" describes both.
 """
 from __future__ import annotations
 
@@ -25,10 +26,37 @@ STARTERS = {
     "in_room_audio": "When are speakers okay, and when is it earphones?",
     "guests": "How do we give each other a heads-up before friends come over?",
     "clutter": "Which surfaces are shared, and when do we clear them?",
-    "food": "What's okay to keep in the room, and where does it live?",
+    "late_talk": "When a call comes late, where do you take it?",
     "borrowing": "What can we use without asking?",
     "fan_ac": "What setting do we start the night on?",
 }
+
+# The same list for every room, so it says nothing about who is in it.
+FIRST_NIGHT = (
+    "Whose bed is okay to sit on?",
+    "One alarm or a few snoozes?",
+    "When someone calls home, does the other step out, or is earphones enough?",
+    "Who sweeps, and on which day?",
+    "Who has the key when one of you is out?",
+    "Shared things like soap or a kettle, if allowed: split the cost or keep separate?",
+    "What changes in exam week?",
+    "If something bothers one of us, how do we say it?",
+)
+# Asked of the room at the check-in, never of a person in it.
+ASKS = (
+    {"key": "listen", "question": "Do you two listen to each other?", "options": ["Mostly", "Sometimes", "Not much"]},
+    {"key": "smells", "question": "Smells in the room", "options": ["No problem", "Now and then", "Often"]},
+)
+RAISED = {"listen": "Talking things over isn't working yet", "smells": "Smells in the room came up"}    # for a last option
+
+
+def asks(beds: int) -> list[dict]:
+    return [a | {"question": a["question"].replace("you two", "you all" if beds > 2 else "you two")} for a in ASKS]
+
+
+def office_note(contact: str) -> str:
+    return (f"Need something a survey can't sort out, like a stricter food rule or a room without smoke? Tell {contact}. "
+            "You don't have to say why. They'll know you asked, but not what you answered here.")
 
 
 def first_name(name: str) -> str:
@@ -88,24 +116,11 @@ def comfort(max_burden: float | None) -> dict:
 
 
 def why_lines(scorer: Scorer, group: tuple[int, ...]) -> list[dict]:
-    """Room-level reasons for staff, in words. Says how the room fits, never who is what."""
-    idx = np.array([group])
-    gs = scorer.score(idx)
+    """Why staff can expect the room to work, in words. Daily habits only, as one count. A line on
+    closeness, planning or speaking up would say something about both people named beside it."""
+    gs = scorer.score(np.array([group]))
     calm = int(sum(not (gs.change[0, :, t].any() or gs.tol[0, :, t].any()) for t in range(T)))
-    out = [{"label": "Daily habits", "text": f"{calm} of {T} topics need no compromise"}]
-    if scorer.c.traits is None or not scorer.c.traits[list(group)].any(axis=1).all():
-        return out + [{"label": "Personality", "text": "Not enough answers to say"}]
-    p = scorer.chemistry(idx)
-    grade = lambda v, a, b, c_: a if v < 0.06 else b if v < 0.25 else c_  # noqa: E731
-    out.append({"label": "Closeness", "text": grade(float(p.close[0]), "Same idea of how close to be",
-                                                    "Similar idea of how close to be", "Different ideas of how close to be")})
-    out.append({"label": "Making plans", "text": grade(float(p.steer[0]), "A natural lead-and-follow balance",
-                                                       "Reasonably balanced", "Decisions may need care")})
-    out.append({"label": "Speaking up", "text": "Someone will raise issues early" if p.voice[0] < 0.1 else
-                "Small issues may go unsaid, so check in early"})
-    n = len(shared_interests(scorer.c.interests, group, scorer._bits))
-    out.append({"label": "In common", "text": f"{n} shared interest{'s' * (n != 1)}" if n else "No shared interests picked"})
-    return out
+    return [{"label": "Daily habits", "text": f"{calm} of {T} topics need no compromise"}]
 
 
 _TOPIC = re.compile("|".join(re.escape(t.label) for t in TOPICS))
@@ -129,6 +144,7 @@ def neutral_reasons(reasons: list[str], safe: dict[str, str]) -> list[str]:
             for a, b in safe.items():
                 r = r.replace(a, b)
             out.append(r[0].upper() + r[1:])
-    if clash:
+    # Two people already together have no new room, so nothing is said about whether they could share one.
+    if clash and not any("already in the same room" in r for r in reasons):
         out.insert(0, "No set of house rules would work for everyone in the new room")
     return out

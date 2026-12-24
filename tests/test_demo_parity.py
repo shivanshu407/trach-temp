@@ -63,7 +63,7 @@ def _random_deck(rng) -> dict:
             continue
         cards[c.id] = spot if kind == 2 and rng.random() < .9 else int(rng.integers(4))
     quests = [[str(x) for x in rng.choice(TYPES, int(rng.integers(0, 3)) if kind == 1 else 2, replace=False)]
-              for _ in range(int(rng.integers(0, 5)) if kind == 1 else len(QUESTS))]
+              for _ in range(int(rng.integers(0, len(QUESTS) + 1)) if kind == 1 else len(QUESTS))]
     low = 200 if kind == 3 else 1500
     ms = [int(x) for x in rng.integers(low, low + 1400, int(rng.integers(0, len(CARDS) + 1)) if kind == 4 else len(CARDS))]
     return {"cards": cards, "quests": quests, "ms": ms, "behaviour": [int(rng.integers(-1, n)) for n in N_LEVELS]}
@@ -132,6 +132,17 @@ def test_demo_console_answers_like_the_service():
         assert got == _plain(svc.check_edit(one, e)), e
         allowed += got["allowed"]
     assert 0 < allowed < len(edits)
+
+
+@needs_node
+def test_demo_says_the_same_fixed_texts_as_the_service():
+    js = subprocess.run([NODE, "-e", "global.window=global;const p=require('path'),fs=require('fs'),vm=require('vm');"
+                         "for(const f of process.argv.slice(1))vm.runInThisContext(fs.readFileSync(f,'utf8'));"
+                         "const R=TR.rooms;console.log(JSON.stringify([R.FIRST_NIGHT,R.ASKS,R.RAISED,R.officeNote('Block A')]))",
+                         *(str(DEMO.parents[1] / f) for f in ("app/shared/survey-data.js", "roomverse/js/game.js", "app/demo/persona-data.js",
+                                                              "app/demo/persona.js"))], capture_output=True, text=True, encoding="utf-8")
+    assert js.returncode == 0, js.stderr
+    assert json.loads(js.stdout) == _plain([pages.FIRST_NIGHT, pages.ASKS, pages.RAISED, pages.office_note("Block A")])
 
 
 @needs_node
@@ -217,7 +228,7 @@ def test_demo_visitor_gets_the_best_fictional_roommate_the_engine_finds():
     pool = [(f"#{i}", unpack(p[1])) for i, p in enumerate(friends["pool"])]
     placed = 0
     for sv, js in zip(surveys, _node({"friends": friends, "surveys": surveys}), strict=True):
-        r = responses_dict(replay(20270715, sv["answers"]).responses())
+        r = responses_dict(replay(20270715, sv["answers"]).responses(), score_deck(sv["cards"], sv["quests"], sv["ms"]))
         deck = score_deck(sv["cards"], sv["quests"], sv["ms"])
         assert js["report"] == _plain(build_report(deck, r["behaviour"]))
         me = len(pool)
@@ -262,5 +273,5 @@ def test_demo_build_is_self_contained(tmp_path):
         html = (tmp_path / name).read_text(encoding="utf-8")
         for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
             assert not ref.startswith(("/", "http", "data:")), ref
-            assert (tmp_path / ref.split("#")[0]).is_file(), ref
+            assert ref.startswith("#") or (tmp_path / ref.split("#")[0]).is_file(), ref
     assert date.fromisoformat(json.loads((tmp_path / "college.json").read_text(encoding="utf-8"))["recorded"]) <= date.today() + timedelta(days=1)

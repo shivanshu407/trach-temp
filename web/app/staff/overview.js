@@ -57,7 +57,7 @@
   O.views.overview = function (box) {
     var set = O.ov.settings, list = O.ov.hostels;
     var survey = { setup: "The survey isn't open yet.", open: 'Survey open, closes ' + TR.day(set.closes) + '.', closed: 'Survey closed.' }[set.stage];
-    TR.add(box, [O.head('Overview', false, h('p', { class: 'dates' }, survey + ' Rooms out ' + TR.day(set.rooms_out) + '. Move-in ' + TR.day(set.move_in) + '. ', O.link('Change', 'settings'))),
+    TR.add(box, [O.head('Overview', false, h('p', { class: 'dates' }, survey + ' Rooms out ' + TR.day(set.rooms_out) + (O.today() > set.move_in ? '. Move-in was ' : '. Move-in ') + TR.day(set.move_in) + '. ', O.link('Change', 'settings'))),
       O.ov.open_help > 0 && h('p', { class: 'strip' }, h('b', {}, O.count(O.ov.open_help, 'student message')), ' waiting for a reply. ', helpLink()),
       list.length ? list.map(function (x) { return hostel(x, set); }) :
         O.empty('Start with your student list', 'Import roll numbers and names. Each student gets a private survey link, and each hostel in the list appears here.',

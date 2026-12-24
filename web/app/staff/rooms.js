@@ -1,16 +1,38 @@
-/* Rooms: describe each floor once, or bring a list. Saving always replaces the hostel's room list. */
+/* Rooms: the corridor as it stands, then describe each floor once or bring a list. Saving replaces the whole list. */
 (function () {
   'use strict';
   var h = TR.h, O = TR.office;
 
-  O.views.rooms = function (box) {
+  /** Rooms that share everything but their last two digits sit on one floor: G-101 to G-120. */
+  function corridor(rooms) {
+    var floors = [], by = {};
+    rooms.forEach(function (r) {
+      var m = /^(.*?)(\d+)$/.exec(r.room), key = m ? m[1].toLowerCase() + '|' + Math.floor(+m[2] / 100) : '';
+      if (!by[key]) floors.push(by[key] = { rooms: [], beds: 0, named: !m });
+      by[key].rooms.push(r); by[key].beds += r.beds;
+    });
+    return floors.map(function (f) {
+      var a = f.rooms[0].room, z = f.rooms[f.rooms.length - 1].room, threes = f.rooms.filter(function (r) { return r.beds === 3; }).length;
+      return h('details', { class: 'corridor' }, h('summary', {},
+        h('b', {}, f.named ? 'Other rooms' : a === z ? a : a + ' to ' + z),
+        h('span', { class: 'n' }, O.count(f.rooms.length, 'room') + ', ' + O.count(f.beds, 'bed') + (threes && threes < f.rooms.length ? ' (' + threes + ' with 3)' : '')),
+        h('span', { class: 'doors', 'aria-hidden': 'true' }, f.rooms.slice(0, 100).map(function (r) { return h('i', { class: r.beds === 3 ? 'three-in' : '' }); }))),
+        h('ul', { class: 'numbers' }, f.rooms.map(function (r) { return h('li', {}, O.plate(r.room), r.beds === 3 && h('span', { class: 'n' }, '3 beds')); })));
+    });
+  }
+
+  O.views.rooms = function (box, alive) {
     var x = O.here();
     if (!x) { TR.add(box, [O.head('Rooms'), O.empty('Import students first', 'Hostels come from your student list. Once it is in, add their rooms here.', O.link('Import students', 'students', 'btn', null, function () { O.wish = { add: true }; }))]); return; }
     var spare = x.beds - x.students;
     TR.add(box, [O.head('Rooms', true), h('div', { class: 'tally' },
       h('p', {}, h('b', {}, O.n(x.rooms)), x.rooms === 1 ? ' room' : ' rooms'), h('p', {}, h('b', {}, O.n(x.beds)), ' beds'), h('p', {}, h('b', {}, O.n(x.students)), ' students'),
       h('p', { class: spare < 0 ? 'short' : 'fine' }, spare < 0 ? O.count(-spare, 'bed') + ' short' : spare ? O.count(spare, 'bed') + ' spare' : 'Exactly enough beds'))]);
-    if (x.published_at) { TR.add(box, h('p', { class: 'note' }, 'Rooms here were published on ' + TR.day(x.published_at) + ", so this list is frozen.")); return; }
+    var now = h('section', { class: 'now-list' });
+    /** Fetched before the page shows, so nothing jumps. */
+    var ready = x.rooms ? O.get('rooms', { hostel: x.id }).then(function (r) { if (alive()) TR.fill(now, corridor(r.rooms)); }) : null;
+    TR.add(box, now);
+    if (x.published_at) { TR.add(box, h('p', { class: 'note' }, 'Rooms here were published on ' + TR.day(x.published_at) + ', so this list is frozen.')); return ready; }
 
     var saved = function (r) { O.toast('Saved ' + O.count(r.rooms, 'room') + ' with ' + O.count(r.beds, 'bed') + '.'); return O.load().then(function () { O.go(); }); };
     /** Replacing a list that exists is asked about first. */
@@ -67,7 +89,7 @@
       if (t.bad) { make.problem([t.bad]); return null; }
       if (t.rows.length === 1) return save('rooms/make', { hostel: x.id, prefix: r.prefix.value.trim(), first: +r.first.value, count: +r.count.value, beds: +r.beds.value }, what);
       return save('rooms/import', { hostel: x.id, text: 'room,beds\n' + t.rooms.map(function (q) { return q.join(','); }).join('\n') }, what);
-    }, [h('h2', {}, 'Number the rooms'), h('p', { class: 'hint' }, 'One row for each run of numbers. For 101 to 120 and 201 to 220, add two rows.'), floors,
+    }, [!x.rooms && h('h2', {}, 'Number the rooms'), h('p', { class: 'hint' }, 'One row for each run of numbers. For 101 to 120 and 201 to 220, add two rows.'), floors,
       h('button', { type: 'button', class: 'link more', onclick: function () {
         var last = floors.lastChild.row, next = (Math.floor((+last.first.value || 0) / 100) + 1) * 100 + 1, f = floor(last.prefix.value, next, +last.count.value || 20);
         while (next <= +last.first.value + (+last.count.value || 0) - 1) next += 100;
@@ -82,9 +104,12 @@
       if (!text.value.trim()) { bring.problem(['Choose a file or paste your list first.']); return null; }
       return save('rooms/import', { hostel: x.id, text: text.value }, 'the rooms in your list');
     }, [h('p', { class: 'hint' }, 'The first row names the columns: room, and beds if they differ. Rooms without a number of beds get 2.'),
-      O.field('Choose a CSV file', O.fileInput(text, function (m) { bring.problem([m]); })), O.field('Or paste from your spreadsheet', text)], O.submit('Save this list', 'btn teal'));
+      O.field('Choose a CSV file', O.fileInput(text, function (m) { bring.problem([m]); })), O.field('Or paste from your spreadsheet', text)], O.submit('Save this list', 'btn alt'));
 
-    TR.add(box, [make, h('details', { class: 'other' }, h('summary', {}, 'I have a list of rooms'), bring)]);
+    var forms = [make, h('details', { class: 'other' }, h('summary', {}, 'I have a list of rooms'), bring)];
+    // With rooms already in, the form that replaces them all stays folded away.
+    TR.add(box, x.rooms ? h('details', { class: 'other redo' }, h('summary', {}, 'Change the room list'), h('p', { class: 'must' }, 'What you save here replaces all ' + O.count(x.rooms, 'room') + '.'), forms) : forms);
     total();
+    return ready;
   };
 })();

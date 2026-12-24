@@ -5,7 +5,7 @@ flexibility are kept as UNKNOWN; "not sure" tolerances already carry a neutral
 stand-in, see ``adaptive.Session.responses``).
 
 ``summary_fields`` / ``summary_text`` are the completion screen of design §18.1:
-"Here's what we understood: lights off ~00:30; firm limit: no non-veg in room;
+"Here's what we understood: light off by 12:30 am; firm limit: no alarms before 6 am;
 you can move lights-off earlier by an hour". Every line names the item it came
 from, so tapping it re-opens that item (``Session.answer`` accepts edits).
 """
@@ -18,7 +18,7 @@ import numpy as np
 
 from ..model import INTENSITY, N_LEVELS, T, TOPIC_INDEX, TOPICS, UNKNOWN, Cohort
 from .adaptive import KEYS, Responses, Session
-from .items import CONFLICT_OPTS, CONTENT, INSTRUMENT_VERSION, INTERESTS, SOCIABILITY_OPTS, STORY_ORDER
+from .items import CONTENT, INSTRUMENT_VERSION, INTERESTS, STORY_ORDER
 
 
 def _responses(x: Session | Responses) -> Responses:
@@ -76,8 +76,8 @@ def summary_fields(x: Session | Responses) -> list[SummaryField]:
                 out.append(line(f"tol:{k}", "you can live with any setting" if a >= 3 else
                                 f"you can live with up to {a} step{'s' * (a > 1)} from your setting", "shared"))
             continue
-        # Phrased as room rules, so "visitors several times a week" can't be misread as a
-        # wish for visitors.
+        # Phrased as room rules, so "friends over a few times a week" can't be misread as a
+        # wish for company.
         if p < L:
             out.append(line(f"tol:{k}", f"your ideal room rule: {c.norm_phrase[p]}", "ideal"))
         if a < L:
@@ -90,10 +90,6 @@ def summary_fields(x: Session | Responses) -> list[SummaryField]:
     top = [TOPICS[t].label.lower() for t in r.bws_order if r.weight[t] == 4]
     if top:
         out.append(SummaryField(None, "; ".join(top), "importance", None, "Matters most to you"))
-    out.append(SummaryField("sociability", SOCIABILITY_OPTS[r.sociability].lower(), "profile", None, "Free time"))
-    out.append(SummaryField("conflict_style", CONFLICT_OPTS[r.conflict_style].lower()
-                            + (" (you weren't sure)" if "conflict_style_not_sure" in r.flags else ""),
-                            "profile", None, "If something bothers you"))
     picked = [k for i, k in enumerate(INTERESTS) if r.interests >> i & 1]
     out.append(SummaryField("interests", ", ".join(picked) if picked else "\u2013", "profile", None,
                             "Happy to talk about"))

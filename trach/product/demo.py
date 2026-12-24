@@ -46,9 +46,10 @@ def answer_survey(truth, row: int, seed: int, rng) -> tuple[list, dict]:
         s.answer(item.id, resp.respond(item))
     tr = dict(zip(TRAIT_KEYS, (*truth.traits[row].astype(float), float(truth.sociability[row]) / 2 - 1, *rng.uniform(-1, 1, 2))))
     deck = _deck(rng, tr)
+    scored = score_deck(**deck)
     return [[i, list(v) if isinstance(v, tuple) else v] for i, v in s.log], {
-        "responses": responses_dict(s.responses()), "deck": deck,
-        "traits": score_deck(**deck).match_row().round(4).tolist(), "versions": [INSTRUMENT_VERSION, DECK_VERSION]}
+        "responses": responses_dict(s.responses(), scored), "deck": deck,
+        "traits": scored.match_row().round(4).tolist(), "versions": [INSTRUMENT_VERSION, DECK_VERSION]}
 
 
 def fill(svc: Service, scale: float = 1.0, seed: int = 11, after: bool = True) -> dict:
@@ -59,6 +60,7 @@ def fill(svc: Service, scale: float = 1.0, seed: int = 11, after: bool = True) -
     links = {}
     today = date.today()
     svc.save_settings("demo", {"college": "Sahyadri Institute (fictional)", "contact": "the warden's office, Block A",
+                               "food_rule": "Dry snacks are fine in rooms. Cooked food stays in the mess.",
                                "stage": "open", "closes": (today + timedelta(days=5)).isoformat(),
                                "rooms_out": today.isoformat(), "move_in": (today - timedelta(days=21)).isoformat()})
     for h, (hostel, names, n, prefix) in enumerate(HOSTELS):
@@ -93,6 +95,7 @@ def fill(svc: Service, scale: float = 1.0, seed: int = 11, after: bool = True) -
         st.run("UPDATE students SET stage='invited', record=NULL, progress=NULL, consent=NULL, guardian='not_needed' "
                "WHERE id = (SELECT MIN(id) FROM students)")
     links["survey"] = st.one("SELECT token FROM students WHERE id = (SELECT MIN(id) FROM students)")["token"]
+    svc.try_link = links["survey"]
     pub = st.one("SELECT token FROM students WHERE stage = 'submitted' AND id NOT IN (SELECT student_id FROM checkins) "
                  "AND hostel_id = ? ORDER BY id LIMIT 1", links[HOSTELS[1][0]])
     links["room"] = pub["token"] if pub else None
@@ -121,6 +124,8 @@ def _three_weeks_later(svc: Service, hid: int, truth, rng) -> None:
             mood = over + rng.normal(0, .8)
             feeling = "great" if mood < .6 else "fine" if mood < 2.2 else "bumpy" if mood < 4 else "bad"
             want = "nothing" if feeling in ("great", "fine") else ("rules" if feeling == "bumpy" else rng.choice(["move", "talk"]))
-            svc.checkin(st["token"], {"feeling": feeling, "want": str(want), "seen": seen})
+            svc.checkin(st["token"], {"feeling": feeling, "want": str(want), "seen": seen,
+                                      "asks": {"listen": {"great": 0, "fine": 0, "bumpy": 1, "bad": 2}[feeling],
+                                               "smells": int(rng.choice(3, p=(.7, .25, .05)))}})
     some = svc.s.all("SELECT token FROM students WHERE hostel_id = ? AND stage = 'submitted' ORDER BY id LIMIT 40", hid)
     svc.ask_help(some[17]["token"], "The fan in our room has stopped working and it's hard to sleep.", False)

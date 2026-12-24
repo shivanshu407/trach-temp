@@ -64,9 +64,9 @@
       // Each choice opens in place and says exactly what will happen before anything does.
       var choice = function (label, title, lines, yes, run, danger) {
         return h('details', { class: 'choice' + (danger ? ' risky' : '') }, h('summary', {}, label),
-          h('div', {}, h('h4', {}, title), lines.map(function (x) { return h('p', {}, x); }), O.button(yes, run, danger ? 'btn danger' : 'btn teal')));
+          h('div', {}, h('h4', {}, title), lines.map(function (x) { return h('p', {}, x); }), O.button(yes, run, danger ? 'btn danger' : 'btn alt')));
       };
-      var copy = h('button', { type: 'button', class: 'btn teal', onclick: function () {
+      var copy = h('button', { type: 'button', class: 'btn alt', onclick: function () {
         var ok = function () { O.toast('Link copied. Send it only to ' + first + '.'); };
         var hand = function () { field.focus(); field.select(); O.toast('Press copy on your keyboard or phone to copy the link.'); };
         if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, hand); else hand();
@@ -78,7 +78,7 @@
         s.guardian === 'pending' && h('div', { class: 'block call' }, h('h3', {}, 'Guardian permission'),
           h('p', {}, first + ' is under 18. Press this once a parent or guardian has told you yes, by phone, message or form.' + (s.stage === 'submitted' ? ' Until then their answers are not used for matching.' : '')),
           O.button('Guardian said yes', act('guardian_ok', 'Permission noted for ' + s.name + '.'), 'btn')),
-        s.guardian === 'confirmed' && h('p', { class: 'quiet' }, 'A guardian has said yes.'),
+        s.guardian === 'confirmed' && h('p', { class: 'calm' }, 'A guardian has said yes.'),
         h('div', { class: 'block' }, h('h3', {}, 'Their private link'), h('p', { class: 'hint' }, 'Send it only to ' + first + '. They lock it with their own PIN when they start.'),
           h('div', { class: 'copy' }, field, copy)),
         h('div', { class: 'block' }, h('h3', {}, 'If something needs changing'),

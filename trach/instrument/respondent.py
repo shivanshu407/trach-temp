@@ -5,7 +5,7 @@ model (all probabilities per answered item):
 
   * ``idealise``  q - report disruptive behaviour one level lower (intensity topics)
   * ``error``       - a random +/-1 slip on any level answer (behaviour, tolerance
-                      handles that are actually moved, flexibility, sociability)
+                      handles that are actually moved, flexibility)
   * ``not_sure``    - answer "Not sure"
   * ``bws_scale``   - Gumbel scale of the MaxDiff logit (0 = noiseless)
   * latent importance per topic = log2(true weight tier) + N(0, ``importance_jitter``)
@@ -134,12 +134,6 @@ class SimulatedRespondent:
                     return f"edit:{iid}"
                 break
         return "keep"
-
-    def _sociability(self, item: Item):
-        return self._slip(int(self.truth.sociability[self.row]), 0, 4)
-
-    def _conflict_style(self, item: Item):
-        return NOT_SURE if self._not_sure() else int(self.truth.conflict_style[self.row])
 
     def _interests(self, item: Item):
         m = int(self.truth.interests[self.row])

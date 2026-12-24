@@ -142,7 +142,7 @@ def with_demo_cases(c: Cohort) -> Cohort:
     owl = blank()
     for k in ("late_activity", "in_room_audio", "guests"):
         owl["behaviour"][ti[k]] = owl["flex"][ti[k]] = owl["pref"][ti[k]] = 4
-    for k in ("early_alarm", "clutter", "food"):
+    for k in ("early_alarm", "clutter", "late_talk"):
         owl["pref"][ti[k]] = owl["acc"][ti[k]] = 0
     owl["behaviour"][ti["fan_ac"]] = owl["flex"][ti["fan_ac"]] = 4
     owl["pref"][ti["fan_ac"]] = owl["acc"][ti["fan_ac"]] = 0

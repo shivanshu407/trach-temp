@@ -20,13 +20,19 @@ ROOTS = {"/static/app/": (APP, ""), "/static/engine/": (APP.parent / "roomverse"
 
 ENGINE = ["/static/app/demo/persona-data.js", "/static/app/demo/persona.js", "/static/app/demo/demo.js"]
 SWAP = {        # page -> (template, the server script, what stands in for it, the recorded data it reads)
-    "index.html": (DEMO / "start.html", None, [], None),
+    "index.html": (APP / "home.html", None, [], None),
     "student.html": (APP / "student.html", "/static/app/student/api.js", [*ENGINE, "/static/app/demo/student-api.js"], "friends.json"),
     "staff.html": (APP / "staff.html", "/static/app/staff/api.js",
                    ["/static/app/shared/survey-data.js", "/static/engine/game.js", *ENGINE, "/static/app/demo/staff-api.js"], "college.json"),
 }
+# The front page's own addresses, and what they are when there is no server.
+LINKS = {'href="/try"': 'href="student.html"', 'href="/staff"': 'href="staff.html"',
+         "<!-- demo: a finished room -->": '<a class="quiet" href="student.html#room">See a finished room</a>',
+         "<title>": '<meta name="robots" content="noindex">\n<meta name="claude:search" content="A clickable demo of a hostel roommate '
+                    "matching product in bold matchbox label style. Take a first-year's survey, open the private report, see the matched "
+                    'room, and run a hostel office with 1,000 fictional students.">\n<title>'}
 REF = re.compile(r'(?<=["\'])(/static/(?:app|engine)/[^"\'?#]+)')
-FORBIDDEN = re.compile(r"""["'(]/(?:static|api|s|staff)/""")
+FORBIDDEN = re.compile(r"""["'(]/(?:(?:static|api|s)/|staff|try)""")
 
 
 def page(name: str) -> tuple[str, set[str]]:
@@ -41,6 +47,11 @@ def page(name: str) -> tuple[str, set[str]]:
         html = html.replace(tag, "".join(f'<script src="{s}"></script>\n' for s in extra))
         css = '<link rel="stylesheet" href="/static/app/demo/demo.css">\n'
         html = html.replace("</head>", css + "</head>")
+    if name == "index.html":
+        for old, new in LINKS.items():
+            if old not in html:
+                raise SystemExit(f"{template.name} no longer has {old}")
+            html = html.replace(old, new)
     refs = set(REF.findall(html))
     for ref in refs:
         html = html.replace(ref, target(ref)[1])
@@ -58,7 +69,7 @@ def target(ref: str) -> tuple[Path, str]:
 
 
 def build(out: Path) -> dict[str, int]:
-    files: dict[str, bytes] = {"shared/anek-latin-OFL.txt": (APP / "shared" / "anek-latin-OFL.txt").read_bytes()}
+    files: dict[str, bytes] = {f"shared/fonts/{f.name}": f.read_bytes() for f in (APP / "shared" / "fonts").glob("*-OFL.txt")}
     for name, (_, _, _, data) in SWAP.items():
         html, refs = page(name)
         files[name] = html.encode()

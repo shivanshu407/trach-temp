@@ -64,7 +64,7 @@ def site():
     s.srv.server_close()
 
 
-STAFF_GETS = ("me", "overview", "events", "students", "draft?hostel=1", "room?hostel=1&room=A-101", "after?hostel=1",
+STAFF_GETS = ("me", "overview", "events", "students", "rooms?hostel=1", "draft?hostel=1", "room?hostel=1&room=A-101", "after?hostel=1",
               "swaps?hostel=1", "links.csv", "rooms.csv?hostel=1")
 STAFF_POSTS = ("password", "settings", "students/import", "students/action", "rooms/import", "rooms/make", "match", "edit/check",
                "edit/apply", "lock", "approve", "unapprove", "publish", "help/done", "rules", "swaps/apply", "erase", "logout")
@@ -129,8 +129,23 @@ def test_files_outside_the_app_are_not_served(site):
               "/static/engine/scene.js", "/static/app/%00", "/static/app/" + "a" * 5000, "/static/app/", "/static/other/x", "/trach.db",
               "/s/../staff", "//[", "/static/app/..%5c..%5cCLAUDE.md"):
         assert site.raw("GET", p)[0].status == 404, p
-    assert site.raw("GET", "/static/app/shared/base.css")[0].status == 200
+    assert site.raw("GET", "/static/app/shared/label.css")[0].status == 200
     assert site.raw("GET", "/static/engine/game.js")[0].status == 200
+
+
+def test_the_front_page_loads_everything_it_names_and_try_always_leads_somewhere(site):
+    import re
+    status, page = site.get("/")
+    files = re.findall(r'(?:src|href)="(/static/[^"]+)"', page.decode())
+    assert status == 200 and len(files) > 6
+    for f in files:
+        assert site.get(f)[0] == 200, f
+    for ref in re.findall(r"url\((fonts/[^)]+)\)", site.get("/static/app/shared/label.css")[1].decode()):
+        r, _ = site.raw("GET", "/static/app/shared/" + ref)
+        assert r.status == 200 and r.getheader("Content-Type") == "font/woff2"
+    assert site.raw("GET", "/try")[0].getheader("Location") == "/#try"
+    site.svc.try_link = token(site.svc, 5)
+    assert site.raw("GET", "/try")[0].getheader("Location") == f"/s/{site.svc.try_link}"
 
 
 def test_unreadable_requests_get_a_plain_refusal(site):

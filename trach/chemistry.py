@@ -29,7 +29,9 @@ from .persona.content import MATCH_TRAITS
 STEER, CLOSE, VOICE = (MATCH_TRAITS.index(k) for k in ("steer", "close", "voice"))
 WEIGHTS = {"steer": 1.0, "close": 1.25, "voice": 0.5, "interests": 0.75}
 MAX_UNITS = sum(WEIGHTS.values())
-PRODUCT_WEIGHT = 3.0        # multiplier used by the product (trade-off measured in docs §12.14)
+# Multiplier used by the product. It was 3 until instrument 2.0. At 1 the term costs almost no extra
+# everyday friction (docs §12.14), which is as much as unproven evidence should buy.
+PRODUCT_WEIGHT = 1.0
 COMMON_FULL = 3.0           # bits of "rare shared interest" that count as plenty in common
 
 

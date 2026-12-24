@@ -15,6 +15,7 @@ from .content import CARDS, FOOTPRINT, MATCH_TRAITS, QUEST_PICKS, QUESTS, TRAIT_
 CARD_THIRDS = (-3, -1, 1, 3)         # thirds, so sums stay whole numbers here and in the browser
 FAST_MS = 900               # a median below this per card can't include reading both sides
 SAME_SPOT_SHARE = 0.85      # share of cards answered with the same spot
+VOICE_CUT = 0.33            # voice beyond this either way reads as a clear conflict style
 LOW_QUALITY = 0.25          # how much a careless-looking deck counts in matching (never shown)
 
 
@@ -29,6 +30,19 @@ class DeckResult:
         """The relational traits as the engine reads them: shrunk towards 0 (no effect) when
         the deck looks careless or incomplete."""
         return np.array([self.traits[k] * self.confidence for k in MATCH_TRAITS], np.float32)
+
+    # Two engine columns the survey no longer asks for (instrument 2.0). They read the deck through
+    # the same confidence, so a careless or missing deck lands in the neutral middle.
+    def sociability(self) -> int:
+        """0 (own company) .. 4 (always with a group), from the energy cards. Used only for the
+        odd-one-out risk in rooms for three."""
+        return int(2 * self.traits["energy"] * self.confidence + 2.5)
+
+    def conflict_style(self) -> int:
+        """0 raises it directly, 1 hints, 2 lets it go, from the voice cards. Used only to word
+        room agreements. The cut-offs are judgement."""
+        v = self.traits["voice"] * self.confidence
+        return 0 if v > VOICE_CUT else 2 if v < -VOICE_CUT else 1
 
 
 def validate_deck(cards: dict, quests: list) -> None:

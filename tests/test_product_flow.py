@@ -45,7 +45,7 @@ def record(svc, sid, **responses):
 def easy(svc):
     """Everyone quiet and unbothered: any two can share."""
     for r in svc.s.all("SELECT id FROM students"):
-        record(svc, r["id"], behaviour=[0] * 7 + [2], flex=[0] * 7 + [2], pref=[1] * 7 + [0], acc=[4, 4, 4, 4, 4, 3, 3, 4])
+        record(svc, r["id"], behaviour=[0] * 7 + [2], flex=[0] * 7 + [2], pref=[1] * 7 + [0], acc=[4, 4, 4, 4, 4, 4, 3, 4])
 
 
 def token(svc, sid):
@@ -86,8 +86,8 @@ def test_from_import_to_swap():
             assert svc.student_state(token(svc, m["id"]))["room"]["number"] == r["room"]
     a, b = rooms[0]["members"][0]["id"], rooms[1]["members"][0]["id"]
     # a can't sleep with the light on, b can't stand clutter, and each has got the wrong roommate.
-    record(svc, a, pref=[0, 4, 4, 4, 4, 3, 3, 0], acc=[1, 4, 4, 4, 4, 3, 3, 4])
-    record(svc, b, pref=[4, 4, 4, 4, 0, 3, 3, 0], acc=[4, 4, 4, 4, 1, 3, 3, 4])
+    record(svc, a, pref=[0, 4, 4, 4, 4, 4, 3, 0], acc=[1, 4, 4, 4, 4, 4, 3, 4])
+    record(svc, b, pref=[4, 4, 4, 4, 0, 4, 3, 0], acc=[4, 4, 4, 4, 1, 4, 3, 4])
     for who, topic in ((a, "late_activity"), (b, "clutter")):
         svc.agree(token(svc, who))
         svc.checkin(token(svc, who), {"feeling": "bad", "want": "move", "seen": {topic: 4}})
@@ -118,6 +118,50 @@ def test_a_mover_has_not_agreed_to_the_new_rooms_rules():
         svc.s.run("INSERT INTO agreed VALUES (?, 2, 'x')", who)       # version 2 of some other room
         svc._write_room(1, eng.scorer, e.key, e.group, by_id, eng, 2)
     assert not svc.student_state(token(svc, who))["room"]["agreed"]
+
+
+def test_the_check_in_asks_about_the_room_and_staff_hear_what_not_who():
+    svc = published(4)
+    asks = svc.student_state(token(svc, 1))["room"]["checkin"]["asks"]
+    assert [a["key"] for a in asks] == ["listen", "smells"] and all(len(a["options"]) == 3 for a in asks)
+    ok = {"feeling": "fine", "want": "nothing", "seen": {}}
+    for bad in ({"smells": 3}, {"smells": -1}, {"smells": True}, {"smells": None}, {"smoking": 1}, [], "x"):
+        refused(400, svc.checkin, token(svc, 1), ok | {"asks": bad})
+    svc.checkin(token(svc, 1), ok | {"asks": {"smells": 2, "listen": 1}})
+    room = next(r for r in svc.after(1)["rooms"] if "Name0 Test" in r["members"])
+    assert room["attention"] == ["Smells in the room came up"]
+    svc.checkin(token(svc, 2), ok)          # an older page sends no such answers
+    assert svc.student_state(token(svc, 1))["room"]["checkin"]["asks"] == []
+
+
+def test_a_room_of_three_is_not_called_you_two():
+    svc = college(3, beds=3, rooms=1)
+    easy(svc)
+    svc.match("w", 1), svc.approve("w", 1), svc.publish("w", 1)
+    assert "you all" in svc.student_state(token(svc, 1))["room"]["checkin"]["asks"][0]["question"]
+
+
+def test_one_food_rule_for_the_whole_college_reaches_every_student():
+    svc = college(2, answered=0)
+    assert svc.student_state(token(svc, 1))["food_rule"] == ""
+    svc.save_settings("w", {"food_rule": "  No cooked food\nin rooms. "})
+    for i in (1, 2):
+        state = svc.student_state(token(svc, i))
+        assert state["food_rule"] == "No cooked food in rooms." and svc.settings()["contact"] in state["office_note"]
+    refused(400, svc.save_settings, "w", {"food_rule": "x" * 201})
+    assert svc.save_settings("w", {"food_rule": ""})["food_rule"] == ""
+
+
+def test_how_sociable_and_how_direct_come_from_the_deck():
+    from trach.persona.content import TRAIT_KEYS
+    from trach.persona.score import DeckResult
+    from trach.product.service import replay, responses_dict
+    svc = college(2)
+    seed, p = (lambda r: (r["seed"], json.loads(r["progress"])))(svc.s.one("SELECT seed, progress FROM students WHERE id = 1"))
+    r = replay(seed, p["answers"]).responses()
+    deck = lambda x: DeckResult({k: x for k in TRAIT_KEYS}, {}, 1.0, 26)  # noqa: E731
+    got = [(d["sociability"], d["conflict_style"]) for d in (responses_dict(r, deck(x)) for x in (-1, 0, 1))]
+    assert got == [(0, 2), (2, 1), (4, 0)]
 
 
 # ---------------------------------------------------------------- awkward hostels
@@ -183,7 +227,7 @@ def test_a_room_where_nobody_answered_gets_no_invented_house_rules():
 def test_when_no_two_students_can_share_nobody_is_forced_together():
     svc = college(4)
     for i in range(1, 5):                   # each up late, none can take it from another
-        record(svc, i, behaviour=[4] + [0] * 7, flex=[4] + [0] * 7, pref=[0] * 8, acc=[0, 4, 4, 4, 4, 3, 3, 4])
+        record(svc, i, behaviour=[4] + [0] * 7, flex=[4] + [0] * 7, pref=[0] * 8, acc=[0, 4, 4, 4, 4, 4, 3, 4])
     d = svc.match("w", 1)
     assert d["rooms"] == [] and len(d["unplaced"]) == 4
 

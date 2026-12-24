@@ -29,6 +29,7 @@ from ..model import INTENSITY, N_LEVELS, T, TOPIC_INDEX, TOPICS, UNKNOWN, Cohort
 from ..ops import swap_exchange
 from ..persona import DECK_VERSION, build_report, score_deck
 from ..persona.content import CARDS, QUESTS
+from ..persona.score import DeckResult
 from ..scoring import Scorer, ScoringConfig
 from . import pages
 from .store import Store, now, scrypt
@@ -101,10 +102,12 @@ def replay(seed: int, answers) -> Session:
     return s
 
 
-def responses_dict(r: Responses) -> dict:
+def responses_dict(r: Responses, deck: DeckResult) -> dict:
+    """What matching reads. How sociable someone is and how they raise a problem come from the
+    deck, which asks both sideways, so the survey doesn't ask them outright as well."""
     keep = ("behaviour", "flex", "pref", "acc", "weight")
-    return {**{k: [int(x) for x in getattr(r, k)] for k in keep}, "sociability": int(r.sociability),
-            "interests": int(r.interests), "conflict_style": int(r.conflict_style), "flags": list(r.flags)}
+    return {**{k: [int(x) for x in getattr(r, k)] for k in keep}, "sociability": deck.sociability(),
+            "interests": int(r.interests), "conflict_style": deck.conflict_style(), "flags": list(r.flags)}
 
 
 NO_ANSWERS = {"behaviour": [UNKNOWN] * T, "flex": [UNKNOWN] * T,
@@ -129,13 +132,14 @@ class Service:
         self._jobs: dict[int, dict] = {}
         self._solving = threading.Lock()        # one match at a time: five hostels at once would only be slower
         self._erasures = 0
+        self.try_link = ""                      # the demo's survey for visitors of the front page
         self._jobs_lock = threading.Lock()
 
     # ------------------------------------------------------------ college settings
 
     def settings(self) -> dict:
         today = date.today()
-        return {"college": "Your college", "stage": "setup", "contact": "the hostel office",
+        return {"college": "Your college", "stage": "setup", "contact": "the hostel office", "food_rule": "",
                 "closes": (today + timedelta(days=7)).isoformat(), "rooms_out": (today + timedelta(days=14)).isoformat(),
                 "move_in": (today + timedelta(days=21)).isoformat()} | self.s.get("settings", {})
 
@@ -144,6 +148,8 @@ class Service:
         for k in ("college", "contact"):
             if k in body:
                 cur[k] = _text(body[k], k.capitalize(), 80)
+        if "food_rule" in body:         # one rule for every room, so nobody is matched on what they eat
+            cur["food_rule"] = _text(body["food_rule"], "The food rule", 200) if str(body["food_rule"] or "").strip() else ""
         for k in ("closes", "rooms_out", "move_in"):
             if k in body:
                 try:
@@ -237,6 +243,12 @@ class Service:
                 self.s.run("INSERT INTO rooms (hostel_id, number, capacity) VALUES (?,?,?)", hid, number, beds)
             self.s.event(actor, "set_rooms", {"rooms": len(rooms), "beds": sum(b for _, b in rooms)}, hid)
         return {"rooms": len(rooms), "beds": sum(b for _, b in rooms)}
+
+    def room_list(self, hid: int) -> dict:
+        """The rooms this hostel has, as the office typed them. Says nothing about who lives where."""
+        self._hostel(hid)
+        return {"rooms": [{"room": r["number"], "beds": r["capacity"]} for r in
+                          self.s.all("SELECT number, capacity FROM rooms WHERE hostel_id = ? ORDER BY number", hid)]}
 
     def _student(self, sid) -> dict:
         r = self.s.one("SELECT * FROM students WHERE id = ?", sid)
@@ -423,6 +435,7 @@ class Service:
         st = self._by_token(token)
         cfg = self.settings()
         out = {"name": pages.first_name(st["name"]), "college": cfg["college"], "contact": cfg["contact"],
+               "food_rule": cfg["food_rule"], "office_note": pages.office_note(cfg["contact"]),
                "stage": st["stage"], "survey": "closed" if st["published_at"] else cfg["stage"], "seed": st["seed"], "guardian": st["guardian"],
                "consent": bool(st["consent"]), "dates": {k: cfg[k] for k in ("closes", "rooms_out", "move_in")},
                "instrument": INSTRUMENT_VERSION, "deck": DECK_VERSION}
@@ -490,8 +503,9 @@ class Service:
             deck = self._deck(body)
             if any(deck["cards"].get(c.id) is None for c in CARDS) or len(deck["quests"]) != len(QUESTS):
                 raise ApiError(400, "A few cards are still open.")
-            record = {"responses": responses_dict(s.responses()), "deck": deck,
-                      "traits": score_deck(**deck).match_row().round(4).tolist(),
+            scored = score_deck(**deck)
+            record = {"responses": responses_dict(s.responses(), scored), "deck": deck,
+                      "traits": scored.match_row().round(4).tolist(),
                       "versions": [INSTRUMENT_VERSION, DECK_VERSION]}
             self.s.run("UPDATE students SET stage = 'submitted', record = ?, progress = ?, submitted_at = ? WHERE id = ?",
                        json.dumps(record), json.dumps({"answers": body["answers"], **deck}), now(), st["id"])
@@ -609,8 +623,6 @@ class Service:
             reasons.append("No longer works after new answers")
         if fl["high_burden"]:
             reasons.append("One side gives a lot")
-        if fl["two_against_one"]:
-            reasons.append("Risk of two against one")
         if fl["fragile"]:
             reasons.append("Close to someone's limit")
         if not all(by_id[i]["answered"] for i in ids):
@@ -619,7 +631,8 @@ class Service:
                 "members": [{"id": by_id[i]["id"], "roll": by_id[i]["roll"], "name": by_id[i]["name"],
                              "answered": by_id[i]["answered"]} for i in ids],
                 "comfort": pages.comfort(sc["max_burden"]), "attention": reasons,
-                "review": bool(reasons) and (fl["needs_review"] or len(e.group) < 2)}
+                # Two against one is left out: it is read off who is sociable, and staff read no traits.
+                "review": sc["review"] or not sc["feasible"] or fl["high_burden"] or len(e.group) < 2}
 
     def draft(self, hid: int) -> dict:
         h = self._hostel(hid)
@@ -781,10 +794,10 @@ class Service:
         opens = date.fromisoformat(self.settings()["move_in"]) + timedelta(days=14)
         return {"number": r["room"], "roommates": [n for k, n in enumerate(page["names"]) if k != me],
                 "shared": [] if st["sealed"] else page["shared"], "rules": page["rules"], "promises": [] if st["sealed"] else page["promises"][me], "talk": page["talk"],
-                "version": r["version"], "agreed": ag.get(st["id"]) == r["version"],
+                "first_night": list(pages.FIRST_NIGHT), "version": r["version"], "agreed": ag.get(st["id"]) == r["version"],
                 "all_agreed": all(ag.get(m) == r["version"] for m in members),
                 "checkin": {"done": bool(done), "open": date.today() >= opens, "opens": opens.isoformat(),
-                            "topics": [] if done else self._checkin_topics(page)}}
+                            "topics": [] if done else self._checkin_topics(page), "asks": [] if done else pages.asks(len(members))}}
 
     @staticmethod
     def _checkin_topics(page: dict) -> list[dict]:
@@ -812,13 +825,15 @@ class Service:
                 raise ApiError(409, "The check-in opens two weeks after move-in")
             if room["checkin"]["done"]:
                 raise ApiError(409, "You've already checked in")
-            seen = body.get("seen", {})
+            seen, asks = body.get("seen", {}), body.get("asks", {})
+            can = {x["key"]: len(x["options"]) for x in pages.ASKS}
             allowed = {x["topic"]: len(x["options"]) for x in room["checkin"]["topics"]}
             if body.get("feeling") not in FEELING or body.get("want") not in WANTS or not isinstance(seen, dict) or any(
-                    k not in allowed or not (v is None or (type(v) is int and 0 <= v < allowed[k])) for k, v in seen.items()):
+                    k not in allowed or not (v is None or (type(v) is int and 0 <= v < allowed[k])) for k, v in seen.items()) or not isinstance(asks, dict) or any(
+                    k not in can or type(v) is not int or not 0 <= v < can[k] for k, v in asks.items()):
                 raise ApiError(400, "Please answer how it's going and what you'd like next")
             self.s.run("INSERT INTO checkins VALUES (?,?,?)", st["id"], json.dumps(
-                {"feeling": body["feeling"], "want": body["want"], "seen": seen}), now())
+                {"feeling": body["feeling"], "want": body["want"], "seen": seen, "asks": asks}), now())
         return self.student_state(token)
 
     def ask_help(self, token: str, text, urgent) -> dict:
@@ -877,6 +892,8 @@ class Service:
                 attention.append("Someone asked to talk")
             if "move" in wants:
                 attention.append("Someone asked to move")
+            attention += [pages.RAISED[a["key"]] for a in pages.ASKS
+                          if any(c.get("asks", {}).get(a["key"]) == len(a["options"]) - 1 for c in mine)]
             changed = []
             group = tuple(eng.row[f"#{x}"] for x in m if f"#{x}" in eng.row)
             if mine and len(group) >= 2:

@@ -1,4 +1,5 @@
 """Generated browser files must match the Python they come from, so no question text lives twice."""
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -6,6 +7,15 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+def test_the_front_pages_results_come_from_the_benchmarks():
+    """Fix: python web/app/tools/home_numbers.py"""
+    spec = importlib.util.spec_from_file_location("home_numbers", REPO / "web" / "app" / "tools" / "home_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    html = mod.PAGE.read_text(encoding="utf-8")
+    assert mod.render(html) == html and html.count("data-bench=") >= 14
 
 
 @pytest.mark.parametrize("script", ["web/app/tools/gen_data.py", "web/roomverse/tools/gen_data.py"])

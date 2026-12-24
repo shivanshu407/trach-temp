@@ -18,6 +18,8 @@ python -m trach.product --demo
 ```
 
 This creates 1,000 fictional students in memory and prints the links to open. Nothing is saved.
+The front page is at `/`. Its "try the survey" link (`/try`) opens a fictional student's survey here;
+on a real installation it only leads back to the front page's own example.
 The demo login is public knowledge, so never put the demo on the internet.
 
 ## 2. Install
@@ -144,7 +146,12 @@ command to delete a login. When someone leaves, reset their password and don't p
 
 ## 5. An intake, start to finish
 
-1. Sign in at `/staff`. Set the college name, the contact students should ask, and the dates.
+1. Sign in at `/staff`. Set the college name, the contact students should ask, the dates, and the
+   food rule for rooms if you have one. Students see that rule before the survey and on their room
+   page. The survey never asks what anyone eats.
+   Students are told to ask your contact, not the survey, about anything private that affects
+   where they can live: a health need, a disability, food, safety. Decide who answers those, and
+   place those students by hand and lock their rooms.
 2. Import students (a CSV with roll number, name and hostel) and add rooms.
 3. Open the survey and answer it yourself once, from a test student. Remove that student afterwards.
 4. Download the links and send each student **their own**, with your usual mail merge or message
@@ -154,7 +161,8 @@ command to delete a login. When someone leaves, reset their password and don't p
 6. For students under 18, get a parent or guardian's permission your usual way and record it.
    Their answers aren't used until you do.
 7. Close the survey, match, look at the rooms that need attention, approve, publish.
-8. Two weeks after move-in the check-in opens on the same link. Look at it every day that week.
+8. Two weeks after move-in the check-in opens on the same link. Look at it every day that week. The console says
+   what came up in a room, never who said it.
 
 Wrong PINs are limited too: after five in a row the student waits 15 minutes, and longer each time
 after that, up to a day.
@@ -216,7 +224,10 @@ or a backup, can read the answers.** The PIN doesn't change that. So:
 
 - [ ] **A lawyer has read the setup against the DPDP Act and the DPDP Rules, 2025:** the notice
       students see, guardian permission under 18, how long you keep answers, who is responsible for
-      what between the college and the vendor. Guardian permission is built in as a recorded step.
+      what between the college and the vendor. Ask about under-18s by name: the exemption for
+      schools and colleges covers tracking for educational activities or children's safety, and
+      roommate matching and the private report, with its career directions, may fit neither.
+      Guardian permission is built in as a recorded step.
       Whether that record is enough proof is for the lawyer to say.
 - [ ] The questions have been tried with real students (design doc §4.6 and §19.6).
 - [ ] `https://rooms.college.edu/healthz` says `ok`, and `http://` sends you to `https://`.

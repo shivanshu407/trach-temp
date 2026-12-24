@@ -27,9 +27,11 @@ ROOTS = {"app": WEB / "app", "engine": WEB / "roomverse" / "js"}      # /static/
 ENGINE_FILES = {"game.js"}
 MAX_BODY, BODY_SECONDS = 2_000_000, 15
 MAX_CONNECTIONS = 600
-PUBLIC = {".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".webp", ".ico", ".woff2", ".txt"}
-CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+PUBLIC = {".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".webp", ".ico", ".woff2", ".webmanifest", ".txt"}
+CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("font/woff2", ".woff2")
 COOKIE, DEVICE = "trach_staff", "trach_me"
 
 
@@ -198,6 +200,8 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                 return self._send(200, b"ok", "text/plain")
             if path == "/":
                 return self._file(WEB / "app" / "home.html")
+            if path == "/try":          # the fictional college has a survey to take; elsewhere, the lamp on the front page
+                return self._send(302, b"", "text/plain", {"Location": f"/s/{svc.try_link}" if svc.try_link else "/#try"})
             if re.fullmatch(r"/s/[A-Za-z0-9_-]{10,64}", path):
                 return self._file(WEB / "app" / "student.html")
             if path in ("/staff", "/staff/"):
@@ -268,6 +272,7 @@ def make_handler(svc: Service, base_url: str = "", secure: bool = False):
                           "students": lambda: svc.students(q.get("hostel") and num(q, "hostel"), q.get("stage", ""),
                                                            q.get("q", ""), num(q, "limit") if "limit" in q else 100,
                                                            num(q, "offset") if "offset" in q else 0),
+                          "rooms": lambda: svc.room_list(num(q, "hostel")),
                           "draft": lambda: svc.draft(num(q, "hostel")),
                           "room": lambda: svc.room(num(q, "hostel"), q.get("room", "")),
                           "after": lambda: svc.after(num(q, "hostel")), "swaps": lambda: svc.swaps(num(q, "hostel"))}

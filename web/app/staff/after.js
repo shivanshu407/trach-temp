@@ -22,7 +22,7 @@
           O.button('Mark done', function () {
             return O.post('help/done', { id: m.id }).then(function () { O.toast('Marked done.'); a.help = a.help.filter(function (y) { return y !== m; }); help(); O.load(); });
           }, 'btn plain small'));
-      })) : h('p', { class: 'quiet' }, 'No open messages.')]);
+      })) : h('p', { class: 'calm' }, 'No open messages.')]);
     }
 
     function list() {
@@ -52,12 +52,12 @@
           h('p', {}, 'The new rules replace the old ones on their room page. Everyone in the room is asked to agree again.'),
           O.button('Send the new rules', function () {
             return O.post('rules', { hostel: hid, room: key }).then(function (n) { O.toast('New rules sent to ' + key + '.'); if (!alive()) return; a = n; draw(); room(key, true); });
-          }, 'btn')) : r.answered > 0 && h('p', { class: 'quiet' }, 'The current house rules still fit.')], keep);
+          }, 'btn')) : r.answered > 0 && h('p', { class: 'calm' }, 'The current house rules still fit.')], keep);
     }
 
     function swapList() {
       if (!a.movers.length) { TR.fill(swaps, null); return; }
-      TR.fill(swaps, [h('h2', {}, 'Swaps'), h('p', { class: 'quiet', role: 'status' }, 'Looking for swaps…')]);
+      TR.fill(swaps, [h('h2', {}, 'Swaps'), h('p', { class: 'calm', role: 'status' }, 'Looking for swaps…')]);
       O.get('swaps', { hostel: hid }).then(function (r) {
         if (!alive()) return;
         var covered = {};
@@ -68,7 +68,7 @@
           h('ul', { class: 'swap-list' }, r.swaps.map(function (s) {
             return h('li', {}, h('ul', {}, s.moves.map(function (m) {
               return h('li', {}, h('span', {}, h('b', {}, m.name), ' ', h('span', { class: 'roll' }, m.roll)), h('span', { class: 'from-to' }, O.plate(m.from), O.icon('go'), h('span', { class: 'sr' }, 'to'), O.plate(m.to)));
-            })), h('button', { type: 'button', class: 'btn teal small', onclick: function () {
+            })), h('button', { type: 'button', class: 'btn alt small', onclick: function () {
               O.ask({ title: 'Make this swap?', body: [h('ul', { class: 'plain' }, s.moves.map(function (m) { return h('li', {}, m.name + ' moves from ' + m.from + ' to ' + m.to + '.'); })),
                 h('p', {}, 'Their new room, roommate and house rules show at once, and everyone in these rooms agrees and checks in afresh.'),
                 h('p', { class: 'must' }, 'Make sure you have asked everyone in these rooms first.')], yes: 'Make the swap', act: function () {

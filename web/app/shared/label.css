@@ -1,0 +1,69 @@
+/* Matchbox label system: flat inks, one object, a frame, a ribbon, a striking strip. */
+@font-face{font-family:Shrikhand;src:url(fonts/shrikhand.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Anek Latin";src:url(fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+:root{--show:Shrikhand,"Anek Latin",Georgia,serif;--text:"Anek Latin","Segoe UI",system-ui,Roboto,sans-serif}
+/* inks: --bg field, --ink darkest, --sheet label paper, --ray second ray, --pop the misprinted ink, --hot selected */
+.ink-dawn{--bg:#ffc400;--ink:#2a0f5e;--sheet:#fff;--ray:#ffe27a;--pop:#ff7a00;--hot:#e5252a;--onhot:#fff}
+.ink-gulabi{--bg:#ff4f8b;--ink:#3a0838;--sheet:#fff;--ray:#ffd0df;--pop:#ffc400;--hot:#007a80;--onhot:#fff}
+.ink-breeze{--bg:#14b1e7;--ink:#0b1d6b;--sheet:#fff;--ray:#bfeafb;--pop:#ff4f8b;--hot:#e5252a;--onhot:#fff}
+.ink-parrot{--bg:#08803d;--ink:#042f2b;--sheet:#fff6b8;--ray:#ffe14d;--pop:#ff4f8b;--hot:#e5252a;--onhot:#fff}
+.ink-jamun{--bg:#5a23c8;--ink:#1c0750;--sheet:#fff;--ray:#d9f24a;--pop:#ff4f8b;--hot:#ff5a1f;--onhot:#1c0750}
+.ink-chilli{--bg:#e5252a;--ink:#3c0410;--sheet:#fff;--ray:#ffd23f;--pop:#14b1e7;--hot:#ffc400;--onhot:#3c0410}
+.ink-kesar{--bg:#ff7a00;--ink:#33105c;--sheet:#fff;--ray:#ffc400;--pop:#ff4f8b;--hot:#5a23c8;--onhot:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:500 17px/1.35 var(--text);-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,p{margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--sheet)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* halftone field: a tiled dot, one paint, no filters */
+.field{background-color:var(--bg);color:var(--ink);background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--ink) 13%,var(--bg)) 1.1px,transparent 1.5px);background-size:9px 9px}
+
+/* the label: outer line, gap, inner line, toothed edge, corner stars */
+.label{position:relative;background:var(--sheet);border:4px solid var(--ink);border-radius:10px;padding:9px;box-shadow:6px 6px 0 var(--ink);isolation:isolate}
+.label>.in{position:relative;height:100%;border:3px solid var(--ink);border-radius:3px;overflow:hidden;background:var(--sheet)}
+.label>.in::before{content:"";position:absolute;inset:-60%;z-index:0;background:repeating-conic-gradient(from -4.5deg at 50% 54%,var(--ray) 0 9deg,var(--sheet) 9deg 18deg)}
+.label>.in::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:conic-gradient(from 135deg at top,#0000,var(--ink) 1deg 89deg,#0000 90deg) 0 0/14px 8px repeat-x,conic-gradient(from -45deg at bottom,#0000,var(--ink) 1deg 89deg,#0000 90deg) 0 100%/14px 8px repeat-x}
+.label .corner{position:absolute;width:30px;height:30px;z-index:4;background:var(--sheet);border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.label .corner svg{width:18px;height:18px;fill:var(--hot)}
+.corner.a{left:-7px;top:-7px}.corner.b{right:-7px;top:-7px}.corner.c{left:-7px;bottom:-7px}.corner.d{right:-7px;bottom:-7px}
+.obj{position:absolute;inset:12px 4px;z-index:1;width:calc(100% - 8px);height:calc(100% - 24px);display:block;overflow:visible;touch-action:none;cursor:grab}
+.arch{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:320/112;z-index:2;font-family:var(--show)}
+.arch~.obj{inset:auto 0 26px;width:100%;height:calc(100% - 26px - min(27%,100px))}
+.obj:active{cursor:grabbing}
+.obj text{font-family:var(--show)}
+
+/* ribbon with folded tails */
+.ribbon{position:relative;z-index:5;width:max-content;max-width:calc(100% - 36px);margin:-30px auto 0;background:var(--hot);color:var(--onhot);border:4px solid var(--ink);padding:5px 20px 7px;font:400 clamp(25px,8vw,34px)/1.05 var(--show);text-align:center;white-space:nowrap}
+.ribbon::before,.ribbon::after{content:"";position:absolute;z-index:-1;top:9px;bottom:-13px;width:30px;background:var(--ink)}
+.ribbon::before{left:-22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
+.ribbon::after{right:-22px;clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%)}
+.ribbon.hit{animation:stamp .26s cubic-bezier(.2,1.7,.4,1)}
+
+/* the striking strip: every primary action */
+.strike{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:4px solid var(--ink);border-radius:8px;padding:6px 18px;color:#fff;font:400 24px/1.1 var(--show);text-decoration:none;
+  background:var(--ink) radial-gradient(circle,#ffffff2e 1px,#0000 1.5px) 0 0/6px 6px;overflow:hidden}
+.strike:active{transform:translateY(2px)}
+.strike i{position:absolute;left:-40px;top:50%;width:34px;height:34px;margin-top:-17px;opacity:0}
+.strike.lit i{animation:drag .42s ease-in}
+.strike:disabled{color:#ffffff80}
+.quiet{background:none;border:0;min-height:44px;padding:6px 14px;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;color:inherit}
+
+/* steps: the same choice, plainly */
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:4px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--ink);gap:3px}
+.steps button{position:relative;border:0;background:var(--sheet);color:var(--ink);min-height:58px;padding:6px 2px;font-weight:700;font-size:15px;line-height:1.08;font-stretch:88%}
+.steps button[aria-checked=true]{background:var(--hot);color:var(--onhot)}
+.steps button:focus-visible{outline-offset:-5px;box-shadow:none}
+.steps .fine{background:#2ccf74;color:#04290f}.steps .okay{background:repeating-linear-gradient(135deg,#ffd23f 0 6px,#ffe58a 6px 12px);color:#3a2600}
+.steps .no{background:#fff;color:#8f1220;text-decoration:line-through;text-decoration-thickness:2px}
+
+@keyframes stamp{0%{transform:scale(1.16) rotate(-2deg)}}
+@keyframes drag{0%{left:-40px;opacity:1}70%{left:78%;opacity:1}100%{left:104%;opacity:0}}
+@keyframes ring{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes drop{0%{transform:translateY(-70px) rotate(-9deg);opacity:0}70%{transform:translateY(6px)}}
+@keyframes flick{50%{transform:scale(1.08,.93) skewX(3deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -133,6 +133,9 @@ def _solve_highs(n, cand, rooms_by_size, locked, fairness, time_limit, forbid, m
 
     h = highspy.Highs()
     h.setOptionValue("output_flag", False)
+    # One thread: set packing gains nothing from more, and on a busy machine HiGHS's waiting
+    # threads can stall a 30-second job for minutes, past its own time limit.
+    h.setOptionValue("threads", 1)
     h.setOptionValue("time_limit", float(time_limit))
     h.setOptionValue("mip_rel_gap", float(rel_gap))
     lp = highspy.HighsLp()

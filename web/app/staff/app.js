@@ -99,7 +99,7 @@
   O.field = function (label, el, hint) {
     el.id = el.id || 'f' + (++ids);
     if (hint) el.setAttribute('aria-describedby', el.id + 'h');
-    return h('div', { class: 'field' }, h('label', { for: el.id }, label), hint && h('p', { class: 'hint', id: el.id + 'h' }, hint), el);
+    return h('div', { class: 'fld' }, h('label', { for: el.id }, label), hint && h('p', { class: 'hint', id: el.id + 'h' }, hint), el);
   };
   O.select = function (options, value, onchange, attrs) {
     var s = h('select', Object.assign({ onchange: function () { onchange && onchange(s.value); } }, attrs || {}), options.map(function (o) {
@@ -150,7 +150,7 @@
       return h('button', { type: 'button', 'aria-pressed': String(o[0] === value), onclick: function (ev) {
         Array.prototype.forEach.call(box.children, function (c) { c.setAttribute('aria-pressed', String(c === ev.currentTarget)); });
         onchange(o[0]);
-      } }, o[1], h('i', {}, O.n(o[2])));
+      } }, o[4] ? h('span', { class: o[4] }, o[1]) : o[1], h('i', {}, O.n(o[2])));
     }));
     return box;
   };

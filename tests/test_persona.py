@@ -57,6 +57,20 @@ def test_picking_an_end_scores_that_end():
     assert all(0 < v < 0.5 for v in mild.values())
 
 
+def test_cards_fill_in_free_time_and_conflict_style_and_a_careless_deck_stays_neutral():
+    loud, quiet = (score_deck(deck({"energy": s, "voice": s}), []) for s in (1, -1))
+    assert (loud.sociability(), loud.conflict_style()) == (4, 0)
+    assert (quiet.sociability(), quiet.conflict_style()) == (0, 2)
+    for d in (score_deck({}, []), score_deck(deck({}), []), *(score_deck({c.id: v for c in CARDS}, []) for v in range(4))):
+        assert (d.sociability(), d.conflict_style()) == (2, 1)
+
+
+def test_saying_it_or_showing_it_is_for_the_report_only():
+    assert "mend" in TRAIT_KEYS and "mend" not in content.MATCH_TRAITS
+    a, b = (score_deck(deck({"mend": s}), []).match_row() for s in (1, -1))
+    assert (a == b).all()
+
+
 def test_a_rushed_deck_counts_less_but_a_quick_reader_is_not_punished_for_one_card():
     cards = deck({k: 1 for k in TRAIT_KEYS})
     calm = score_deck(cards, QUESTS_ANY, [3000] * len(CARDS))

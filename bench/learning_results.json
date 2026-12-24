@@ -30,250 +30,250 @@
     {
       "seed": 1,
       "random placement": {
-        "student_disruption": 0.36318112083550724,
-        "room_disruption": 0.5891041181865251,
-        "students_past_true_firm_limit": 0.3571875
+        "student_disruption": 0.4116837178890699,
+        "room_disruption": 0.6390275129616342,
+        "students_past_true_firm_limit": 0.3678125
       },
       "rules v1 (equal severities)": {
-        "student_disruption": 0.13404307611858524,
-        "room_disruption": 0.264358163815678,
-        "students_past_true_firm_limit": 0.13083333333333336
+        "student_disruption": 0.1463968976893059,
+        "room_disruption": 0.2850509087064222,
+        "students_past_true_firm_limit": 0.1184375
       },
       "rules + oracle severities": {
-        "student_disruption": 0.13323234430288128,
-        "room_disruption": 0.2632329758491463,
-        "students_past_true_firm_limit": 0.1365625
+        "student_disruption": 0.14776919632263996,
+        "room_disruption": 0.2793565526309689,
+        "students_past_true_firm_limit": 0.11072916666666667
       },
       "rules + calibrated severities (1 prior intake)": {
-        "student_disruption": 0.1327576472254468,
-        "room_disruption": 0.26053167456163295,
-        "students_past_true_firm_limit": 0.11729166666666666
+        "student_disruption": 0.1486691398190958,
+        "room_disruption": 0.2869774093663603,
+        "students_past_true_firm_limit": 0.11374999999999999
       },
       "robust scoring": {
-        "student_disruption": 0.1264027087402162,
-        "room_disruption": 0.2500496945835504,
-        "students_past_true_firm_limit": 0.09833333333333334
+        "student_disruption": 0.1577252482091575,
+        "room_disruption": 0.3055319987360126,
+        "students_past_true_firm_limit": 0.08416666666666667
       },
       "robust + week-2 re-agreement": {
-        "student_disruption": 0.11018013973638602,
-        "room_disruption": 0.22312812923377132,
-        "students_past_true_firm_limit": 0.071875,
-        "requests": 37,
+        "student_disruption": 0.14132757898982087,
+        "room_disruption": 0.27655496731692053,
+        "students_past_true_firm_limit": 0.06520833333333333,
+        "requests": 32,
         "exchanges": 0,
         "students_moved": 0,
         "requesters_helped": 0
       },
       "robust + re-agreement + swap exchange": {
-        "student_disruption": 0.10628308645512324,
-        "room_disruption": 0.214827367191898,
-        "students_past_true_firm_limit": 0.058020833333333334,
-        "requests": 37,
-        "exchanges": 6,
-        "students_moved": 16,
-        "requesters_helped": 15
+        "student_disruption": 0.14018182768088683,
+        "room_disruption": 0.2734838628635833,
+        "students_past_true_firm_limit": 0.059479166666666666,
+        "requests": 32,
+        "exchanges": 2,
+        "students_moved": 6,
+        "requesters_helped": 5
       },
       "bound: honest answers, oracle severities": {
-        "student_disruption": 0.06893993269375659,
-        "room_disruption": 0.1432130695963512,
-        "students_past_true_firm_limit": 0.033437499999999995
+        "student_disruption": 0.07355684153059164,
+        "room_disruption": 0.1508985059533291,
+        "students_past_true_firm_limit": 0.034791666666666665
       },
       "calibrated_channels": {
-        "comfort": 0.36,
-        "focus": 2.04,
-        "privacy": 0.47,
-        "sleep": 1.2,
-        "space": 0.93
+        "comfort": 0.04,
+        "focus": 1.07,
+        "privacy": 0.95,
+        "sleep": 2.1,
+        "space": 0.84
       }
     },
     {
       "seed": 2,
       "random placement": {
-        "student_disruption": 0.35161800280041533,
-        "room_disruption": 0.5677260369137422,
-        "students_past_true_firm_limit": 0.30875
+        "student_disruption": 0.4394015688974963,
+        "room_disruption": 0.6689264021818553,
+        "students_past_true_firm_limit": 0.39177083333333335
       },
       "rules v1 (equal severities)": {
-        "student_disruption": 0.14151769148622653,
-        "room_disruption": 0.27707195534946616,
-        "students_past_true_firm_limit": 0.13374999999999998
+        "student_disruption": 0.144753108832467,
+        "room_disruption": 0.2821633844959601,
+        "students_past_true_firm_limit": 0.111875
       },
       "rules + oracle severities": {
-        "student_disruption": 0.13603244773359413,
-        "room_disruption": 0.26453285958235795,
-        "students_past_true_firm_limit": 0.13625
+        "student_disruption": 0.15247144483167918,
+        "room_disruption": 0.2961888753159652,
+        "students_past_true_firm_limit": 0.13218749999999999
       },
       "rules + calibrated severities (1 prior intake)": {
-        "student_disruption": 0.1251117737179403,
-        "room_disruption": 0.24614235879473145,
-        "students_past_true_firm_limit": 0.1084375
+        "student_disruption": 0.16206528530976655,
+        "room_disruption": 0.30720262345042015,
+        "students_past_true_firm_limit": 0.14177083333333335
       },
       "robust scoring": {
-        "student_disruption": 0.11342423142101193,
-        "room_disruption": 0.2303718760194402,
-        "students_past_true_firm_limit": 0.057291666666666664
+        "student_disruption": 0.132489944232808,
+        "room_disruption": 0.26369507634905726,
+        "students_past_true_firm_limit": 0.09104166666666667
       },
       "robust + week-2 re-agreement": {
-        "student_disruption": 0.10131858476624486,
-        "room_disruption": 0.20680636882970332,
-        "students_past_true_firm_limit": 0.04541666666666667,
-        "requests": 23,
+        "student_disruption": 0.11639371715686737,
+        "room_disruption": 0.2344642114870134,
+        "students_past_true_firm_limit": 0.06843750000000001,
+        "requests": 35,
         "exchanges": 0,
         "students_moved": 0,
         "requesters_helped": 0
       },
       "robust + re-agreement + swap exchange": {
-        "student_disruption": 0.09891366378522129,
-        "room_disruption": 0.20204599945758198,
-        "students_past_true_firm_limit": 0.041041666666666664,
-        "requests": 23,
-        "exchanges": 2,
-        "students_moved": 4,
-        "requesters_helped": 3
+        "student_disruption": 0.11606441197168799,
+        "room_disruption": 0.2316749290283434,
+        "students_past_true_firm_limit": 0.06145833333333334,
+        "requests": 35,
+        "exchanges": 3,
+        "students_moved": 8,
+        "requesters_helped": 5
       },
       "bound: honest answers, oracle severities": {
-        "student_disruption": 0.06963454747714054,
-        "room_disruption": 0.14316533490062178,
-        "students_past_true_firm_limit": 0.03208333333333334
+        "student_disruption": 0.07378362677828974,
+        "room_disruption": 0.1515630103438984,
+        "students_past_true_firm_limit": 0.03270833333333334
       },
       "calibrated_channels": {
-        "comfort": 1.07,
-        "focus": 0.82,
-        "privacy": 0.0,
-        "sleep": 1.8,
-        "space": 1.31
+        "comfort": 0.98,
+        "focus": 1.22,
+        "privacy": 0.88,
+        "sleep": 0.96,
+        "space": 0.96
       }
     },
     {
       "seed": 3,
       "random placement": {
-        "student_disruption": 0.37054319158788884,
-        "room_disruption": 0.6089957589759258,
-        "students_past_true_firm_limit": 0.33989583333333334
+        "student_disruption": 0.41641316739652334,
+        "room_disruption": 0.6371649678849454,
+        "students_past_true_firm_limit": 0.36375
       },
       "rules v1 (equal severities)": {
-        "student_disruption": 0.12209213809870782,
-        "room_disruption": 0.24205782193348654,
-        "students_past_true_firm_limit": 0.11333333333333334
+        "student_disruption": 0.1382827028108234,
+        "room_disruption": 0.2709942336128319,
+        "students_past_true_firm_limit": 0.11520833333333334
       },
       "rules + oracle severities": {
-        "student_disruption": 0.12473136481941513,
-        "room_disruption": 0.24498005190310285,
-        "students_past_true_firm_limit": 0.1146875
+        "student_disruption": 0.13841403874456568,
+        "room_disruption": 0.2730026820499425,
+        "students_past_true_firm_limit": 0.11520833333333333
       },
       "rules + calibrated severities (1 prior intake)": {
-        "student_disruption": 0.1264356077660188,
-        "room_disruption": 0.2514719292161073,
-        "students_past_true_firm_limit": 0.12135416666666668
+        "student_disruption": 0.1522985366868663,
+        "room_disruption": 0.29093560067619445,
+        "students_past_true_firm_limit": 0.138125
       },
       "robust scoring": {
-        "student_disruption": 0.11831345418873519,
-        "room_disruption": 0.23683656305673687,
-        "students_past_true_firm_limit": 0.08291666666666667
+        "student_disruption": 0.13153736363064572,
+        "room_disruption": 0.26155160894969787,
+        "students_past_true_firm_limit": 0.07906250000000001
       },
       "robust + week-2 re-agreement": {
-        "student_disruption": 0.10489479418736847,
-        "room_disruption": 0.21144422604558602,
-        "students_past_true_firm_limit": 0.06135416666666667,
-        "requests": 30,
+        "student_disruption": 0.11434258437673549,
+        "room_disruption": 0.22986687462355399,
+        "students_past_true_firm_limit": 0.059583333333333335,
+        "requests": 36,
         "exchanges": 0,
         "students_moved": 0,
         "requesters_helped": 0
       },
       "robust + re-agreement + swap exchange": {
-        "student_disruption": 0.10274430335876737,
-        "room_disruption": 0.20679254800792435,
-        "students_past_true_firm_limit": 0.05354166666666667,
-        "requests": 30,
-        "exchanges": 3,
-        "students_moved": 9,
-        "requesters_helped": 9
+        "student_disruption": 0.11290642449865335,
+        "room_disruption": 0.22650703480164722,
+        "students_past_true_firm_limit": 0.05322916666666667,
+        "requests": 36,
+        "exchanges": 2,
+        "students_moved": 6,
+        "requesters_helped": 6
       },
       "bound: honest answers, oracle severities": {
-        "student_disruption": 0.06929553843931952,
-        "room_disruption": 0.14108249047363736,
-        "students_past_true_firm_limit": 0.03156250000000001
+        "student_disruption": 0.07639031110494607,
+        "room_disruption": 0.1566667123415188,
+        "students_past_true_firm_limit": 0.0390625
       },
       "calibrated_channels": {
-        "comfort": 0.92,
-        "focus": 1.82,
-        "privacy": 0.0,
-        "sleep": 1.0,
-        "space": 1.26
+        "comfort": 0.69,
+        "focus": 2.27,
+        "privacy": 0.55,
+        "sleep": 1.3,
+        "space": 0.19
       }
     }
   ],
   "value_of_information": {
     "baseline world": {
-      "student_disruption": 0.13255096856783985,
-      "room_disruption": 0.2611626470328769,
-      "students_past_true_firm_limit": 0.12597222222222224
+      "student_disruption": 0.14314423644419877,
+      "room_disruption": 0.27940284227173806,
+      "students_past_true_firm_limit": 0.11517361111111112
     },
     "no idealisation": {
-      "student_disruption": 0.09656736205071,
-      "room_disruption": 0.19641352781551144,
-      "students_past_true_firm_limit": 0.06885416666666667
+      "student_disruption": 0.10531905561618547,
+      "room_disruption": 0.2112049621581219,
+      "students_past_true_firm_limit": 0.06552083333333333
     },
     "no random answer error": {
-      "student_disruption": 0.11160940709629187,
-      "room_disruption": 0.22227273113404725,
-      "students_past_true_firm_limit": 0.09100694444444445
+      "student_disruption": 0.1212811558665499,
+      "room_disruption": 0.23978259504815433,
+      "students_past_true_firm_limit": 0.09243055555555556
     },
     "no over-claimed flexibility": {
-      "student_disruption": 0.12695613242104395,
-      "room_disruption": 0.2501631145965155,
-      "students_past_true_firm_limit": 0.11034722222222222
+      "student_disruption": 0.14411750842830642,
+      "room_disruption": 0.2817318500545283,
+      "students_past_true_firm_limit": 0.12350694444444443
     },
     "commitments always kept": {
-      "student_disruption": 0.1188325051826612,
-      "room_disruption": 0.23598697041517833,
-      "students_past_true_firm_limit": 0.10777777777777776
+      "student_disruption": 0.12554312496065315,
+      "room_disruption": 0.24953568755283217,
+      "students_past_true_firm_limit": 0.09555555555555556
     },
     "no unknown answers": {
-      "student_disruption": 0.1219916585929917,
-      "room_disruption": 0.24301933918713792,
-      "students_past_true_firm_limit": 0.11079861111111111
+      "student_disruption": 0.13541593249859998,
+      "room_disruption": 0.2657020928806191,
+      "students_past_true_firm_limit": 0.11024305555555554
     },
     "lever: better instrument (idealise & error halved)": {
-      "student_disruption": 0.10231344107523603,
-      "room_disruption": 0.20665297286694773,
-      "students_past_true_firm_limit": 0.07763888888888888
+      "student_disruption": 0.1177576721014289,
+      "room_disruption": 0.2305140565273807,
+      "students_past_true_firm_limit": 0.08694444444444445
     },
     "lever: agreement raises keeping to 90%": {
-      "student_disruption": 0.12636129394683177,
-      "room_disruption": 0.2499636446717468,
-      "students_past_true_firm_limit": 0.11788194444444444
+      "student_disruption": 0.13559906740807195,
+      "room_disruption": 0.26652284249640457,
+      "students_past_true_firm_limit": 0.10704861111111112
     },
     "all reporting errors removed": {
-      "student_disruption": 0.05373614455379613,
-      "room_disruption": 0.1132810157613261,
+      "student_disruption": 0.054780505395667645,
+      "room_disruption": 0.11536508671237806,
       "students_past_true_firm_limit": 0.0
     }
   },
   "learning_data": {
     "deterministic optimum": {
-      "l1_error": 1.1491085912386576,
-      "spearman": -0.10519567041703082,
-      "next_intake_disruption": 0.14883457665240651,
-      "n_obs": 467.3333333333333
+      "l1_error": 1.2414981150627138,
+      "spearman": 0.10566635643067342,
+      "next_intake_disruption": 0.15698222838744857,
+      "n_obs": 466.6666666666667
     },
     "random among near-optimal drafts (K=5, eps=2%)": {
-      "l1_error": 0.6946067182223001,
-      "spearman": 0.38290036079858075,
-      "next_intake_disruption": 0.14189188950687692,
-      "n_obs": 468.3333333333333
+      "l1_error": 1.0492584166526793,
+      "spearman": -0.0582264781602988,
+      "next_intake_disruption": 0.16738217032495942,
+      "n_obs": 464.3333333333333
     },
     "pool split: half engine, half random (the trial)": {
-      "l1_error": 0.4939925039609274,
-      "spearman": 0.5,
-      "next_intake_disruption": 0.1339478752836263,
-      "n_obs": 453.6666666666667
+      "l1_error": 0.5882771468162536,
+      "spearman": 0.29155981149363214,
+      "next_intake_disruption": 0.15340432014656202,
+      "n_obs": 455.3333333333333
     },
     "pool split, two intakes pooled": {
-      "l1_error": 0.38714605156580606,
-      "spearman": 0.39999999999999997,
-      "next_intake_disruption": 0.13487814338390727,
-      "n_obs": 905.0
+      "l1_error": 0.47136329762140905,
+      "spearman": 0.7666666666666666,
+      "next_intake_disruption": 0.15240509835842808,
+      "n_obs": 903.0
     }
   },
-  "wall_seconds": 1184.2
+  "wall_seconds": 2025.3
 }

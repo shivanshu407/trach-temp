@@ -37,7 +37,7 @@ Answer values (JSON)::
     bws              [most_key, least_key]
     flex             level index (int) or null
     confirm          "keep" or "edit:<item_id>"
-    sociability      int; conflict_style int or null; interests list of keys
+    interests        list of keys
 """
 from __future__ import annotations
 
@@ -264,7 +264,7 @@ def parse_value(item: Item, value):
         if bad or len(set(value)) != len(value):
             raise ApiError(400, "Pick from the topics listed on this screen.")
         return tuple(value)
-    # single choice: behaviour, fan/AC tolerance, flex, confirm, sociability, conflict style
+    # single choice: behaviour, fan/AC tolerance, flex, confirm
     if not isinstance(value, (int, str)) or isinstance(value, bool) or value not in allowed:
         raise ApiError(400, "Please choose one of the options to carry on.")
     return value

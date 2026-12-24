@@ -274,15 +274,6 @@
     return item('confirm:' + check, 'confirm', text, opts, null, '', SECONDS.confirm,
       { check: check, edits: edits.map(function (e) { return e[0]; }) });
   }
-  function sociabilityItem() {
-    return item('sociability', 'sociability', X.SOCIABILITY_Q, X.SOCIABILITY_OPTS.map(function (s, i) { return opt(i, s); }),
-      null, '', SECONDS.sociability);
-  }
-  function conflictItem() {
-    return item('conflict_style', 'conflict_style', X.CONFLICT_Q,
-      X.CONFLICT_OPTS.map(function (s, i) { return opt(i, s); }).concat([opt(NOT_SURE, NOT_SURE_LABEL)]),
-      null, '', SECONDS.conflict_style);
-  }
   function interestsItem() {
     return item('interests', 'interests', X.INTERESTS_Q, X.INTERESTS.map(function (k) { return opt(k, k); }),
       null, '', SECONDS.interests, { input: 'multi', value: 'iterable of keys' });
@@ -313,8 +304,8 @@
   function sleepHours(late, alarm) { return ALARM_HOUR[alarm] + 24.0 - LIGHTS_OFF_HOUR[late]; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function clock(h) {            // adaptive._clock
-    h = ((h % 24) + 24) % 24;
-    return pad2(Math.floor(h)) + ':' + pad2(pyRoundHalfEven((h % 1) * 60));
+    var m = pyRoundHalfEven((((h % 24) + 24) % 24) * 60), hour = Math.floor(m / 60);
+    return (hour % 12 || 12) + (m % 60 ? ':' + pad2(m % 60) : '') + (hour < 12 ? ' am' : ' pm');
   }
   function pyRoundHalfEven(x) {
     var f = Math.floor(x), d = x - f;
@@ -376,9 +367,6 @@
     this.bwsCore = this.design.map(function () { return null; });
     this.bwsExtra = [];
     this.bwsDone = false;
-    this.sociability = null;
-    this.conflict = null;
-    this.conflictAnswered = false;
     this.interests = null;
     this.pending = [];
     this.asked = {};
@@ -467,8 +455,8 @@
     if (this.firmTopics().length > this.firmBudget) return [STORY.length - 1, 0.95];
     if (this.complete && !this._reopened) return [STORY.length + 1, 1.0];
     var d = this.bwsCore.filter(function (c) { return c !== null; }).length + this.bwsExtra.length +
-      (this.sociability !== null ? 1 : 0) + (this.conflictAnswered ? 1 : 0) + (this.interests !== null ? 1 : 0);
-    var total = this.bwsCore.length + EXPECTED_TIEBREAK + 3;
+      (this.interests !== null ? 1 : 0);
+    var total = this.bwsCore.length + EXPECTED_TIEBREAK + 1;
     return [STORY.length, round3(Math.min(d / total, 0.95))];
   };
 
@@ -485,8 +473,6 @@
     if (this.firmTopics().length > this.firmBudget) rem += S.firm_resolve;
     rem += this.bwsCore.filter(function (c) { return c === null; }).length * S.bws;
     if (!this.bwsDone) rem += Math.min(EXPECTED_TIEBREAK, this.maxTiebreak - this.bwsExtra.length) * S.bws;
-    rem += (this.sociability === null ? 1 : 0) * S.sociability;
-    rem += (!this.conflictAnswered ? 1 : 0) * S.conflict_style;
     rem += (this.interests === null ? 1 : 0) * S.interests;
     var cur = this.next();
     rem += this.pending.filter(function (p) { return p.kind === 'confirm'; }).length * S.confirm;
@@ -518,8 +504,6 @@
       }
       this.bwsDone = true;
     }
-    if (this.sociability === null) return sociabilityItem();
-    if (!this.conflictAnswered) return conflictItem();
     if (this.interests === null) return interestsItem();
     return null;
   };
@@ -634,16 +618,6 @@
     var parts = value.slice(5).split(':');
     this.pending.unshift(parts[0] === 'beh' ? behaviourItem(parts[1]) : toleranceItem(parts[1]));
   };
-  Session.prototype._on_sociability = function (it, value) {
-    var v = pyInt(value);
-    if (!(0 <= v && v <= 4)) throw new Error('sociability is 0..4');
-    this.sociability = v;
-  };
-  Session.prototype._on_conflict_style = function (it, value) {
-    if (!isNotSure(value) && [0, 1, 2].indexOf(pyInt(value)) < 0) throw new Error('conflict style is 0..2 or None');
-    this.conflict = isNotSure(value) ? null : pyInt(value);
-    this.conflictAnswered = true;
-  };
   Session.prototype._on_interests = function (it, value) {
     var mask;
     if (isInt(value)) mask = value;
@@ -730,10 +704,9 @@
     var firm = firmMask(beh, acc);
     var res = this._bwsRank();
     var weight = tiers(res.order, firm, this.tierQuota);
-    if (this.conflict === null) flags.push('conflict_style_not_sure');
     return { behaviour: beh, flex: flex, pref: pref, acc: acc, weight: weight, flex_asked: flexAsked,
-      pref_answered: answered, sociability: this.sociability, interests: this.interests,
-      conflict_style: this.conflict === null ? 1 : this.conflict, bws_order: res.order, flags: flags,
+      pref_answered: answered, sociability: X.NEUTRAL_SOCIABILITY, interests: this.interests,
+      conflict_style: X.NEUTRAL_CONFLICT, bws_order: res.order, flags: flags,
       n_items: this.nItems, seconds: this.seconds, taps: this.taps, version: X.INSTRUMENT_VERSION,
       minutes: (this.seconds + X.FIXED_SECONDS) / 60.0 };
   };
@@ -764,10 +737,6 @@
     });
     var top = r.bws_order.filter(function (t) { return r.weight[t] === 4; }).map(function (t) { return TOPICS[t].label.toLowerCase(); });
     if (top.length) out.push({ item_id: null, text: top.join('; '), role: 'importance', topic: null, label: 'Matters most to you' });
-    out.push({ item_id: 'sociability', text: X.SOCIABILITY_OPTS[r.sociability].toLowerCase(), role: 'profile', topic: null, label: 'Free time' });
-    out.push({ item_id: 'conflict_style', text: X.CONFLICT_OPTS[r.conflict_style].toLowerCase() +
-      (r.flags.indexOf('conflict_style_not_sure') >= 0 ? ' (you weren\'t sure)' : ''), role: 'profile', topic: null,
-      label: 'If something bothers you' });
     var picked = X.INTERESTS.filter(function (k, i) { return (r.interests >> i) & 1; });
     out.push({ item_id: 'interests', text: picked.length ? picked.join(', ') : '–', role: 'profile', topic: null,
       label: 'Happy to talk about' });
@@ -1333,7 +1302,7 @@
     var ch = session._chapter();
     var topicsDone = STORY_ORDER.filter(function (k) { return session.topicFinished(k); }).length;
     var bwsCore = session.bwsCore.filter(function (c) { return c !== null; }).length;
-    var profileDone = (session.sociability !== null ? 1 : 0) + (session.conflictAnswered ? 1 : 0) + (session.interests !== null ? 1 : 0);
+    var profileDone = session.interests !== null ? 1 : 0;
     return { answered: log.length, notSure: notSure, edits: edits, topicsDone: topicsDone,
       chaptersDone: Math.min(ch[0], CHAPTERS.length), bwsCore: bwsCore, profileDone: profileDone, complete: session.complete };
   }

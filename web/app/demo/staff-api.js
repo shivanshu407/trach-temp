@@ -104,12 +104,11 @@
   Engine.prototype.scores = function (g) {
     var k = g.join();
     if (this.cache[k]) return this.cache[k];
-    if (g.length < 2) return (this.cache[k] = { feasible: true, review: false, max: 0, fragility: 0, two: false });
-    var s = this.cohort.score(g), fails = 0, n = this.noise[0].length / T, soc = this.cohort.rows;
+    if (g.length < 2) return (this.cache[k] = { feasible: true, review: false, max: 0, fragility: 0 });
+    var s = this.cohort.score(g), fails = 0, n = this.noise[0].length / T;
     for (var i = 0; i < n; i++) if (!this.sample(g, i).feasible) fails++;
-    var far = function (a, b, c) { var d = function (x, y) { return Math.abs(soc[g[x]].sociability - soc[g[y]].sociability); }; return d(a, b) <= 1 && d(a, c) >= 3 && d(b, c) >= 3; };
     return (this.cache[k] = { feasible: s.feasible, review: s.review, max: s.feasible ? Math.max.apply(null, s.burden) : null,
-      fragility: Math.round(100 * fails / n) / 100, two: g.length === 3 && (far(0, 1, 2) || far(0, 2, 1) || far(1, 2, 0)) });
+      fragility: Math.round(100 * fails / n) / 100 });
   };
 
   function roomRow(eng, e) {
@@ -118,12 +117,11 @@
     if (sc.review) why.push('Works only if unanswered questions turn out fine');
     if (!sc.feasible) why.push('No longer works after new answers');
     if (high) why.push('One side gives a lot');
-    if (sc.two) why.push('Risk of two against one');
     if (sc.fragility >= 0.4) why.push("Close to someone's limit");
     if (!g.every(function (r) { return usable(eng.students[r]); })) why.push('Based on few answers');
     return { room: e.key, beds: e.cap, locked: e.locked, edited: e.edited,
       members: g.map(function (r) { var s = eng.students[r]; return { id: s.id, roll: s.roll, name: s.name, answered: usable(s) }; }),
-      comfort: R.comfort(sc.max), attention: why, review: why.length > 0 && (sc.review || high || sc.two || !sc.feasible || g.length < 2) };
+      comfort: R.comfort(sc.max), attention: why, review: sc.review || high || !sc.feasible || g.length < 2 };
   }
   var WHY = { firm: 'No room here works for them yet. Talk to them about options.', missing: 'Too few answers to place safely. Ask them to finish the survey.',
     room: 'No beds left. Add a room.', packing: 'Fits some rooms, but those were better used. Place by hand.' };
@@ -427,6 +425,7 @@
       if (says('feeling', 'bad')) why.push("Someone says it's going badly");
       if (says('want', 'talk')) why.push('Someone asked to talk');
       if (says('want', 'move')) why.push('Someone asked to move');
+      R.ASKS.forEach(function (a) { if (mine.some(function (x) { return x.asks && x.asks[a.key] === a.options.length - 1; })) why.push(R.RAISED[a.key]); });
       if (mine.length && g.length >= 2) {
         var s = c.cohort.score(g);
         if (!s.feasible) why.push("What's happening doesn't fit someone's limit");
@@ -485,21 +484,23 @@
       for (var k = j + 1; k < pool.length; k++) { add([pool[i], pool[j], pool[k]]); add([pool[i], pool[k], pool[j]]); }
     }
     valid.sort(function (a, b) { return b.value - a.value; });
-    // Branch and bound over rooms: take or skip each swap, best first.
-    var best = [], bestValue = 0, steps = 0, taken = {};
-    (function go(at, picked, value) {
+    // Branch and bound: take or skip each swap, best first. What is left can help at most the askers whose
+    // own swaps are still free, and gain at most the best free gain for each of them.
+    valid.forEach(function (ex) { ex.asks = ex.movers.filter(function (s) { return req[s]; }); ex.extra = ex.value - 1000 * ex.asks.length; });
+    var best = [], bestValue = 0, steps = 0;
+    (function go(left, picked, value) {
       if (value > bestValue) { bestValue = value; best = picked.slice(); }
-      for (var n = at; n < valid.length; n++) {
-        if (++steps > 200000) return;
-        var ex = valid[n], room = groups.length, bound = value;
-        if (ex.rooms.some(function (r) { return taken[r]; })) continue;
-        for (var m = n, freeAsk = Object.keys(req).filter(function (s) { return !taken[where[s]]; }).length, seen = 0; m < valid.length && seen < Math.min(freeAsk, room); m++, seen++) bound += valid[m].value;
+      while (left.length) {
+        if (++steps > 60000) return;
+        var most = {}, bound = value;
+        left.forEach(function (ex) { ex.asks.forEach(function (s) { if (!(most[s] >= ex.extra)) most[s] = ex.extra; }); });
+        Object.keys(most).forEach(function (s) { bound += 1000 + Math.max(0, most[s]); });
         if (bound <= bestValue) return;
-        ex.rooms.forEach(function (r) { taken[r] = 1; }); picked.push(ex);
-        go(n + 1, picked, value + ex.value);
-        picked.pop(); ex.rooms.forEach(function (r) { delete taken[r]; });
+        var ex = left[0];
+        left = left.slice(1);
+        go(left.filter(function (y) { return !y.rooms.some(function (r) { return ex.rooms.indexOf(r) >= 0; }); }), picked.concat(ex), value + ex.value);
       }
-    })(0, [], 0);
+    })(valid, [], 0);
     return { c: c, found: best, value: bestValue };
   }
   function moves(o, eng, ex) {
@@ -659,6 +660,7 @@
   function settings(b) {
     var cur = copy(db.settings);
     ['college', 'contact'].forEach(function (k) { if (k in b) cur[k] = text(b[k], k.charAt(0).toUpperCase() + k.slice(1), 80); });
+    if ('food_rule' in b) cur.food_rule = String(b.food_rule || '').trim() ? text(b.food_rule, 'The food rule', 200) : '';
     ['closes', 'rooms_out', 'move_in'].forEach(function (k) {
       if (!(k in b)) return;
       if (!/^\d{4}-\d\d-\d\d$/.test(b[k]) || R.day(b[k], 0) !== b[k]) err(400, 'Dates look like 2027-07-15');
@@ -724,6 +726,7 @@
   var BASE = 'https://rooms.college.example';
   var GET = {
     me: function () { return { user: user, reasons: db.reasons, base: BASE }; }, overview: overview, events: events, students: students,
+    rooms: function (q) { return { rooms: hostel(q.hostel).rooms.map(function (r) { return { room: r[0], beds: r[1] }; }) }; },
     draft: function (q) { return draft(q.hostel); }, room: function (q) { return room(q.hostel, q.room || ''); }, after: function (q) { return after(q.hostel); }, swaps: function (q) { return swaps(q.hostel); }
   };
   var POST = {

@@ -6,7 +6,7 @@ import pytest
 
 from trach.audit import summary
 from trach.candidates import exhaustive, score_all_pairs
-from trach.model import N_LEVELS, T, TOPIC_INDEX as TI, UNKNOWN, Cohort, Room
+from trach.model import N_LEVELS, T, TOPIC_INDEX as TI, TOPICS, UNKNOWN, Cohort, Room
 from trach.pipeline import run_job
 from trach.scoring import Scorer, ScoringConfig, phi
 from trach.solver import attach_rooms, build_candidates, solve
@@ -101,9 +101,9 @@ def test_threshold_topics_are_pairwise_decomposable():
     pairs are feasible is itself feasible. Checked on random cohorts with additive topics
     neutralised, so joint checks are only needed for additive load."""
     c = make_cohort(120, seed=11)
-    for key in ("guests", "in_room_audio"):
-        t = TI[key]
-        c.acc[:, t] = N_LEVELS[t] - 1
+    for t, topic in enumerate(TOPICS):
+        if topic.aggregate == "sum":
+            c.acc[:, t] = N_LEVELS[t] - 1
     sc = Scorer(c)
     pt = score_all_pairs(sc)
     rng = np.random.default_rng(0)

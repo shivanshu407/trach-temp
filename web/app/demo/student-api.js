@@ -33,8 +33,8 @@
   }
   function roomView(o, page, number, names, promises) {
     var opens = R.day(dates(o).move_in, 14), done = !!o.checkin;
-    return { number: number, roommates: names, shared: page.shared, rules: page.rules, promises: promises, talk: page.talk, version: 1,
-      agreed: !!o.agreed, all_agreed: !!o.agreed, checkin: { done: done, open: R.day() >= opens, opens: opens, topics: done ? [] : R.checkinTopics(page) } };
+    return { number: number, roommates: names, shared: page.shared, rules: page.rules, promises: promises, talk: page.talk, first_night: R.FIRST_NIGHT, version: 1,
+      agreed: !!o.agreed, all_agreed: !!o.agreed, checkin: { done: done, open: R.day() >= opens, opens: opens, topics: done ? [] : R.checkinTopics(page), asks: done ? [] : R.ASKS } };
   }
 
   // ------------------------------------------------------------------ Service.student_state
@@ -44,7 +44,7 @@
       : { closes: R.day(null, 5), rooms_out: R.day(null, 12), move_in: R.day(null, 19) };
   }
   function shared(f, o) {
-    return { college: f.college, contact: f.contact, stage: o.stage, survey: 'open', seed: SEED, guardian: o.guardian || 'not_needed', consent: true,
+    return { college: f.college, contact: f.contact, food_rule: f.food_rule || '', office_note: R.officeNote(f.contact), stage: o.stage, survey: 'open', seed: SEED, guardian: o.guardian || 'not_needed', consent: true,
       dates: dates(o), instrument: G.INSTRUMENT_VERSION, deck: TR.DECK.version, sealed: false };
   }
   function state() {

@@ -29,6 +29,7 @@ def _roomverse_generator():
 
 
 def build() -> dict[Path, str]:
+    from trach.chemistry import PRODUCT_WEIGHT
     from trach.persona import content as c, score as s
     from trach.product import pages
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
@@ -41,7 +42,8 @@ def build() -> dict[Path, str]:
                "personas": c.PERSONAS, "poles": c.POLES, "balanced": c.BALANCED, "typeInfo": c.TYPE_INFO, "footprint": c.FOOTPRINT,
                "footprintWords": c.FOOTPRINT_WORDS, "footprintNote": c.FOOTPRINT_NOTE, "reportNote": c.REPORT_NOTE,
                "careerNote": c.CAREER_NOTE, "types": c.TYPES,
-               "rules": {"thirds": s.CARD_THIRDS, "fastMs": s.FAST_MS, "sameSpot": s.SAME_SPOT_SHARE, "low": s.LOW_QUALITY},
+               "rules": {"thirds": s.CARD_THIRDS, "fastMs": s.FAST_MS, "sameSpot": s.SAME_SPOT_SHARE, "low": s.LOW_QUALITY,
+                         "voiceCut": s.VOICE_CUT, "chemistry": PRODUCT_WEIGHT},
                "starters": pages.STARTERS, "fanWords": pages.FAN_WORDS}
     empty = "personas:[],XP_RULES:{},RANKS:[],BADGES:[],TOPIC_ZONE:{},CHAPTER_TIME:{},ROOM_MAP:{},ROOM_DEFAULTS:{}"
     return {APP / "shared" / "survey-data.js": f"{head}window.SV=window.SV||{{}};\nSV.DATA={{version:3,TRACH:{dump(_roomverse_generator().trach_data())},\n{empty}}};\n"

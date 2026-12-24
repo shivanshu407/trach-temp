@@ -25,7 +25,7 @@ The simulations in §12.9–12.10 changed the order of priorities in an earlier 
    - A **swap exchange** moves students who are still past a firm limit.
    - In simulation, re-agreement alone did more than any change to the matching algorithm (§12.9). *(§11)*
 3. **Score rooms, not pairs, and plan for misreporting.**
-   - Treat each room as a negotiation over house rules, and model load that adds up (guests, noise). A sum-of-pairs model put students in triples past a firm limit (§12.4).
+   - Treat each room as a negotiation over house rules, and model load that adds up (guests, noise, night-time talking). A sum-of-pairs model put students in triples past a firm limit (§12.4).
    - The optimiser packs students right up to their *reported* limits, so small reporting errors become real dealbreaker crossings (§12.6).
    - **Robust scoring** (rooms are scored under plausible "what they really meant" versions of the answers) reduces those crossings at almost no cost in friction. It is the recommended production setting; in the reference engine it is opt-in (`ScoringConfig.robust_samples`) because it makes placement about 4× slower. *(§5)*
 4. **Optimise the whole hostel; this part is solved.**
@@ -45,7 +45,7 @@ The simulations in §12.9–12.10 changed the order of priorities in an earlier 
    - **Kill criterion:** if a 10-question plain survey does as well, sell the workflow and drop the matching premium. *(§9–10, §15)*
 7. **Non-negotiable guardrails.**
    - No identity or mental-health inputs.
-   - A segregation audit against random placement (food/diet especially).
+   - A segregation audit against random placement, for every answer matching reads. No question about food (§13.3).
    - DPDP-compliant consent.
    - A staff-only path for accommodations. *(§13)*
 
@@ -59,12 +59,12 @@ The simulations in §12.9–12.10 changed the order of priorities in an earlier 
 - More solver work.
 - Promising safety or good conduct.
 
-**Why this is the optimal direction, not just a good one.** Two things limit match quality, and the optimiser is neither:
+**Why we think this is the right order of work.** In our simulation, two things limit match quality, and the optimiser is neither:
 
 1. **How truthfully students describe themselves.** Fix this with survey design, roommate reports and commitments.
 2. **Whether rooms adapt once the truth is known.** Fix this with week-2 re-agreement and swaps.
 
-Solving the hostel is already provably near-optimal and takes seconds. So every marginal hour goes into the survey, the week-2 loop and the warden workflow. The trial then decides whether matching itself is worth a premium.
+Solving a hostel of 1,000 is within about 0.1% of the best the rules allow, and a simple greedy pass comes close too (§12.5a). So more solver work buys almost nothing, and every hour goes into the survey, the week-2 loop and the warden workflow. None of this shows that matching beats random rooms plus good house rules. No study we found has tested that, and only the trial can.
 
 ---
 
@@ -116,7 +116,7 @@ The previous plan is sensible: behaviour over traits, warden review, conservativ
 | # | Previous plan | Change | Why it matters |
 |---|---|---|---|
 | 1 | Score each topic pairwise, then add a "joint check" for triples | **Score every room as a negotiation**: for each topic, find the house rule (norm) that is cheapest for the whole room; costs and feasibility fall out of it | One mechanism for doubles and triples; produces the roommate agreement for free; explains itself (§5.2) |
-| 2 | "Every pair in a triple can look feasible while the group cannot" as a general concern | **Proved where it can and cannot happen.** For schedule-type and shared-setting topics, pairwise feasibility *implies* room feasibility (Helly property, §5.4). It fails only for **additive load** (guests, noise evenings), which the plan did not model | Correctness. In synthetic cohorts, **about a quarter of triples whose three pairs all work fail as a room** once load adds up; a sum-of-pairs model placed **84 students into triples that break someone's firm limit** (§12.4) |
+| 2 | "Every pair in a triple can look feasible while the group cannot" as a general concern | **Proved where it can and cannot happen.** For schedule-type and shared-setting topics, pairwise feasibility *implies* room feasibility (Helly property, §5.4). It fails only for **additive load** (guests, noise evenings, night-time talking), which the plan did not model | Correctness. In synthetic cohorts, **about a quarter of triples whose three pairs all work fail as a room** once load adds up; a sum-of-pairs model placed **84 students into triples that break someone's firm limit** (§12.4) |
 | 3 | Count compromises with equal weight to avoid false precision | **Elicit importance with best–worst scaling** and use three coarse tiers (1/2/4). Equal counting *is* a weighting—an arbitrary one | Students trade off; asking them to rank trade-offs is far more reliable than rating sliders, and coarse tiers avoid false precision |
 | 4 | Students mark firm limits freely | **Firm-limit budget (max 3)** and **public commitments** | Without a budget, marking everything "firm" is a free, dominant strategy. Commitments shown to the roommate make "I can change" costly to fake (§4.4) |
 | 5 | Lexicographic: total compromises, then worst-off as tiebreak | **Coverage first, then a convex welfare function** φ(x)=x+γx² over per-student burden | A single tunable "inequality aversion" knob. Measured: the default costs **+1.5% total friction** and cuts the **worst-off student's burden by about a fifth** (8 → 6.5) vs. pure total-minimisation (§12.5b) |
@@ -124,7 +124,7 @@ The previous plan is sensible: behaviour over traits, warden review, conservativ
 | 7 | OR-Tools CP-SAT | **LP-based MIP (HiGHS) with greedy warm start, CP-SAT as fallback** | Measured on the same candidates and a 30 s limit: CP-SAT was 37% worse at 200 students and 114% worse at 1,000; HiGHS finished in under 2 s at 200. At 1,000 students the full job runs in 19–42 s with a certified gap ≤ 0.1% (§12.1) |
 | 8 | Learn later with "a simple model" | **Design for learning from day one**: log everything, and **randomise among near-optimal assignments** with known probabilities | Without this you only ever see outcomes for rooms your own rules chose (selective labels), and you cannot learn which rules are wrong (§9.3) |
 | 9 | Re-run keeps confirmed placements fixed | Also add a **minimal-disruption rerun** (penalise changes vs. the last draft) | Wardens lose trust when one edit reshuffles 300 unrelated rooms |
-| 10 | Generic compliance | **India-specific**: DPDP Act consent incl. verifiable parental consent for under-18s, food/diet as a behaviour with proxy-discrimination audits, regional-language instruments, WhatsApp/OTP flows | First-years can be 17 (the 2025 Rules exempt educational institutions from parental consent only for permitted purposes, so whether matching qualifies is a question for counsel); diet correlates with religion and caste; a lifestyle matcher can silently segregate (§13) |
+| 10 | Generic compliance | **India-specific**: DPDP Act consent incl. verifiable parental consent for under-18s, proxy-discrimination audits (food was a topic until instrument 2.0 and is now a college rule, §13.3), regional-language instruments, WhatsApp/OTP flows | First-years can be 17 (the 2025 Rules exempt educational institutions from parental consent only for permitted purposes, so whether matching qualifies is a question for counsel); everyday habits can stand in for religion and caste, so a lifestyle matcher can silently segregate (§13) |
 
 ---
 
@@ -179,27 +179,36 @@ For every room topic we ask three separate things:
 
 | Layer | Question form | Stored as |
 |---|---|---|
-| **Usual behaviour** | Concrete, anchored: *"On a normal weekday, your lights and screen are off by…"* with clock-time options | ordinal level `b` (or *unknown*) |
-| **Tolerance** | *"If your roommate's lights are on until ___, that's: fine / I'd rather not but OK / not OK for me"* | preferred cap `p`, acceptable cap `a` (above `a` = firm limit) |
-| **Flexibility** | *"If your room agreed lights-off by 23:30, could you reliably do that?"* asked only when it matters (§4.5) | committed floor `f ≤ b` |
+| **Usual behaviour** | Concrete, anchored: *"On a night before classes, your room light and laptop are usually off by…"* with clock-time options | ordinal level `b` (or *unknown*) |
+| **Tolerance** | *"Your roommate's light or laptop stays on until ___: fine / I'd rather not but OK / not OK for me"* | preferred cap `p`, acceptable cap `a` (above `a` = firm limit) |
+| **Flexibility** | *"If your room agreed on light and laptop off by 11:30 pm, could you reliably do that?"* asked only when it matters (§4.5) | committed floor `f ≤ b` |
 
 This is the "expectations over similarity" principle from the research turned into data. Similarity is never computed directly. Two night owls are compatible because each tolerates the other, not because they are alike.
 
-### 4.2 Room topics (v1)
+### 4.2 Room topics (instrument 2.0)
 
 Topics are chosen because they *happen in the room and affect the other person*. Each has a **kind**: *intensity* (more is more disruptive), *shared setting* (one value for the whole room), and an **aggregation rule** (*max*: you experience the worst single roommate; *sum*: load accumulates).
 
 | Topic | Kind / aggregation | Channel |
 |---|---|---|
-| Late lights and activity | intensity / max | sleep |
+| Light or laptop on late at night | intensity / max | sleep |
 | Early alarms, getting ready | intensity / max | sleep |
-| Calls, music, videos aloud | intensity / **sum** (evenings per month) | focus |
-| Friends dropping by | intensity / **sum** (visits per month) | space |
-| Clutter in shared space | intensity / max | space |
-| Food kept or eaten in room (none → packaged → veg → non-veg/eggs) | intensity / max | space |
+| Music, videos or calls out loud before bedtime | intensity / **sum** (evenings per month) | focus |
+| Friends coming over | intensity / **sum** (visits per month) | space |
+| Things left in shared space | intensity / max | space |
+| Talking in the room after someone's asleep | intensity / **sum** (nights per month) | sleep |
 | Using each other's things | intensity / max | privacy |
 | Fan / AC setting | shared setting | comfort |
-| *v1.1 candidates:* overnight guests, phone calls with family late at night, lights for prayer or early study, smoking/vaping (usually hostel policy, not matching), bathroom timing (attached bathrooms) | | |
+| *Next candidate:* friends or a roommate sitting on your bed. *Left out on purpose:* food (§13.3); overnight guests (hostel rules settle them); smoking and alcohol (a yes can mean admitting to a broken rule, so answers would be false and the record risky); hygiene and snoring (nobody answers honestly, or it is close to health). Smells and "do you two listen to each other?" are asked at the check-in instead | | |
+
+**Where the topics come from.** Version 1 took its topics and wording from an early draft. Version 2.0 checked each one against published lists of what roommates fall out over and the forms other colleges use:
+
+- Sleep, noise, tidiness, guests and borrowing appear in most of them.
+- Roommates talking was the most named sleep disturber in [a dormitory in Harbin, China](https://discovery.ucl.ac.uk/10090025/1/White%20rose%20Effects%20of%20sound%20environment%20on%20the%20sleep%20of%20college%20students%20in%20China.pdf) (71% of 90 students, one building), so it replaced food.
+- Every topic was reworded: 12-hour times, counts instead of "rarely", "a normal week with classes" instead of last week.
+- Two closing questions went, because the deck asks the same things with less of a right answer. Their engine columns are now read from the energy and voice cards (`trach/persona/score.py`).
+
+Indian evidence is thin, several papers were read only as abstracts, and no student has yet answered the new wording. §4.6 is still to do.
 
 **Not matching inputs (ever):** mental-health history, caste, religion, region, language, disability, sexuality. Accommodations (medical, disability, gender identity) go to a **staff-only accommodation path** that places hard constraints, never into the survey score (§13).
 
@@ -222,27 +231,27 @@ Treat importance tiers as a **soft signal**. Firm limits (absolute) carry the ha
 Every student answers strategically to some extent. We design so that honest answers are the best strategy:
 
 - **Firm-limit budget (max 3).** If firm limits were free, declaring everything firm would be weakly dominant: it only removes candidates who might bother you, and the cost (fewer options) is invisible. A budget forces a real trade-off. Students who need more go to the staff path.
-- **Commitments are public.** "I can change to lights-off by 23:30" appears, in the student's own words, in the roommate agreement both people see after matching. Cheap talk becomes a promise to a real person.
+- **Commitments are public.** "I can switch off by 11:30 pm" appears, in the student's own words, in the roommate agreement both people see after matching. Cheap talk becomes a promise to a real person.
 - **No compatibility score, and no type before the answers are in.** Students never see a compatibility number. *Changed in §19.3:* after submitting, a student sees a private report named after one of eight room objects. It appears only once the answers are locked, neither the college nor the roommate sees it, and no type is written as better. Students can still tell each other about it, so a later student may arrive with a favourite in mind. §19.6 says how to check.
-- **Say plainly that lying hurts you.** *"If you describe a tidier version of yourself, you'll be matched with someone who expects that person."*
+- **Say plainly that lying hurts you.** *"We use your answers to find a roommate who's okay with how you really live, so describe your real week."*
 - **Consistency checks.** Lights-off time vs. alarm time vs. class timetable; tolerance vs. own behaviour (people who do X but reject X in others get a gentle confirm screen, not a penalty).
 - **Friend collusion.** Friends will coordinate answers to be roomed together. If the college allows it, offer **mutual requests** explicitly, so gaming becomes unnecessary. Near-identical answer vectors submitted minutes apart are flagged for the warden, never auto-penalised.
 
 ### 4.5 Adaptive, short, story-shaped
 
 - **Adaptive branching, used sparingly.** The first design asked flexibility questions only when a student's behaviour exceeded a typical tolerance. Measured, that gating saved ~20 seconds and made placements ~7% worse on true burden, because 99% of students got at least one flexibility question anyway. **Ask flexibility whenever the behaviour could affect a roommate.** Measured length is **~6 minutes, ~47 taps** (§4.7). The earlier "~35 taps" target was not achievable: behaviour, tolerance and best–worst screens alone need ~28.
-- **Tolerance as a two-handle ruler.** Show the topic's levels once. One handle marks "fine up to", the other "OK up to", and everything beyond is shaded "not OK for me". The second handle starts at "no limit", so a firm limit takes a deliberate drag. It takes 2–3 taps, and contradictions like "fine at 01:30 but not OK at 00:30" are impossible to enter. A per-level three-way choice would cost 4–5 taps per topic.
+- **Tolerance as a two-handle ruler.** Show the topic's levels once. One handle marks "fine up to", the other "OK up to", and everything beyond is shaded "not OK for me". The second handle starts at "no limit", so a firm limit takes a deliberate drag. It takes 2–3 taps, and contradictions like "fine at 1:30 am but not OK at 12:30 am" are impossible to enter. A per-level three-way choice would cost 4–5 taps per topic.
 - **One coherent day.** The survey walks through a hostel day, topic by topic:
   - Morning: alarms.
-  - Afternoon: clutter, borrowing, food.
+  - Afternoon: clutter, borrowing.
   - Evening: guests, audio.
-  - Night: lights, fan/AC.
-  - Bedtime: the best–worst screens and a few questions about the student.
+  - Night: lights, talking after lights-off, fan/AC.
+  - Bedtime: the best–worst screens and what the student likes to talk about.
 
   Each topic runs behaviour → tolerance ruler → promise, with its scene line shown once. Chapters, and the room that fills in (bed, desk, shelf, fan, key), depend only on which topic the student is on, never on their answers (tested). The completion card follows the same order: one line per topic, with details on tap. Measured length is unchanged from the old grouped order (~31 screens, ~6 min).
 - **Story as wrapper, not as measurement.** The day-in-the-dorm story is the frame. Each scene ends in one **anchored behavioural item** with options of equal visual weight. Scenes never ask "what would you do" in hypotheticals where the honest answer is unknowable; they ask what you usually do, then what you'd accept.
 - **Anchoring vignettes** for the few unavoidably subjective items (e.g. "how tidy"): students rate two fixed vignettes ("Arjun leaves clothes on the chair for 2–3 days") so we can calibrate each student's personal scale (King, Murray, Salomon & Tandon, *APSR* 2004).
-- **Personality** (Big Five, BFI-2 facets) inspires scenes, especially for conflict style ("raises things directly / hints / avoids"), guest notice and borrowing. This survey's conflict-style answer is **not** a matching input. It drives the agreement prompts and check-in priority (§11). *Changed in §19.4:* the product also asks a separate deck, and three of its relational traits (making plans, closeness, speaking up) enter matching with a small, bounded weight. The evidence for trait matching is mixed, so this is a prior to test, not a finding. The engine's default leaves it off (`ScoringConfig.chemistry = 0`).
+- **Personality** (Big Five, BFI-2 facets) inspires scenes, especially for conflict style ("raises things directly / hints / avoids"), guest notice and borrowing. Conflict style, read from the deck's voice cards since version 2.0, drives the agreement prompts and check-in priority (§11). *Changed in §19.4:* the product also asks a separate deck, and three of its relational traits (making plans, closeness, speaking up) enter matching with a small, bounded weight. The evidence for trait matching is mixed, so this is a prior to test, not a finding. The engine's default leaves it off (`ScoringConfig.chemistry = 0`).
 - **Interests** (anime, cricket, games, books…) are a conversation starter. In the reference engine they only break ties. In the product they are a small part of chemistry (§19.4): they can tip a choice between rooms that already work, never excuse a crossed limit.
 
 ### 4.6 Instrument validation (before any real placement)
@@ -281,7 +290,7 @@ For student *i* and topic *t*: behaviour $b_i$, committed floor $f_i \le b_i$, p
 
 ### 5.2 Scoring one room
 
-For a room $G$ and each topic, consider every candidate **norm** $n$ (the house rule: "lights off by 00:30", "friends over weekly at most"):
+For a room $G$ and each topic, consider every candidate **norm** $n$ (the house rule: "light and laptop off by 12:30 am", "friends over about once a week"):
 
 1. Everyone above the norm must come down to it: $\beta_i = \min(b_i, n)$. This is allowed only if $f_i \le n$ (a confirmed change). The **change cost** is $b_i - \beta_i$ levels.
 2. Each member experiences the others: $e_i = \max_{k \ne i} \beta_k$ for *max* topics; for *sum* topics, add the others' monthly frequencies and map back to a level.
@@ -307,7 +316,7 @@ The output is not just a number. It is a draft agreement: for each topic, the no
 
 **Sketch.** For one topic, the feasible norms for a room form an interval. Its lower end is $\max_k f_k$ (everyone above the norm must be able to reach it). Its upper end is the smallest $a_j$ among people whose tolerance some roommate's usual behaviour exceeds. Pairwise feasibility guarantees every lower bound sits below every upper bound. Intervals on a line that intersect pairwise share a common point (Helly's theorem in one dimension), so a common norm exists. For shared settings, each person's acceptable set is an interval around their ideal; same argument.
 
-**Consequence.** Joint triple checks are only needed for **additive** topics: guests, audio evenings, and anything else that accumulates. Example (a unit test in `tests/`): A tolerates visitors at most weekly; B and C each have friends over weekly. A+B works, A+C works, A+B+C means twice weekly and breaks A's firm limit, unless B and C both commit to monthly. The previous plan's "joint commitments" concern is real, but only here, and it needs a load model it didn't have. How often it bites depends on the load model: in the synthetic benchmark, which rounds combined frequency *up* to the next answer option (a cautious choice to validate with students), about a quarter of pairwise-compatible triples fail on load (§12.4). Even if the real figure is a fraction of that, a sum-of-pairs model would silently place students past their firm limits. Costs still differ between pairs and triples on every topic (§5.3), which is why triples are always scored as rooms.
+**Consequence.** Joint triple checks are only needed for **additive** topics: guests, audio evenings, night-time talking, and anything else that accumulates. Example (a unit test in `tests/`): A tolerates visitors at most weekly; B and C each have friends over weekly. A+B works, A+C works, A+B+C means twice weekly and breaks A's firm limit, unless B and C both commit to monthly. The previous plan's "joint commitments" concern is real, but only here, and it needs a load model it didn't have. How often it bites depends on the load model: in the synthetic benchmark, which rounds combined frequency *up* to the next answer option (a cautious choice to validate with students), about a quarter of pairwise-compatible triples fail on load (§12.4). Even if the real figure is a fraction of that, a sum-of-pairs model would silently place students past their firm limits. Costs still differ between pairs and triples on every topic (§5.3), which is why triples are always scored as rooms.
 
 ### 5.5 Triples: the two-against-one risk
 
@@ -447,7 +456,7 @@ Every edit captures a reason code: personal knowledge, accommodation, request, d
 > *Changed in §19.5.* This is the reference engine's card, which names students. The product shows staff less: rooms, house rules, topics to talk about and a room-level comfort word, never who changes, who adapts or whose limit it is. The same goes for the named blockers in §8.1 and §8.1a.
 
 - **Fits**: topics where everyone is already aligned.
-- **Commitments**: who agreed to change what ("Aman: lights off by 00:30, moves 1 level").
+- **Commitments**: who agreed to change what ("Aman: light off by 12:30 am, moves 1 level").
 - **Adapts**: who accepts a less-preferred norm.
 - **Talk about first**: topics with both a commitment and an adaptation.
 - **Flags**: unknown answers, needs review, fragile under noise, two-against-one risk, conflict-avoiders in a room with open issues (prioritised for the week-2 check-in).
@@ -455,19 +464,21 @@ Every edit captures a reason code: personal knowledge, accommodation, request, d
 
 Students never see other students' answers. They see only the agreed norms (§11.1).
 
-**Example: a real card from the reference engine** (triple T-003, fictional students):
+**Example: a real card from the reference engine** (a triple of fictional students, `make_cohort(300, seed=5)`):
 
 ```text
-Status: feasible · 1 unknown answer · prioritise week-2 check-in
-Fits:      late lights, early alarms, audio, visitors, food, fan/AC
-Commits:   S-253 → clutter "cleared weekly" (moves 1 level)
-Adapts:    S-004 accepts clutter "cleared weekly"; S-253 accepts borrowing "ask for big things only"
-Talk first: clutter in shared space
-Burden:    S-004 2.0 · S-136 0.0 · S-253 3.0
-Raising issues: S-004 directly · S-136 avoids · S-253 avoids   → two avoiders + an open topic
+Status: feasible · 1 unknown answer
+Fits:       early alarms, things left in shared space
+Commits:    S-225 → talking after someone's asleep "once or twice a month" (moves 1 level)
+Adapts:     S-061 accepts lights "until 1:30 am", sound out loud, night-time talking, fan "low"
+            S-127 accepts night-time talking, borrowing "ask for bigger things only"
+            S-225 accepts friends over "once a week"
+Talk first: talking after someone's asleep
+Burden:     S-061 4.5 · S-127 2.0 · S-225 3.0
+Raising issues: S-061 directly · S-127 directly · S-225 hints
 ```
 
-Its agreement draft for the students reads "Lights and activity late at night: at most 'until 00:30' · Friends dropping by: at most 'monthly' · Clutter: at most 'cleared weekly' · Fan/AC: high by default · If something isn't working: say it within a week, privately, and revisit this together."
+Its agreement draft for the students reads "Friends coming over: at most 'once a week' · Talking in the room after someone's asleep: at most 'once or twice a month' · Fan or AC setting: low by default · If something isn't working: say it within a week, privately, and revisit this together."
 
 
 ---
@@ -593,7 +604,7 @@ Research says roommates adapt, and communication and responsiveness predict rela
 
 ## 12. Benchmarks from the reference engine
 
-*Synthetic cohorts from a correlated latent model (chronotype, sociability, tidiness, diet; ~3% unknown answers; firm-limit budget of 3). Four CPU cores. Reproduce with `python -m bench.run_bench`. Raw output: `bench/results.json`.*
+*Synthetic cohorts from a correlated latent model (chronotype, sociability, tidiness; ~3% unknown answers; firm-limit budget of 3). Four CPU cores. Reproduce with `python -m bench.run_bench`. Raw output: `bench/results.json`.*
 
 > **What these numbers do and do not show.** They test the *machinery*: speed, optimality, shortlist loss, the triple logic, the fairness trade-off and robustness, all under the engine's own rules. They say **nothing** about whether students placed this way actually have fewer problems. Only the trial in §10 can show that. Comparisons with "random" use our own rules as the yardstick, which flatters us by construction.
 
@@ -868,23 +879,22 @@ All engine rows use robust scoring. Burden and disruption are over feasible room
 
 ### 13.3 Fairness and proxy discrimination
 
-- **Food is the sharpest case.** "Food kept in room" is a genuine source of friction in Indian hostels, and a vegetarian room is a legitimate preference. It also correlates with religion and caste.
-  - We model the *behaviour* and *tolerance* only.
-  - We never infer or store group identity.
-  - We audit outcomes for unintended segregation.
+- **Food is no longer a topic.** Until version 2.0 the survey asked what food you keep in the room, on a scale from "none" to "non-veg". Food in the room is a genuine source of friction, and it is also the answer that goes most plainly with religion and caste. In the audit of that version, a fictional group tied to diet ended up with an isolation index of 0.18, and food carried nearly all of it.
+  - Now the college sets one food rule for every room. A student who needs more tells the hostel office, without giving a reason. That does tell the office something, and the screen says so.
+  - The cost is real. In the old audit, switching food off left about 11% of simulated rooms past someone's food limit. The common rule and the office route have to carry that.
 - **Segregation audit** (`trach/fairness.py`, results in §12.11). Matching never sees identity. The audit does, on opt-in, separately stored, access-restricted data:
   - **Isolation index:** the average share of same-group roommates, rescaled so random placement = 0 and full separation = 1.
-  - **Homogeneous-room share.**
-  - **Attribution:** re-run placement with each topic switched off, one at a time. The drop in the index is the segregation that topic carries.
+  - **Attribution:** which answer carries it. Before a real campus is measured nobody knows which habit goes with which group. So the benchmark tries every answer matching reads, with a fictional group that differs on that answer alone.
 
-  **Measured (§12.11, 3 seeds):**
-  - Trach's placements had an isolation index of 0.18; random placement had 0.01. Food carries nearly all of it: switching food off brings the index to 0.03, but 11% of rooms then cross a real food dealbreaker.
-  - Removing only the food firm-limit option changes nothing, because the pull comes from the food *preference*.
-  - **Keeping food dealbreakers as hard rules but dropping the food preference cost more than halves the index (0.18 → 0.08) with no dealbreaker crossings.** The price is 27% more everyday friction (mean burden 1.58 → 2.00).
+  **Measured (§12.11, 3 seeds of fictional students):**
+  - **Dropping food removes the best-known stand-in, not the mechanism.** If a group really did differ this strongly on any one habit, matching on that habit would sort it: the index runs from 0.09 (things left out, fan) to 0.14 (friends over), against about 0 at random. For comparison, food scored 0.18 on its own test.
+  - The cards and shared interests barely sort: between −0.04 and 0.06 at every setting of the chemistry term.
+  - Turning chemistry on moved most habit rows up by 0.00–0.05. The rise is no bigger at ×3 than at ×1, and with three seeds it is within the spread between cohorts, so we can't rule a small effect in or out.
+  - Switching off the topic with the highest index cuts the index but puts about 11% of rooms past a real limit on it. Keeping its firm limits and dropping its preference pull roughly halves the index with no limit crossed, for about 29% more everyday friction.
 
   That trade-off is a college policy decision. Show it to them with these numbers; don't make it silently.
 
-  **Policy:** if the index exceeds a pre-declared threshold, change the *proxy topic*, never add identity to matching. For example, split "food kept in the room" into storage and eating rules, or offer it only as a preference without a firm-limit option. Then re-measure both the index and the friction cost (§12.11 measures exactly that trade-off). Random assignment has documented benefits for cross-group contact (Albuja et al., 2024), and we must not destroy them by accident.
+  **Policy:** agree a threshold before the first intake. If the index on real opt-in data passes it, change the *proxy topic*: keep only its firm limits, or drop it as food was dropped. Never add identity to matching. Then re-measure both the index and the friction. Random assignment has documented benefits for cross-group contact (Albuja et al., 2024), and we must not destroy them by accident.
 - **Who carries the burden**: report burden distributions and placement coverage by subgroup and for students with few eligible matches. "Hard-to-match" students must not systematically land in the worst rooms.
 - **Gender**: hostels are typically gender-segregated. Placement runs per hostel. Trans and non-binary students are handled through the staff accommodation path, never inferred.
 
@@ -928,7 +938,17 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
   - Then a per-bed annual licence with tiers (core placement → outcomes analytics and swap exchange → multi-hostel and ERP integration).
   - Price levels to be set from measured staff-time savings and willingness-to-pay interviews, not guessed here.
 - **Moat**: not the algorithm (this document gives it away). The **outcome dataset and the calibrated models** that only exist after several intakes of logged, partly randomised placements, plus warden workflow lock-in and published evidence.
-- **Competition**: global housing suites (StarRez, RoomSync) and Indian campus ERPs' hostel modules. They allocate rooms; few measure outcomes. **Lead with evidence.**
+- **Competition in India.** The first two already sell to the same office, and one lists roommate matching. Checked in December 2026 from their own pages, so treat these as vendor claims:
+
+| Who | What it does with rooms | Price in public |
+|---|---|---|
+| [SpaceBasic](https://www.spacebasic.com/hostel-management-system/room-allocation) | Hostel suite. Places students automatically by rules the college sets, "roommate preferences" among them | [Capterra lists](https://www.capterra.com/p/10025548/SpaceBasic/) ₹20 per user per year. Get a real quote before relying on it |
+| [FretBox](https://www.fretbox.in/) | Hostel suite. Students pick a room and form their own roommate group inside a time window | Free up to 2,000 students, larger plans by quote |
+| The college's own form | [Ashoka University](https://www.ashoka.edu.in/faqs-parents/) assigns first-years with a "Roommate Matching" form | Free |
+| No matching | [IIT Delhi](https://bsw.iitd.ac.in/faqs.php): by entry number, at random, or first come first served, depending on the hostel. [VIT, in its 2022 policy](https://vtop.vit.ac.in/vtop/downloadSpotLightViewFile/528?authorizedID=19BCE0789&x=Sun%2C29May202219%3A27%3A27GMT): students pick roommates, in order of rank | Free |
+
+  Abroad, StarRez and RoomSync do the same jobs. **What follows from this:** room allocation is cheap or free here, so don't sell that. Sell an add-on that takes the student list from whatever the college runs and hands back a room list, plus the parts we didn't find on these pages: house rules drafted from the students' own limits, and a check-in after two weeks. They could copy the matching. Published trial results are the part that is hard to copy, and we have none yet.
+- **Limits of the product today**: rooms of two or three only, no link to any hostel system beyond CSV files, and links are sent with the college's own messages.
 - **Kill criterion**: if a 10-question plain survey with simple rules performs as well in the trial, ship that and charge for workflow, not "AI matching".
 
 ---
@@ -959,7 +979,7 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 |---|---|---|---|
 | **Students idealise themselves: the top risk.** In simulation it costs more than every other error source, and the optimiser turns small misreports into real dealbreaker crossings (§12.6, §12.9) | High | High | Anchored items; public commitments; robust scoring with a learned reporting-error prior; week-2 roommate reports and re-agreement; swap exchange; test–retest and predictive-validity checks per topic |
 | Everyone marks everything firm | High without budget | High | Firm-limit budget; staff path for genuine needs |
-| Matching rebuilds caste/region enclaves via proxies | Medium | Severe | No identity inputs; segregation audit vs. random; constraints if needed |
+| Matching rebuilds caste/region enclaves via proxies | Medium | Severe | No identity inputs; no food topic; segregation audit vs. random for every answer matching reads; drop or limit a topic that sorts groups (§13.3) |
 | Shortlisting strands hard-to-match students | Medium | High | Keep all options for small lists; widening; exhaustive regression tests; subgroup coverage report |
 | Rules are wrong and we can't tell | High | High | Logged randomisation; override-reason analytics; prospective evaluation |
 | Low follow-up response biases outcomes | High | High | Phone-first micro-surveys, reminders, equal effort per arm, attrition bounds |
@@ -972,7 +992,7 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 
 ## 18. Open decisions
 
-1. **Student completion screen.** *Decided in §19:* the product shows this summary and lets students fix it, then opens the private report. The original recommendation, for the summary: show a **room-preference summary with an edit option** ("Here's what we understood: lights off ~00:30; firm limit: no non-veg in room; you can move lights-off earlier by an hour"). It doubles as a data-quality check (students catch misreadings) and sets the expectation that the answers become house rules. Then a confirmation with dates. Avoid an example pairing: it invites gaming and creates expectations we can't control.
+1. **Student completion screen.** *Decided in §19:* the product shows this summary and lets students fix it, then opens the private report. The original recommendation, for the summary: show a **room-preference summary with an edit option** ("Here's what we understood: light off by 12:30 am; firm limit: no alarms before 6 am; you can switch off an hour earlier"). It doubles as a data-quality check (students catch misreadings) and sets the expectation that the answers become house rules. Then a confirmation with dates. Avoid an example pairing: it invites gaming and creates expectations we can't control.
 2. **Mutual friend requests**: allow, cap, or disallow? A per-college policy; we default to *allowed if both request and the room is feasible*.
 3. **Fairness default γ**: start at 0.125; revisit after the first outcomes.
 4. **Exploration ε**: 2% in the trial. Disclose in the college agreement that placements are chosen among equally good options at random.
@@ -985,14 +1005,19 @@ Encryption in transit and at rest; SSO/OTP; least privilege; quarterly access re
 
 ### 19.1 What the product adds
 
-`trach/product/` turns the engine into one college's intake: student list, private links, survey, matching, approval, publishing and a two-week check-in. It uses the engine's scoring, limits and warden checks as they are, with robust scoring on. It adds three things for students and one for matching:
+`trach/product/` turns the engine into one college's intake: student list, private links, survey, matching, approval, publishing and a two-week check-in. It uses the engine's scoring, limits and warden checks as they are, with robust scoring on. It adds these for students, and one for matching:
 
-- a **deck** of 26 this-or-that cards and 4 Saturday picks after the room survey (§19.2);
+- a **deck** of 26 this-or-that cards and 3 Saturday picks after the room survey (§19.2);
 - a **private report** at the end (§19.3);
 - a **PIN**, so that holding a link isn't enough to read the answers (§19.5);
+- a **room page** with the house rules, a short list for the first night, and a check-in after two weeks;
 - a **chemistry** term for who lives well together (§19.4).
 
-The room survey takes about 6 minutes and the deck about 3, both estimated from seconds per screen. No real student has been timed.
+The room survey's length is estimated from seconds per screen (§12.10), and the deck adds a few minutes. No real student has been timed.
+
+**After the match.** The first-night list has eight things to settle face to face, such as whose bed is okay to sit on and who sweeps on which day. It is the same for every room, so it tells nobody anything about anyone. The check-in asks how each house rule is going and two neutral questions: do you listen to each other when something comes up, and have smells in the room been a problem. Smell isn't in the survey, because nobody can answer it fairly about themselves.
+
+**Food.** The survey doesn't ask what anyone eats, because in India that can stand in for religion or caste. The college writes one food rule for every room, shown before the survey and on the room page. A student who needs something different is told to ask the office, which can move people by hand.
 
 ### 19.2 The deck
 
@@ -1009,16 +1034,18 @@ The room survey takes about 6 minutes and the deck about 3, both estimated from 
 |---|---|---|---|
 | Making plans | goes with the flow / takes the lead | 5 | yes |
 | Sharing a room | own space / open door | 5 | yes |
-| When something annoys you | lets it settle / says it early | 4 | yes |
-| Recharging | in the quiet / around people | 4 | report only |
+| When something annoys you | lets it settle / says it early | 4 | yes, and to word the agreement |
+| Recharging | in the quiet / around people | 4 | rooms for three only: the risk of two against one |
 | Getting things done | as it comes / by plan | 4 | report only |
-| Finding things out | goes deep / goes wide | 4 | report only |
+| Looking out for people | shows it / says it | 4 | report only |
 
 The Saturday picks offer one activity for each of Holland's six interest types. They feed career directions in the report and nothing else.
 
 **Careless answers.** A deck answered almost entirely in one spot, or faster than anyone could read it, counts for a quarter in matching. An unfinished one counts in proportion. Neither is shown to anyone.
 
 **Version 1.1** reworded 22 of the 26 cards after a desk review. The common faults were one side carrying the good reason, a caring or tidy side that sounded like the right answer, idioms, and settings that brought in something else: exams, a late night out (hostel curfews differ, often by gender), new food (diet), or a roommate's mood. A desk review finds obvious faults. It doesn't show that the sides are equally attractive (§19.6).
+
+**Version 2.0** replaced the trait "finding things out" with "looking out for people": whether someone says sorry and thank you, or shows it. It says more about living together. It also evened out two cards and dropped one Saturday.
 
 ### 19.3 The report
 
@@ -1044,14 +1071,14 @@ House rules answer "can these two share a room without wearing each other down?"
 **The research.**
 
 - [Ansell, Kurtz & Markey (2008)](https://pure.psu.edu/en/publications/gender-differences-in-interpersonal-complementarity-within-roomma/) studied 60 same-sex roommate pairs, 30 of women and 30 of men. For both, pairs closer to complementary on dominance were more cohesive. Women reported more complementarity than men.
-- [Markey & Kurtz (2006)](https://pubmed.ncbi.nlm.nih.gov/16738024) followed 102 roommate pairs. Their behaviour styles were not complementary at week 2 but strongly were by week 15: opposite on dominance, similar on warmth. This cuts both ways. It says complementary styles are where settled pairs end up, but also that many **grow into it without being matched**.
+- [Markey & Kurtz (2006)](https://pubmed.ncbi.nlm.nih.gov/16738024) followed 102 roommate pairs. Their behaviour styles were not complementary at week 2 but strongly were by week 15 (we have read the abstract, not the full paper). This cuts both ways. It may mean complementary styles suit pairs that have settled, but also that many **grow into it without being matched**.
 - In a [survey of 503 residents of one US university](https://prsg.wiscweb.wisc.edu/wp-content/uploads/sites/1209/2019/09/Roommate-hassles.pdf) (Niu & Brown, a 2016 newsletter), the most common sources of conflict were personal space, sleep schedules, noise and cleanliness. Students also wanted different things: some a close companion, others someone who stays out of the way. That supports putting friction first and matching on the wish for closeness.
 
-**What this doesn't show.** None of these studies assigned roommates by personality and measured what happened. The samples are small and from the US, and they measured behaviour or ratings by roommates, not our cards. "Closeness" here is a wish about the room, which is related to warmth but isn't the same thing. The weights are our judgement until there are outcomes.
+**What this doesn't show.** This is thin support. None of these studies assigned roommates by personality and measured what happened. The samples are small and from the US, and they measured behaviour or ratings by roommates, not our cards. "Closeness" here is a wish about the room, which is related to warmth but isn't the same thing. The weights are our judgement until there are outcomes.
 
-**Limits on its power.** Each part is between 0 and 1, so chemistry is worth at most 3.5 compromise units per room, times a multiplier. Firm limits are constraints, not costs, so no amount of chemistry can buy a crossed one. The product uses a multiplier of 3.
+**Limits on its power.** Each part is between 0 and 1, so chemistry is worth at most 3.5 compromise units per room, times a multiplier. Firm limits are constraints, not costs, so no amount of chemistry can buy a crossed one. The product's multiplier is `PRODUCT_WEIGHT` in `trach/chemistry.py`. Until a trial shows that chemistry helps, it is a tie-breaker and shouldn't be sold as more.
 
-**What it costs on fictional students (§12.14).** With house rules only, no room crossed a reported limit and mean burden was 1.09. At the product setting, still none crossed one and burden was 1.15. Pairs with opposite wishes for closeness fell from 12.1% to 6.9%, pairs of two strong leaders from 3.1% to 1.7%, and pairs sharing an interest rose from 50.4% to 67.9%. This shows the optimiser does what it's told, cheaply. The simulated world knows nothing about chemistry, so it says nothing about whether real rooms get better.
+**What it costs on fictional students (§12.14).** The table there compares house rules alone with chemistry at each multiplier. No room crosses a reported limit at any of them. More chemistry means fewer pairs with opposite wishes for closeness, more shared interests and slightly more give and take. This shows the optimiser does what it's told. The simulated world knows nothing about chemistry, so it says nothing about whether real rooms get better.
 
 ### 19.5 Product and privacy rules
 
@@ -1059,17 +1086,18 @@ All of these are enforced on the server, in `trach/product/pages.py` and `servic
 
 | Who | Sees | Never sees |
 |---|---|---|
-| The student | their answers (until sent, and as a report after), report, own promises | anyone else's |
+| The student | their answers (until sent, and as a report after), report, own promises, the college's food rule | anyone else's |
 | The roommate | first name, interests both picked, house rules, topics to talk about | answers, traits, report, who caused a rule |
-| Staff | who has finished, rooms, house rules, topics, a room-level comfort word, help messages and requests to move | answers, traits, report, burden per student, whose limit blocks a change |
+| Staff | who has finished, rooms, house rules, topics, a room-level comfort word, how many of the eight topics need no compromise, what came up in a room's check-in, help messages and requests to move | answers, traits, report, burden per student, whose limit blocks a change, who said what in a check-in, anything about a pair's personalities |
 
+- **Nothing about personality reaches staff.** An earlier version told them why a pair suited each other ("one likes to lead, the other is easy about it") and flagged a risk of two against one. In a named pair both say something about a person, so both are gone. A test changes every student's deck and checks that no line staff read about a room moves with it.
 - **The PIN.** Staff hold the links, so the student locks their answers with a PIN. Wrong tries soon cost a growing wait, up to a day, because four digits alone are easy to guess by machine. Replacing a link never opens old answers: an unfinished survey starts again, and a finished one stays in use with its report shut.
 - **Consent first.** A student can say no and still gets a room. Under 18, answers aren't used until the office records a guardian's permission.
-- **Small rooms leak a little.** In a room for two, a house rule you didn't need was probably needed by the other person. Staff can also learn something by trying swaps. A blocked swap says only that no house rules work for that room, never which topic or person, but we can't remove this entirely.
+- **Small rooms leak a little.** Check-in notes for staff name the room, not the person, but in a room where one of two has checked in they can guess. In a room for two, a house rule you didn't need was probably needed by the other person. Staff can also learn something by trying swaps. A blocked swap says only that no house rules work for that room, never which topic or person, but we can't remove this entirely.
 - **A dishonest staff member can still work answers out.** Someone with a staff login can add an invented student, answer the survey as them, and match again and again to see which rooms are possible. An independent review recovered one student's firm limits this way. The steps they need (adding, reopening, matching, editing) are in the activity log under their name, and the console can't change the log. Every staff member needs their own login, and someone outside the hostel office should read the log.
 - **Someone runs the server.** The answers are readable in the database file. The promise covers the product's screens and downloads; `docs/DEPLOY.md` covers the machine.
 - **Erasing.** One action at the end of the year removes answers, reports, check-ins and help messages. Backups must be deleted by hand.
-- **Law.** India's DPDP Rules, 2025 need a lawyer's reading before launch (§13.1). Guardian permission is built in; whether a recorded tick is *verifiable* consent is a legal question.
+- **Law.** India's DPDP Rules, 2025 need a lawyer's reading before launch (§13.1). Guardian permission is built in; whether a recorded tick is *verifiable* consent is a legal question. The exemption for schools and colleges is about tracking and behavioural monitoring for educational activities or children's safety. A roommate profile, or a report with career directions, for a 17-year-old may fit neither. Ask about the report as well as the matching.
 - **Names.** `web/roomverse` uses Spider-Verse style names and looks. Don't sell it as it is. The product uses only its survey logic.
 
 ### 19.6 What must be tested with real students first

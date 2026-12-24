@@ -29,7 +29,7 @@ Tolerance item format: a two-handle "traffic-light ruler"
     no firm limit. Firm limits are capped at three (``adaptive.FIRM_BUDGET``).
 
 Fan / AC is a shared setting, so its tolerance item is a single choice: how far
-from your own ideal setting you could still sleep fine (1, 2, 3+ steps).
+from your own ideal setting you'd still sleep fine (1, 2, any).
 
 No item uses anchoring vignettes (§4.5): every behaviour option is anchored to
 a time or a frequency, so there is no subjective scale left to calibrate. If a
@@ -44,19 +44,21 @@ from dataclasses import dataclass, field
 
 from ..model import TOPICS, TOPIC_INDEX
 
-INSTRUMENT_VERSION = "1.2.0"   # 1.1: story order (one day, topic by topic), dashes, wording; 1.2: six more interests
+# 1.1: story order; 1.2: six more interests; 2.0: every topic reworded, food replaced by night-time
+# talking, and the two closing questions the deck already answers dropped (design §4.5).
+INSTRUMENT_VERSION = "2.0.0"
 NOT_SURE = None                     # answer value for "Not sure" / "No preference"
 NOT_SURE_LABEL = "Not sure"
 
-INTRO = ("There are no right answers here. Your answers become the starting point for your "
-         "room's house rules. If you describe a tidier or quieter version of yourself, you'll be "
-         "matched with someone who expects that person – so describe a normal week, not a good one.")
+INTRO = ("There are no right answers here. Think of a normal week with classes, not the holidays. Never "
+         "lived in a hostel? Your best guess is fine. We use your answers to find a roommate who's okay with "
+         "how you really live, so describe your real week.")
 
 # Estimated seconds per screen (reading + answering on a low-end phone). Tuned to be
 # conservative; replace with measured medians after the first cognitive interviews.
 SECONDS = {
     "behaviour": 10.0, "tolerance": 11.0, "tolerance_shared": 7.0, "firm_resolve": 15.0,
-    "bws": 12.0, "flex": 9.0, "confirm": 8.0, "sociability": 6.0, "conflict_style": 8.0,
+    "bws": 12.0, "flex": 9.0, "confirm": 8.0,
     "interests": 10.0,
 }
 INTRO_SECONDS, REVIEW_SECONDS = 20.0, 30.0
@@ -64,12 +66,12 @@ FIXED_SECONDS = INTRO_SECONDS + REVIEW_SECONDS      # intro screen + completion 
 
 # The survey walks through one day, topic by topic (behaviour -> tolerance -> promise per
 # topic); each scene line belongs to that time of day. A final "bedtime" chapter holds the
-# best-worst screens and the profile items. Chapters mark progress only.
+# best-worst screens and the interests. Chapters mark progress only.
 STORY: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("morning", ("early_alarm",)),
-    ("afternoon", ("clutter", "borrowing", "food")),
+    ("afternoon", ("clutter", "borrowing")),
     ("evening", ("guests", "in_room_audio")),
-    ("night", ("late_activity", "fan_ac")),
+    ("night", ("late_activity", "late_talk", "fan_ac")),
 )
 STORY_ORDER = tuple(k for _, ks in STORY for k in ks)
 CHAPTERS = tuple(c for c, _ in STORY) + ("bedtime",)
@@ -112,144 +114,144 @@ class TopicContent:
 
 CONTENT: dict[str, TopicContent] = {c.key: c for c in (
     TopicContent(
-        "late_activity",
-        "It's a normal weekday night. The corridor is getting quieter and you're wrapping up.",
-        "On a normal weekday, your lights and screen are usually off by...",
-        ("22:30 or earlier", "Between 22:30 and 23:30", "Between 23:30 and 00:30",
-         "Between 00:30 and 01:30", "After 01:30"),
-        "If a roommate's light or screen is on until...",
-        ("22:30", "23:30", "00:30", "01:30", "after 01:30"),
-        "If your room agreed on {norm}, could you reliably do that?",
-        ("be done by 22:30", "be done by 23:30", "be done by 00:30", "be done by 01:30", "stay up past 01:30"),
-        ("lights-off by 22:30", "lights-off by 23:30", "lights-off by 00:30", "lights-off by 01:30",
-         "no lights-off time"),
-        ("lights off by about 22:30", "lights off around 23:00", "lights off around 00:00",
-         "lights off around 01:00", "lights off after 01:30"),
-    ),
-    TopicContent(
         "early_alarm",
-        "Morning. Someone's alarm is about to go off.",
-        "On a normal weekday, your first alarm goes off...",
-        ("After 08:00", "Between 07:00 and 08:00", "Between 06:00 and 07:00",
-         "Between 05:00 and 06:00", "Before 05:00"),
-        "If a roommate's alarm goes off and they get ready from...",
-        ("after 08:00", "07:00", "06:00", "05:00", "before 05:00"),
+        "It's a Wednesday morning in the middle of term. An alarm goes off in the room.",
+        "On a day with classes, your first alarm usually rings...",
+        ("After 8 am", "Between 7 and 8 am", "Between 6 and 7 am", "Between 5 and 6 am", "Before 5 am"),
+        "Your roommate's alarm rings and they start getting ready from...",
+        ("8 am or later", "7 am", "6 am", "5 am", "before 5 am"),
         "If your room agreed on {norm}, could you reliably do that?",
-        ("keep my alarm after 08:00", "keep my alarm at 07:00 or later", "keep my alarm at 06:00 or later",
-         "keep my alarm at 05:00 or later", "set my alarm before 05:00"),
-        ("no alarms before 08:00", "no alarms before 07:00", "no alarms before 06:00",
-         "no alarms before 05:00", "no alarm rule"),
-        ("first alarm after 08:00", "first alarm around 07:30", "first alarm around 06:30",
-         "first alarm around 05:30", "first alarm before 05:00"),
-    ),
-    TopicContent(
-        "in_room_audio",
-        "Evening in the room: a call from home, a match on, a playlist.",
-        "Calls, music or videos out loud in the room (not on earphones) – how often?",
-        ("Never – always earphones", "Rarely – a couple of times a month", "Some evenings – about twice a week",
-         "Most evenings", "Much of the day"),
-        "If your roommates (together) have calls, music or videos out loud...",
-        ("never", "twice a month", "twice a week", "most evenings", "much of the day"),
-        "If your room agreed on {norm}, could you reliably do that?",
-        ("use earphones always", "go out loud only rarely", "go out loud at most twice a week",
-         "go out loud most evenings", "go out loud much of the day"),
-        ("earphones always", "out-loud audio only rarely", "out-loud audio at most twice a week",
-         "out-loud audio most evenings", "no audio rule"),
-        ("always on earphones", "rarely out loud", "out loud some evenings", "out loud most evenings",
-         "out loud much of the day"),
-    ),
-    TopicContent(
-        "guests",
-        "A friend from another block messages: 'Coming over?'",
-        "How often would friends drop by your room?",
-        ("Never – I'd meet them elsewhere", "About once a month", "About once a week",
-         "Several times a week", "Most days"),
-        "If your roommates' friends (together) drop by...",
-        ("never", "monthly", "weekly", "several a week", "daily"),
-        "If your room agreed on {norm}, could you reliably do that?",
-        ("meet friends elsewhere", "have friends over about monthly", "have friends over about weekly",
-         "have friends over several times a week", "have friends over daily"),
-        ("friends meet elsewhere", "visitors about once a month", "visitors about once a week",
-         "visitors several times a week", "no visitor rule"),
-        ("friends drop by rarely or never", "friends over about monthly", "friends over about weekly",
-         "friends over several times a week", "friends over most days"),
+        ("keep my first alarm after 8 am", "keep my first alarm at 7 am or later",
+         "keep my first alarm at 6 am or later", "keep my first alarm at 5 am or later",
+         "set my alarm before 5 am"),
+        ("no alarms before 8 am", "no alarms before 7 am", "no alarms before 6 am", "no alarms before 5 am",
+         "no alarm rule"),
+        ("first alarm after 8 am", "first alarm between 7 and 8 am", "first alarm between 6 and 7 am",
+         "first alarm between 5 and 6 am", "first alarm before 5 am"),
     ),
     TopicContent(
         "clutter",
-        "Laundry day. Clothes, books and bags are finding their way onto every surface.",
-        "Your things in shared space (chair, floor, shared table) usually get cleared...",
-        ("Right away, the same day", "By the next day", "About once a week", "Every couple of weeks",
-         "Rarely"),
-        "If a roommate's things in shared space get cleared...",
-        ("same day", "next day", "weekly", "fortnightly", "rarely"),
+        "It's Friday evening. There's a shirt on the chair, a bag on the floor and a cup on the table.",
+        "When your things land on the shared chair, floor or table, you usually put them back...",
+        ("The same day", "The next day", "Within a week", "Within two weeks", "When the space is needed"),
+        "Your roommate's things stay on the shared chair, floor or table...",
+        ("till that night", "till the next day", "up to a week", "up to two weeks", "till the space is needed"),
         "If your room agreed on {norm}, could you reliably do that?",
-        ("clear the same day", "clear by the next day", "clear once a week", "clear every couple of weeks",
-         "clear rarely"),
+        ("clear my things the same day", "clear my things by the next day", "clear my things once a week",
+         "clear my things every two weeks", "clear my things when the space is needed"),
         ("shared space cleared the same day", "shared space cleared by the next day",
-         "shared space cleared weekly", "shared space cleared fortnightly", "no clutter rule"),
-        ("clear things the same day", "clear things by the next day", "clear things weekly",
-         "clear things every couple of weeks", "clear things rarely"),
-    ),
-    TopicContent(
-        "food",
-        "Your parcel from home just arrived.",
-        "What food do you usually keep or eat in your room?",
-        ("None – I eat in the mess or outside", "Packaged snacks only", "Home-cooked vegetarian food too",
-         "Non-veg or eggs too"),
-        "If a roommate keeps or eats in the room...",
-        ("no food", "packaged snacks", "veg food", "non-veg or eggs"),
-        "If your room agreed on {norm}, could you reliably do that?",
-        ("keep no food in the room", "keep only packaged snacks", "keep only vegetarian food",
-         "keep non-veg or eggs"),
-        ("no food in the room", "packaged snacks only", "vegetarian food only", "no food rule"),
-        ("no food in the room", "packaged snacks in the room", "vegetarian food in the room",
-         "non-veg or eggs in the room"),
+         "shared space cleared once a week", "shared space cleared every two weeks", "no rule about things lying around"),
+        ("clear things the same day", "clear things by the next day", "clear things within a week",
+         "clear things within two weeks", "clear things when the space is needed"),
     ),
     TopicContent(
         "borrowing",
-        "Your phone is at 3% and your charger is in your bag in class.",
-        "When you need something small (charger, bucket, pen) and your roommate has one, you usually...",
-        ("Use my own – I wouldn't use theirs", "Always ask first", "Ask first only for bigger things",
-         "Just use it – we share freely"),
-        "If a roommate uses your things and...",
-        ("never uses them", "always asks", "asks for big things", "just uses them"),
+        "It's 4 in the afternoon. Your phone is at 3% and there's a charger on your roommate's desk.",
+        "When you need something small, like a charger, a bucket or a pen, you usually...",
+        ("Manage with my own", "Ask every time", "Use small things, ask for bigger ones",
+         "Use it, we share everything"),
+        "When your roommate needs something of yours, they...",
+        ("leave it alone", "ask every time", "ask only for bigger things", "just use it"),
         "If your room agreed on {norm}, could you reliably do that?",
-        ("not use others' things", "always ask first", "ask first for bigger things", "share freely"),
-        ("no using each other's things", "always ask first", "ask first for bigger things",
-         "no borrowing rule"),
-        ("use only your own things", "always ask before borrowing", "ask before borrowing bigger things",
-         "share things freely"),
+        ("manage with my own things", "ask every time", "ask before using bigger things", "share everything"),
+        ("each person uses their own things", "ask every time", "ask for bigger things, small ones are fine",
+         "no rule about sharing things"),
+        ("manage with your own things", "ask every time", "use small things, ask for bigger ones",
+         "share everything"),
+    ),
+    TopicContent(
+        "guests",
+        "It's 5 on a Thursday evening. A friend from the next block messages: \"Coming to your room!\"",
+        "In a normal week in the hostel, how often would friends come and sit in your room?",
+        ("Never, I'd meet them somewhere else", "About once a month", "About once a week", "A few times a week",
+         "Most days"),
+        "Your roommate's friends come and sit in the room...",
+        ("never", "once a month", "once a week", "a few times a week", "most days"),
+        "If your room agreed on {norm}, could you reliably do that?",
+        ("meet friends somewhere else", "have friends over about once a month", "have friends over about once a week",
+         "have friends over a few times a week", "have friends over most days"),
+        ("friends meet somewhere else", "friends over about once a month", "friends over about once a week",
+         "friends over a few times a week", "no rule about friends coming over"),
+        ("meet friends somewhere else", "friends over about once a month", "friends over about once a week",
+         "friends over a few times a week", "friends over most days"),
+    ),
+    TopicContent(
+        "in_room_audio",
+        "It's 7 in the evening. There's a match on one phone and a song on another.",
+        "Before bedtime, how often is your music, video, game or call out loud in the room, without earphones?",
+        ("Never, I use earphones", "Once or twice a month", "One or two evenings a week", "Most evenings",
+         "Most of the day, on and off"),
+        "Your roommate has music, videos, games or calls out loud...",
+        ("never", "once or twice a month", "one or two evenings a week", "most evenings", "most of the day"),
+        "If your room agreed on {norm}, could you reliably do that?",
+        ("use earphones in the room", "go out loud only once or twice a month",
+         "go out loud only one or two evenings a week", "go out loud only in the evenings",
+         "go out loud most of the day"),
+        ("earphones in the room", "sound out loud once or twice a month", "sound out loud one or two evenings a week",
+         "sound out loud only in the evenings", "no rule about sound before bedtime"),
+        ("use earphones in the room", "out loud once or twice a month", "out loud one or two evenings a week",
+         "out loud most evenings", "out loud most of the day"),
+    ),
+    TopicContent(
+        "late_activity",
+        "It's a Tuesday night in the middle of term. The corridor is slowly going quiet.",
+        "On a night before classes, your room light and laptop are usually off by... (A dim phone in bed doesn't count.)",
+        ("10:30 pm or earlier", "11:30 pm", "12:30 am", "1:30 am", "Later than 1:30 am"),
+        "You're in bed. Your roommate's light or laptop stays on until...",
+        ("10:30 pm", "11:30 pm", "12:30 am", "1:30 am", "later than 1:30 am"),
+        "If your room agreed on {norm}, could you reliably do that?",
+        ("switch off by 10:30 pm", "switch off by 11:30 pm", "switch off by 12:30 am", "switch off by 1:30 am",
+         "keep a light on past 1:30 am"),
+        ("light and laptop off by 10:30 pm", "light and laptop off by 11:30 pm", "light and laptop off by 12:30 am",
+         "light and laptop off by 1:30 am", "no lights-off time"),
+        ("light off by 10:30 pm", "light off by 11:30 pm", "light off by 12:30 am", "light off by 1:30 am",
+         "light on past 1:30 am"),
+    ),
+    TopicContent(
+        "late_talk",
+        "The light is off. A phone buzzes: someone from home, or a friend with a long story.",
+        "Once your roommate is asleep, how often would you talk inside the room, on a call or with a friend?",
+        ("Never, I'd step out or text", "Once or twice a month", "About one night a week", "A few nights a week",
+         "Most nights"),
+        "You're asleep. Your roommate talks in the room, softly...",
+        ("never", "once or twice a month", "one night a week", "a few nights a week", "most nights"),
+        "If your room agreed on {norm}, could you reliably do that?",
+        ("step out or text once my roommate's asleep", "talk in the room at night only once or twice a month",
+         "talk in the room at night only one night a week", "talk in the room at night only a few nights a week",
+         "talk in the room most nights"),
+        ("no talking in the room once someone's asleep", "night-time talking once or twice a month",
+         "night-time talking one night a week", "night-time talking a few nights a week",
+         "no rule about talking at night"),
+        ("step out or text once your roommate's asleep", "talk in the room at night once or twice a month",
+         "talk in the room at night about once a week", "talk in the room at night a few times a week",
+         "talk in the room most nights"),
     ),
     TopicContent(
         "fan_ac",
-        "It's a hot night and there is one fan (or AC) for the whole room.",
-        "At night, your ideal fan / AC setting is...",
-        ("Off", "Low", "Medium", "High", "Max"),
-        "If the room settles on a setting that isn't yours, you could still sleep fine with...",
-        ("off", "low", "medium", "high", "max"),
-        self_phrase=("fan/AC off", "fan/AC on low", "fan/AC on medium", "fan/AC on high", "fan/AC on max"),
-        shared_tol_opts=("One step from my setting", "Up to two steps away", "Anything – three or more steps is fine"),
+        "It's a hot night in May. There's one fan, or one AC, for the whole room.",
+        "If it were only up to you, the setting at night would be...",
+        ("Off", "Low", "Medium", "High", "Full"),
+        "The room settles on a different setting. You'd still sleep fine...",
+        ("off", "low", "medium", "high", "full"),
+        self_phrase=("fan or AC off", "fan or AC on low", "fan or AC on medium", "fan or AC on high",
+                     "fan or AC on full"),
+        shared_tol_opts=("One step up or down from mine", "Up to two steps up or down", "On any setting"),
     ),
 )}
 
-BWS_PROMPT = "If it went badly with a roommate, which of these would bother you most? And which least?"
-BWS_TIEBREAK_PROMPT = "One more: of these, which would bother you most? And which least?"
+BWS_PROMPT = "Four things that can happen in a shared room. Which would bother you most? And which least?"
+BWS_TIEBREAK_PROMPT = "One more. Which of these would bother you most? And which least?"
 BWS_LABELS = {
-    "late_activity": "Lights and screens on late at night",
-    "early_alarm": "Early alarms and getting ready",
-    "in_room_audio": "Calls, music or videos out loud",
-    "guests": "Friends dropping by",
-    "clutter": "Clutter in shared space",
-    "food": "Food kept or eaten in the room",
-    "borrowing": "Using each other's things",
-    "fan_ac": "Fan / AC setting",
+    "late_activity": "Light or laptop on late at night",
+    "early_alarm": "An early alarm",
+    "in_room_audio": "Music, videos or calls out loud",
+    "guests": "Friends coming over a lot",
+    "clutter": "Things lying around",
+    "late_talk": "Talking in the room while you sleep",
+    "borrowing": "Your things being used",
+    "fan_ac": "A fan or AC setting that isn't yours",
 }
 
-SOCIABILITY_Q = "In your free time in the hostel, you'd mostly like to..."
-SOCIABILITY_OPTS = ("Have time to myself", "Be with one or two close friends", "A mix of both",
-                    "Be around people most of the time", "Be out with a group whenever I can")
-CONFLICT_Q = "If something your roommate did bothered you, you'd most likely..."
-CONFLICT_OPTS = ("Bring it up with them directly", "Drop a hint", "Let it go")
 INTERESTS_Q = "Anything you'd enjoy talking about with a roommate? (pick any, or skip)"
 INTERESTS = ("anime", "cricket", "football", "gaming", "books", "music", "movies & series",
              "fitness", "art & design", "coding & tech", "travel & treks", "food & cooking", "dance",
@@ -268,7 +270,7 @@ def check_content() -> None:
             assert len(c.flex_opts) == L and len(c.norm_phrase) == L, t.key
         else:
             assert len(c.shared_tol_opts) == 3, t.key
-    assert len(INTERESTS) <= 16 and len(SOCIABILITY_OPTS) == 5 and len(CONFLICT_OPTS) == 3
+    assert len(INTERESTS) <= 16
 
 
 # ---------------------------------------------------------------- item builders
@@ -329,17 +331,6 @@ def confirm_item(check: str, text: str, edits: tuple[tuple[str, str], ...]) -> I
     opts = (Option("keep", "Yes, that's right"),) + tuple(Option(f"edit:{iid}", lab) for iid, lab in edits)
     return Item(f"confirm:{check}", "confirm", text, opts, None, "", SECONDS["confirm"],
                 {"check": check, "edits": tuple(iid for iid, _ in edits)})
-
-
-def sociability_item() -> Item:
-    return Item("sociability", "sociability", SOCIABILITY_Q,
-                tuple(Option(i, s) for i, s in enumerate(SOCIABILITY_OPTS)), seconds=SECONDS["sociability"])
-
-
-def conflict_item() -> Item:
-    return Item("conflict_style", "conflict_style", CONFLICT_Q,
-                tuple(Option(i, s) for i, s in enumerate(CONFLICT_OPTS)) + (Option(NOT_SURE, NOT_SURE_LABEL),),
-                seconds=SECONDS["conflict_style"])
 
 
 def interests_item() -> Item:

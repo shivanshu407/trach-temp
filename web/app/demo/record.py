@@ -131,7 +131,8 @@ def friends(svc: Service, links: dict) -> dict:
     rec = json.loads(me["record"])
     state = svc.student_state(links["room"])
     settings = svc.settings()
-    return {"recorded": date.today().isoformat(), "college": settings["college"], "contact": settings["contact"], "pool": pool,
+    return {"recorded": date.today().isoformat(), "college": settings["college"], "contact": settings["contact"],
+            "food_rule": settings["food_rule"], "pool": pool,
             "finished": {"name": state["name"], "deck": rec["deck"], "behaviour": rec["responses"]["behaviour"], "room": state["room"]}}
 
 

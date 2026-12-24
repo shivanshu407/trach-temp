@@ -68,7 +68,7 @@
     function board() {
       var frozen = !!d.published_at, editable = !frozen && !d.approved;
       var filter = 'all', q = '', all = false, openKey = null;
-      var rows = h('ul', { class: 'rows rooms-list' }), found = h('p', { class: 'found', role: 'status' }), more = h('div', { class: 'pager' }), chips = h('div', {}), top = h('div', { class: 'top' }), left = h('div', {});
+      var rows = h('ul', { class: 'rows rooms-list' }), found = h('p', { class: 'found', role: 'status' }), more = h('div', { class: 'pager' }), chips = h('div', {}), top = h('div', { class: 'top' }), bar = h('div', { class: 'bar fits', 'aria-hidden': 'true' }), left = h('div', {});
       var tests = {
         all: function () { return true; }, look: function (r) { return r.attention.length > 0; }, easy: function (r) { return fit(r).key === 'easy'; },
         some: function (r) { return fit(r).key === 'some'; }, care: function (r) { return fit(r).key === 'care' || fit(r).key === 'blocked'; },
@@ -95,11 +95,14 @@
         TR.fill(more, !all && hit.length > FIRST && h('button', { type: 'button', class: 'btn plain small', onclick: function () { all = true; list(); } }, 'Show all ' + O.count(hit.length, 'room')));
         found.textContent = hit.length === d.rooms.length ? '' : hit.length ? O.count(hit.length, 'room') : q ? 'No room matches "' + search.value.trim() + '".' : 'No rooms here.';
       }
+      // One bar for the whole hostel. Its parts are the filters below, so the legend is the control.
+      var LOOKS = [['easy', 'Easy fit'], ['some', 'Some give and take'], ['care', 'Needs a conversation'], ['unsure', "Can't say yet"]];
       function filters() {
         var c = function (k) { return d.rooms.filter(tests[k]).length; };
         if (filter !== 'all' && !c(filter)) filter = 'all';
-        TR.fill(chips, O.filters('Show', [['all', 'All', c('all'), 1], ['look', 'Needs attention', c('look'), 1], ['easy', 'Easy fit', c('easy')], ['some', 'Some give and take', c('some')],
-          ['care', 'Needs a conversation', c('care')], ['unsure', "Can't say yet", c('unsure')], ['edited', 'Changed by you', c('edited')], ['locked', 'Locked', c('locked')]], filter, function (v) { filter = v; all = false; list(); }));
+        TR.fill(bar, LOOKS.filter(function (l) { return c(l[0]); }).map(function (l) { var i = h('i', { class: l[0] }); i.style.flexGrow = c(l[0]); return i; }));
+        TR.fill(chips, O.filters('Show', [['all', 'All', c('all'), 1], ['look', 'Needs attention', c('look'), 1]].concat(LOOKS.map(function (l) { return [l[0], l[1], c(l[0]), 0, 'comfort ' + l[0]]; }),
+          [['edited', 'Changed by you', c('edited')], ['locked', 'Locked', c('locked')]]), filter, function (v) { filter = v; all = false; list(); }));
       }
 
       function summary() {
@@ -169,16 +172,16 @@
                 editable && !r.locked && h('button', { type: 'button', class: 'btn plain small', 'aria-label': 'Move or swap ' + m.name, onclick: function () { place(m, key); } }, 'Move or swap'));
             })),
             r.attention.length > 0 && h('div', { class: 'block call' }, h('h3', {}, 'Needs attention'), h('ul', { class: 'plain' }, r.attention.map(function (t) { return h('li', {}, t, advice(t)); }))),
-            quiet(r) ? h('p', { class: 'block' }, "We can't say how this room will go until everyone in it has answered.") : r.why && h('div', { class: 'block' }, h('h3', {}, 'Why this room works'), h('dl', { class: 'whys' }, r.why.map(function (w) { return h('div', {}, h('dt', {}, w.label), h('dd', {}, w.text)); }))),
-            r.rules && h('div', { class: 'block' }, h('h3', {}, 'House rules'), h('ul', { class: 'rules' }, r.rules.map(function (t) { return h('li', {}, t.text); }))),
-            r.talk && h('div', { class: 'block' }, h('h3', {}, 'Worth talking about early'), h('ul', { class: 'plain' }, r.talk.map(function (t) { return h('li', {}, t.question); }))),
+            quiet(r) ? h('p', { class: 'block' }, "We can't say how this room will go until everyone in it has answered.") : r.why && h('div', { class: 'block' }, h('h3', {}, 'Why this room works'), r.why.map(function (w) { return h('p', {}, h('b', {}, w.label + ': '), w.text + '.'); })),
+            r.rules && r.rules.length > 0 && h('div', { class: 'block' }, h('h3', {}, 'House rules'), h('ul', { class: 'rules' }, r.rules.map(function (t) { return h('li', {}, t.text); }))),
+            r.talk && r.talk.length > 0 && h('div', { class: 'block' }, h('h3', {}, 'Worth talking about early'), h('ul', { class: 'plain' }, r.talk.map(function (t) { return h('li', {}, t.question); }))),
             lock && h('div', { class: 'row end' }, lock)], keep);
         }).catch(function (e) { if (alive() && e.status !== 401) O.toast(e.message); });
       }
       function advice(t) {
         var a = { 'One student on their own': 'Move someone in before you approve.', 'Works only if unanswered questions turn out fine': 'Ask them to finish the survey, then match again.',
           'Based on few answers': 'Ask them to finish the survey, then match again.', 'No longer works after new answers': 'Match again, or move someone.', 'One side gives a lot': 'Fine if you know them. Otherwise try a swap.',
-          'Risk of two against one': 'Two of the three agree more with each other. Talk to them early.', "Close to someone's limit": 'It works, with little room to spare. No action needed.' }[t];
+          "Close to someone's limit": 'It works, with little room to spare. No action needed.' }[t];
         return a && h('small', {}, a);
       }
 
@@ -187,7 +190,7 @@
       function place(s, from) {
         openKey = from; mark();
         var first = s.name.split(' ')[0], hits = h('ul', { class: 'hits' }), result = h('div', { class: 'result', 'aria-live': 'polite', tabindex: '-1' }), asked = 0;
-        var suggest = O.button('Suggest swaps', search, 'btn teal small', {});
+        var suggest = O.button('Suggest swaps', search, 'btn alt small', {});
         suggest.classList.add('suggest');
         var find = h('input', { type: 'search', autocomplete: 'off', placeholder: from ? 'Name, roll number or room' : 'Room number', oninput: look });
         function look() {
@@ -260,7 +263,7 @@
                 return h('tr', {}, h('th', { scope: 'row' }, r.room), h('td', {}, r.before ? O.comfort(size ? fit(size) : r.before) : 'Empty'),
                   h('td', {}, alone ? 'One student alone' : r.after ? O.comfort(then && quiet({ members: then }) ? UNSURE : r.after) : 'Empty'));
               }))),
-              c.reasons.length > 0 && h('ul', { class: 'plain hint' }, c.reasons.map(function (t) { return h('li', {}, t); })),
+              c.reasons.length > 0 && h('ul', { class: 'plain hint' }, c.reasons.filter(function (t, i, l) { return l.indexOf(t) === i; }).map(function (t) { return h('li', {}, t); })),
               O.field('Reason', why), O.field('Note for your records (optional)', note, 'Other staff can read this.')], [O.submit(o[0][0] === 'swap' ? 'Swap them' : 'Move ' + first), other]);
             TR.fill(result, f);
           }).catch(function (e) { if (mine === asked && alive() && e.status !== 401) TR.fill(result, h('p', { class: 'problem' }, e.message)); });
@@ -274,7 +277,7 @@
         find.focus({ preventScroll: !!from });
       }
 
-      TR.fill(body, [top, left, h('div', { class: 'tools' }, search, chips, found), split.el]);
+      TR.fill(body, [top, left, bar, h('div', { class: 'tools' }, search, chips, found), split.el]);
       summary(); filters(); list();
     }
 

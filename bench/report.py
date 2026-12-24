@@ -6,6 +6,8 @@ import json
 import numpy as np
 from pathlib import Path
 
+from trach.chemistry import PRODUCT_WEIGHT
+
 ROOT = Path(__file__).resolve().parents[1]
 RES = json.loads((ROOT / "bench" / "results.json").read_text())
 DOC = ROOT / "docs" / "MATCHING_DESIGN.md"
@@ -90,7 +92,8 @@ def chemistry_sections():
         return []
     C = json.loads(p.read_text())
     pct = lambda x: f"{100 * x:.1f}%"  # noqa: E731
-    rows = [[a["arm"], pct(a["rooms_past_reported_firm_limit"]), f"{a['mean_burden']:.2f}", f"{a['chemistry_units']:.2f}",
+    name = lambda s: s + " (product setting)" * s.endswith(f"x{PRODUCT_WEIGHT:g}")  # noqa: E731
+    rows = [[name(a["arm"]), pct(a["rooms_past_reported_firm_limit"]), f"{a['mean_burden']:.2f}", f"{a['chemistry_units']:.2f}",
              pct(a["opposite_closeness"]), pct(a["both_strong_leaders"]), pct(a["share_an_interest"]),
              pct(a["disruption_in_feasible_rooms"]), f"{a['seconds']:.0f}"] for a in C["arms"]]
     return [f"### 12.14 Who lives well together: the price of chemistry ({len(C['seeds'])} seeds × {C['n']:,} students, "
@@ -109,15 +112,24 @@ def fairness_sections():
     if not p.exists():
         return []
     F = json.loads(p.read_text())
-    pol = F["policies"]
-    md = [f"### 12.11 Segregation audit ({len(F['seeds'])} seeds × {F['n_students']} students)\n",
-          f"Fictional opt-in group label correlated with diet ({F['group_model']}). Isolation index: 0 = "
-          "as mixed as random placement, 1 = fully separated. Friction and firm-limit crossings are judged "
-          "on everyone's full original answers, so switching a topic off shows its true cost.\n",
-          table(["Placement", "Isolation index", "Homogeneous rooms", "Mean burden", "Rooms crossing a firm limit"],
-                [[k, f"{v['isolation_index']:.3f}", f"{100 * v['homogeneous_rooms']:.1f}%", f"{v['mean_burden']:.2f}",
-                  f"{v['rooms_crossing_firm_limit_pct']:.1f}%"] for k, v in pol.items()]), ""]
-    return md
+    lab, pct = F["labels"], lambda x: f"{x:.1f}%"  # noqa: E731
+    arms = list(F["friction"])
+    rows = sorted(F["carriers"].items(), key=lambda kv: -kv[1][arms[0]])
+    worst = max(F["responses"], key=lambda k: F["carriers"][k][arms[0]])
+    fr = F["friction"]
+    return [f"### 12.11 Segregation audit ({len(F['seeds'])} seeds × {F['n_students']} students)\n",
+            f"Each row is a fictional group that differs from everyone else on that one answer ({F['group_model']}). "
+            "Isolation index: 0 = as mixed as random placement, 1 = fully separated. The columns after *random* are the "
+            "matcher with the \"who lives well together\" term (§19.4) off, at 1 and at 3.\n",
+            table(["The group goes with", "Random"] + ["Chemistry off" if a.endswith("x0") else a.capitalize() for a in arms],
+                  [[lab[k], f"{v['random']:.3f}"] + [f"{v[a]:.3f}" for a in arms] for k, v in rows]
+                  + [["*Mean burden*", ""] + [f"{fr[a]['mean_burden']:.2f}" for a in arms]]),
+            f"\nWhat the college could do about the strongest topic, \"{lab[worst]}\" (chemistry off). Friction and "
+            "firm-limit crossings are judged on everyone's full original answers, so switching a topic off shows its "
+            "true cost.\n",
+            table(["Topic setting", "Isolation index", "Mean burden", "Rooms crossing a firm limit"],
+                  [[k, f"{v['isolation_index']:.3f}", f"{v['mean_burden']:.2f}", pct(v["rooms_crossing_firm_limit_pct"])]
+                   for k, v in F["responses"][worst].items()]), ""]
 
 
 def ope_sections():

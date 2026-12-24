@@ -25,7 +25,7 @@ OUT = Path(__file__).with_name("chemistry_results.json")
 W = World(alpha=-3.1)
 N, SEEDS = 1000, (1, 2, 3)
 ARMS = [("random pairs", None, 0), ("house rules only", 0.0, 8), ("+ chemistry x1", 1.0, 8),
-        ("+ chemistry x3 (product setting)", 3.0, 8), ("+ chemistry x6", 6.0, 8)]
+        ("+ chemistry x3", 3.0, 8), ("+ chemistry x6", 6.0, 8)]
 
 
 def one(args):
@@ -59,7 +59,7 @@ def one(args):
 def main():
     jobs = [(a, s) for a in ARMS for s in SEEDS]
     acc: dict[str, list] = {a[0]: [] for a in ARMS}
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for label, r in ex.map(one, jobs):
             acc[label].append(r)
     res = {"n": N, "seeds": list(SEEDS),

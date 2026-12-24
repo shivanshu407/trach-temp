@@ -89,16 +89,25 @@ const VIEWS = ['overview', 'students', 'rooms', 'matching', 'after', 'settings']
       await button('Save these rooms').click();
       await toast('Saved 6 rooms with 12 beds');
       await page.waitForSelector('.tally .fine');
+      // The page shows the rooms it holds, floor by floor, and folds away the form that would replace them.
+      assert.deepEqual(await page.locator('.corridor summary b').allTextContents(), ['K-101 to K-103', 'K-201 to K-203']);
+      await page.locator('.corridor summary').first().click();
+      assert.deepEqual(await page.locator('.corridor[open] .plate').allTextContents(), ['K-101', 'K-102', 'K-103']);
+      assert(!await button('Save these rooms').isVisible());
     });
     await step('match in the background', async () => {
       await open('matching');
       await button('Match now').click();
       await page.waitForSelector('.rooms-list button', { timeout: 90000 });
       assert.equal(await page.locator('.rooms-list button').count(), N / 2);
+      // The bar's parts add up to every room in the hostel.
+      const parts = await page.locator('.fits i').evaluateAll(l => l.map(i => +i.style.flexGrow));
+      assert.equal(parts.reduce((a, b) => a + b, 0), N / 2);
     });
     await step('room detail, lock and unlock', async () => {
       await page.click('.rooms-list button');
-      await page.getByText('House rules', { exact: true }).waitFor();
+      await page.getByText('Worth talking about early', { exact: true }).waitFor();
+      assert.equal(await page.getByText('House rules', { exact: true }).count(), 0);      // nobody here answered, so there are none to show
       await button('Lock this room').click();
       await page.locator('.rooms-list .locked').first().waitFor();
       await button('Unlock').click();
@@ -121,6 +130,7 @@ const VIEWS = ['overview', 'students', 'rooms', 'matching', 'after', 'settings']
     });
     await step('new rooms make the draft stale, matching again clears it', async () => {
       await open('rooms');
+      await page.getByText('Change the room list').click();
       await page.getByLabel('Letters before').fill('K-'); await page.getByLabel('How many rooms').fill('7');
       await button('Save these rooms').click();
       await button('Replace the list').click();
@@ -147,6 +157,21 @@ const VIEWS = ['overview', 'students', 'rooms', 'matching', 'after', 'settings']
       assert(/rooms/.test(file.suggestedFilename()));
     });
 
+    await step('a room whose students answered shows its house rules', async () => {
+      await open('matching');
+      const other = page.getByLabel('Hostel', { exact: true }).locator('option', { hasText: 'Narmada' });
+      if (!await other.count()) return;
+      const mine = await page.getByLabel('Hostel', { exact: true }).inputValue();
+      await page.getByLabel('Hostel', { exact: true }).selectOption(await other.getAttribute('value'));
+      await page.getByRole('button', { name: /^Easy fit/ }).click();
+      await page.locator('.rooms-list button').first().click();
+      await page.getByText('House rules', { exact: true }).waitFor();
+      assert(await page.locator('.rules li').count() > 0);
+      await page.getByText('topics need no compromise').waitFor();
+      await page.getByLabel('Hostel', { exact: true }).selectOption(mine);
+      await page.waitForFunction(k => document.querySelectorAll('.rooms-list button').length === k, N / 2);
+    });
+
     await step('after move-in: messages, rules, swaps', async () => {
       await open('after');
       await page.getByText('6 rooms').first().waitFor();
@@ -165,7 +190,11 @@ const VIEWS = ['overview', 'students', 'rooms', 'matching', 'after', 'settings']
     });
     await step('settings save and the log reads in words', async () => {
       await open('settings');
+      const rule = 'Dry snacks only. ' + run, food = page.getByLabel('Food rule for every room');
+      await food.fill(rule);
       await button('Save settings').click(); await toast('Settings saved');
+      await open('overview'); await open('settings');
+      assert.equal(await food.inputValue(), rule);
       await page.getByText('Published 6 rooms').first().waitFor();
       await button('Erase all answers').click();
       await page.getByText('Type ERASE in capitals').waitFor();        // checked, never confirmed here

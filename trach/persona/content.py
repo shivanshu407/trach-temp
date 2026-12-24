@@ -18,7 +18,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-DECK_VERSION = "1.1.0"     # 1.1: wording review (§19.2): easier English, evener sides, no exam, curfew or mood cards
+# 1.1: wording review (§19.2); 2.0: "saying it or showing it" replaces "finding things out", two evener
+# cards, three Saturdays instead of four.
+DECK_VERSION = "2.0.0"
 
 
 @dataclass(frozen=True)
@@ -36,7 +38,7 @@ TRAITS: tuple[Trait, ...] = (
     Trait("voice", "When something annoys you", "Lets it settle", "Says it early", True),
     Trait("energy", "Recharging", "In the quiet", "Around people", False),
     Trait("order", "Getting things done", "As it comes", "By plan", False),
-    Trait("curio", "Finding things out", "Goes deep", "Goes wide", False),
+    Trait("mend", "Looking out for people", "Shows it", "Says it", False),
 )
 TRAIT_KEYS = tuple(t.key for t in TRAITS)
 MATCH_TRAITS = tuple(t.key for t in TRAITS if t.matching)
@@ -60,56 +62,56 @@ def _c(i, trait, stem, left, right, plus):
 CARDS: tuple[Card, ...] = (
     _c("steer1", "steer", "Your group has a free evening and no plan.",
        "I suggest something and we go", "They pick, and I'm in", "left"),
-    _c("energy1", "energy", "Long day of classes. Your battery fills back up...",
-       "by yourself", "around people", "right"),
+    _c("mend1", "mend", "You came in late and woke your roommate by mistake. Next morning...",
+       "I bring them a cup of tea", "I say sorry about last night", "right"),
     _c("close1", "close", "One month in, you'd like your roommate to be...",
        "someone I tell about my day", "someone friendly with their own plans", "left"),
     _c("order1", "order", "You're making a stall for the fest. It's in ten days.",
        "It all comes together in the last two days", "A little every day suits me", "right"),
     _c("voice1", "voice", "Something small in the room has annoyed you twice now.",
        "I say it the same day, and it's done", "I give it a week, and it usually passes", "left"),
-    _c("curio1", "curio", "You can add one extra subject, any subject.",
-       "More of the thing I already love", "Something I've never tried", "right"),
+    _c("energy1", "energy", "Long day of classes. Your battery fills back up...",
+       "by yourself", "around people", "right"),
     _c("steer2", "steer", "First week. Beds, desks and one good plug point to sort out.",
        "My roommate picks a layout, and I'm fine with it", "I suggest a layout, and we try it", "right"),
-    _c("energy2", "energy", "Fourteen people are in the common room. \"Come down!\"",
-       "On my way", "Have fun, I'm happy up here", "left"),
+    _c("mend2", "mend", "Your roommate is going on stage at the fest tomorrow.",
+       "I ask how it's going and wish them luck", "I leave their favourite snack on the desk", "left"),
     _c("close2", "close", "You walk in. Your roommate is on their bed, scrolling.",
        "A smile, then my own thing", "I sit down and we talk", "right"),
     _c("order2", "order", "Packing for the hostel.",
        "A list, ticked off over the week", "One bag, one evening, done", "left"),
     _c("voice2", "voice", "Your roommate borrowed your charger and didn't put it back.",
        "I pick it up and let it go", "I pick it up and mention it", "right"),
-    _c("curio2", "curio", "Your playlists are mostly...",
-       "new stuff every week", "the same favourites, hundreds of plays", "left"),
+    _c("energy2", "energy", "Fourteen people are in the common room. \"Come down!\"",
+       "On my way", "Have fun, I'm happy up here", "left"),
     _c("steer3", "steer", "Group assignment. Five people, and nobody has spoken yet.",
-       "I suggest who does which part", "Tell me my part, and it's done", "left"),
+       "I start splitting up the parts", "I'll happily take whichever part is left", "left"),
+    _c("mend3", "mend", "You two had a small argument about the fan. By evening...",
+       "I save them a seat at dinner", "I say, \"Let's sort out the fan\"", "right"),
     _c("close3", "close", "It's Sunday and there's nothing on.",
        "We each enjoy our own Sunday", "We go for breakfast together", "right"),
-    _c("energy3", "energy", "At home, people usually find you...",
-       "in a quiet corner, busy with something", "wherever everyone else is", "right"),
     _c("order3", "order", "It's Monday morning. The week ahead is...",
        "open, I'll decide each day", "mostly set in my head", "right"),
     _c("voice3", "voice", "A friend does something that annoys you. When do they hear about it?",
        "Right then", "Only if it keeps happening", "left"),
-    _c("curio3", "curio", "The juice shop has a flavour you've never heard of.",
-       "I'm trying it", "My usual, please", "left"),
+    _c("energy3", "energy", "At home, people usually find you...",
+       "in a quiet corner, busy with something", "wherever everyone else is", "right"),
     _c("steer4", "steer", "Picking a film for movie night.",
        "Someone else picks, and I enjoy it", "I've already got one in mind", "right"),
+    _c("mend4", "mend", "Your roommate picked up your parcel for you.",
+       "I tell them it really helped", "I do something for them the next day", "left"),
     _c("close4", "close", "Your roommate is off to buy soap and biscuits.",
        "I go along for the company", "I enjoy the room to myself", "left"),
-    _c("energy4", "energy", "Fest evening. The last show just ended.",
-       "Good show. Where's everyone going next?", "Good show. Now a quiet walk back", "left"),
     _c("order4", "order", "The best trips are the ones...",
        "where the bookings are done", "with no fixed plan", "left"),
     _c("voice4", "voice", "Right after a disagreement, you...",
        "want some quiet first, and then you're fine", "want to talk right away, and then you're fine", "right"),
-    _c("curio4", "curio", "You'd rather be known for...",
-       "knowing one thing really well", "knowing a bit about everything", "right"),
+    _c("energy4", "energy", "Fest evening. The last show just ended.",
+       "Good show. Where's everyone going next?", "Good show. Now a quiet walk back", "left"),
     _c("steer5", "steer", "On a trip, a friend would say you...",
        "know where we're going next", "are up for any route", "left"),
     _c("close5", "close", "End of the year. You'd be happiest if you could say...",
-       "we each had our own life, and it just worked", "we did nearly everything together", "right"),
+       "we gave each other space, and it was a good room", "we have a hundred stories together", "right"),
 )
 CARD_IDS = tuple(c.id for c in CARDS)
 
@@ -120,16 +122,14 @@ QUEST_PICKS = 2
 QUEST_PROMPT = "It's a free Saturday. Pick the two you'd enjoy most."
 QUESTS: tuple[tuple[str, ...], ...] = (       # one activity per type, in the order of TYPES
     ("Get a dead cooler running again", "Work out why an experiment failed", "Design the poster for a fest",
-     "Teach a junior something tricky", "Run a stall and sell out by noon", "Turn a messy list into one that works"),
+     "Teach a junior something tricky", "Run a stall and sell out by noon", "Sort out a club's jumbled accounts"),
     ("Build something with your hands", "Spend hours reading about black holes", "Shoot and edit a short film",
      "Help a friend practise for a big day", "Pitch an idea to a full room", "Plan a trip down to the last hour"),
     ("Take a cycle apart and put it back", "Crack a really hard puzzle", "Write or mix a song",
      "Run games for a noisy bunch of kids", "Set up a tiny business with a friend", "Sort ten years of photos into albums"),
-    ("Plant and fix things outdoors all day", "Read the research behind a news story", "Change how a whole room looks",
-     "Coach a team that's lost three in a row", "Bargain a good group price at a shop", "Keep the accounts for a fest"),
 )
 # How the six cards of each Saturday are laid out, so no type always sits first.
-QUEST_ORDER: tuple[tuple[int, ...], ...] = ((0, 1, 2, 3, 4, 5), (3, 5, 1, 4, 0, 2), (4, 2, 5, 0, 1, 3), (1, 4, 3, 2, 5, 0))
+QUEST_ORDER: tuple[tuple[int, ...], ...] = ((0, 1, 2, 3, 4, 5), (3, 5, 1, 4, 0, 2), (4, 2, 5, 0, 1, 3))
 
 SECONDS_PER_CARD, SECONDS_PER_QUEST = 5.0, 14.0
 DECK_SECONDS = len(CARDS) * SECONDS_PER_CARD + len(QUESTS) * SECONDS_PER_QUEST
@@ -249,18 +249,18 @@ POLES: dict[str, dict[str, dict[str, str]]] = {
                   need="Shared jobs agreed simply: who does what, on which day."),
         "0": "You plan some things and leave others open.",
     },
-    "curio": {
-        "+": dict(strength="You like new things, and you're willing to be a beginner.",
-                  watch="Starting is the fun part. Finishing can get crowded out by the next new thing.",
-                  tip="Pick one thing this semester to take all the way to finished.",
-                  easy="You're up for trying a new way of doing things in the room.",
-                  need="Someone who doesn't mind a new idea now and then."),
-        "-": dict(strength="You stay with what you like and get to know it well.",
-                  watch="You might pass by something you'd have loved because it wasn't your thing yet.",
-                  tip="Once a month, go to one event you'd normally scroll past.",
-                  easy="You know what you like, so it's easy to plan around you.",
-                  need="Your routines left mostly alone."),
-        "0": "You try new things, and you keep your old favourites.",
+    "mend": {
+        "+": dict(strength="You put it into words: a thank you, a sorry, a \"how did it go?\"",
+                  watch="Someone who shows care by doing things may feel you missed it.",
+                  tip="Next time a roommate does something small for you, do one small thing back.",
+                  easy="Your roommate will often hear it when you're thankful or sorry.",
+                  need="Someone who's comfortable hearing it said out loud."),
+        "-": dict(strength="You show it: a cup of tea, a saved seat, a favour returned.",
+                  watch="People can miss a quiet gesture, and then they don't know you meant it.",
+                  tip="Next time, add four words to the gesture: \"sorry about last night\".",
+                  easy="You like to make up for things by doing something.",
+                  need="Someone who notices small things."),
+        "0": "Sometimes you say it and sometimes you show it.",
     },
 }
 

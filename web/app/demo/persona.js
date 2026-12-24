@@ -162,16 +162,20 @@
     if (b === null) return { key: 'blocked', label: "Doesn't work" };
     return b <= 2.5 ? { key: 'easy', label: 'Easy fit' } : b <= 6 ? { key: 'some', label: 'Some give and take' } : { key: 'care', label: 'Needs a conversation' };
   }
+  /** For staff, so daily habits only: a line on personality would describe both people named beside it. */
   function whyLines(cohort, g) {
     var gs = cohort.score(g), calm = range(T).filter(function (t) { return !maxOver(gs.change, t) && !maxOver(gs.tol, t); }).length;
-    var out = [{ label: 'Daily habits', text: calm + ' of ' + T + ' topics need no compromise' }];
-    if (!g.every(function (i) { return cohort.rows[i].traits.some(Boolean); })) return out.concat([{ label: 'Personality', text: 'Not enough answers to say' }]);
-    var p = cohort.parts(g), n = cohort.shared(g).length, grade = function (v, a, b, c) { return v < 0.06 ? a : v < 0.25 ? b : c; };
-    return out.concat([
-      { label: 'Closeness', text: grade(p.close, 'Same idea of how close to be', 'Similar idea of how close to be', 'Different ideas of how close to be') },
-      { label: 'Making plans', text: grade(p.steer, 'A natural lead-and-follow balance', 'Reasonably balanced', 'Decisions may need care') },
-      { label: 'Speaking up', text: p.voice < 0.1 ? 'Someone will raise issues early' : 'Small issues may go unsaid, so check in early' },
-      { label: 'In common', text: n ? n + ' shared interest' + (n !== 1 ? 's' : '') : 'No shared interests picked' }]);
+    return [{ label: 'Daily habits', text: calm + ' of ' + T + ' topics need no compromise' }];
+  }
+  var FIRST_NIGHT = ['Whose bed is okay to sit on?', 'One alarm or a few snoozes?', 'When someone calls home, does the other step out, or is earphones enough?',
+    'Who sweeps, and on which day?', 'Who has the key when one of you is out?', 'Shared things like soap or a kettle, if allowed: split the cost or keep separate?',
+    'What changes in exam week?', 'If something bothers one of us, how do we say it?'];
+  var ASKS = [{ key: 'listen', question: 'Do you two listen to each other?', options: ['Mostly', 'Sometimes', 'Not much'] },
+    { key: 'smells', question: 'Smells in the room', options: ['No problem', 'Now and then', 'Often'] }];
+  var RAISED = { listen: "Talking things over isn't working yet", smells: 'Smells in the room came up' };
+  function officeNote(contact) {
+    return "Need something a survey can't sort out, like a stricter food rule or a room without smoke? Tell " + contact +
+      ". You don't have to say why. They'll know you asked, but not what you answered here.";
   }
   function checkinTopics(page) {
     var keys = page.talk.map(function (x) { return x.topic; }).concat(['late_activity', 'clutter', 'guests', 'in_room_audio']);
@@ -193,5 +197,6 @@
   function day(from, days) { var p = from ? from.split('-') : null, d = p ? new Date(+p[0], +p[1] - 1, +p[2]) : new Date(); d.setDate(d.getDate() + (days || 0)); return iso(d); }
 
   TR.rooms = { Cohort: Cohort, rulesFor: rulesFor, roomPage: roomPage, comfort: comfort, whyLines: whyLines, checkinTopics: checkinTopics,
+    FIRST_NIGHT: FIRST_NIGHT, ASKS: ASKS, RAISED: RAISED, officeNote: officeNote,
     firstName: firstName, unpack: unpack, day: day, WEIGHT: PRODUCT_WEIGHT };
 })();
