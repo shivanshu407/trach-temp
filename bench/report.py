@@ -6,6 +6,8 @@ import json
 import numpy as np
 from pathlib import Path
 
+from trach.chemistry import PRODUCT_WEIGHT
+
 ROOT = Path(__file__).resolve().parents[1]
 RES = json.loads((ROOT / "bench" / "results.json").read_text())
 DOC = ROOT / "docs" / "MATCHING_DESIGN.md"
@@ -76,12 +78,35 @@ def scarcity_sections():
         rows.append([k, f"{100 * v['rules_v1']:.1f}%", f"{100 * v['oracle_severities']:.1f}%",
                      f"{100 * v['robust_scoring']:.1f}%", f"{100 * f['rules_v1']:.1f}%",
                      f"{100 * f['oracle_severities']:.1f}%", f"{100 * f['robust_scoring']:.1f}%"])
+    sev = [100 * (v["oracle_severities"] - v["rules_v1"]) for v in S.values()]
+    rob = [100 * (v["robust_scoring"] - v["rules_v1"]) for v in S.values()]
     return ["### 12.13 Scarce pools: severities vs. robust scoring (4 seeds, simulated world)\n",
             table(["Pool", "Disruption: rules v1", "…true severities", "…robust scoring",
                    "Past true firm limit: rules v1", "…true severities", "…robust scoring"], rows),
-            "\nPlugging even the *true* outcome severities into the scoring weights makes tight pools "
-            "worse: the optimiser trades comfort in one channel for rooms closer to someone's real "
-            "dealbreaker in another. Robust scoring helps in every pool.\n"]
+            f"\nPlugging the *true* outcome severities into the scoring weights moves disruption by "
+            f"{min(sev):+.1f} to {max(sev):+.1f} points, depending on the pool. Robust scoring moves it by "
+            f"{min(rob):+.1f} to {max(rob):+.1f} points.\n"]
+
+
+def chemistry_sections():
+    p = ROOT / "bench" / "chemistry_results.json"
+    if not p.exists():
+        return []
+    C = json.loads(p.read_text())
+    pct = lambda x: f"{100 * x:.1f}%"  # noqa: E731
+    name = lambda s: s + " (product setting)" * s.endswith(f"x{PRODUCT_WEIGHT:g}")  # noqa: E731
+    rows = [[name(a["arm"]), pct(a["rooms_past_reported_firm_limit"]), f"{a['mean_burden']:.2f}", f"{a['chemistry_units']:.2f}",
+             pct(a["opposite_closeness"]), pct(a["both_strong_leaders"]), pct(a["share_an_interest"]),
+             pct(a["disruption_in_feasible_rooms"]), f"{a['seconds']:.0f}"] for a in C["arms"]]
+    return [f"### 12.14 Who lives well together: the price of chemistry ({len(C['seeds'])} seeds × {C['n']:,} students, "
+            "two per room)\n",
+            table(["Placement", "Rooms past a reported firm limit", "Mean burden", "Chemistry cost (lower is better)",
+                   "Opposite wishes for closeness", "Two strong leaders", "Share an interest",
+                   "Disruption (simulated)", "Seconds"], rows),
+            "\nAll engine rows use robust scoring. Burden and disruption are over feasible rooms only, which flatters "
+            "the random row. The simulated world has no notion of chemistry, so its disruption column "
+            "can show harm but not benefit. Whether better chemistry on paper means better rooms is "
+            "exactly what the trial (§10) has to test.\n"]
 
 
 def fairness_sections():
@@ -89,15 +114,24 @@ def fairness_sections():
     if not p.exists():
         return []
     F = json.loads(p.read_text())
-    pol = F["policies"]
-    md = [f"### 12.11 Segregation audit ({len(F['seeds'])} seeds × {F['n_students']} students)\n",
-          f"Fictional opt-in group label correlated with diet ({F['group_model']}). Isolation index: 0 = "
-          "as mixed as random placement, 1 = fully separated. Friction and firm-limit crossings are judged "
-          "on everyone's full original answers, so switching a topic off shows its true cost.\n",
-          table(["Placement", "Isolation index", "Homogeneous rooms", "Mean burden", "Rooms crossing a firm limit"],
-                [[k, f"{v['isolation_index']:.3f}", f"{100 * v['homogeneous_rooms']:.1f}%", f"{v['mean_burden']:.2f}",
-                  f"{v['rooms_crossing_firm_limit_pct']:.1f}%"] for k, v in pol.items()]), ""]
-    return md
+    lab, pct = F["labels"], lambda x: f"{x:.1f}%"  # noqa: E731
+    arms = list(F["friction"])
+    rows = sorted(F["carriers"].items(), key=lambda kv: -kv[1][arms[0]])
+    worst = max(F["responses"], key=lambda k: F["carriers"][k][arms[0]])
+    fr = F["friction"]
+    return [f"### 12.11 Segregation audit ({len(F['seeds'])} seeds × {F['n_students']} students)\n",
+            f"Each row is a fictional group that differs from everyone else on that one answer ({F['group_model']}). "
+            "Isolation index: 0 = as mixed as random placement, 1 = fully separated. The columns after *random* are the "
+            "matcher with the \"who lives well together\" term (§19.4) off, at 1 and at 3.\n",
+            table(["The group goes with", "Random"] + ["Chemistry off" if a.endswith("x0") else a.capitalize() for a in arms],
+                  [[lab[k], f"{v['random']:.3f}"] + [f"{v[a]:.3f}" for a in arms] for k, v in rows]
+                  + [["*Mean burden*", ""] + [f"{fr[a]['mean_burden']:.2f}" for a in arms]]),
+            f"\nWhat the college could do about the strongest topic, \"{lab[worst]}\" (chemistry off). Friction and "
+            "firm-limit crossings are judged on everyone's full original answers, so switching a topic off shows its "
+            "true cost.\n",
+            table(["Topic setting", "Isolation index", "Mean burden", "Rooms crossing a firm limit"],
+                  [[k, f"{v['isolation_index']:.3f}", f"{v['mean_burden']:.2f}", pct(v["rooms_crossing_firm_limit_pct"])]
+                   for k, v in F["responses"][worst].items()]), ""]
 
 
 def ope_sections():
@@ -206,8 +240,8 @@ def main():
     eo = RES.get("exploration")
     if eo:
         md.append("### 12.7 Exploration: diverse near-optimal drafts\n")
-        md.append(table(["Draft", "Objective", "vs. optimum", "Rooms shared with optimum"],
-                        [[i + 1, c, f"{100 * (c - eo['costs'][0]) / eo['costs'][0]:+.2f}%",
+        md.append(table(["Draft", "Objective", "vs. optimum", "Students placed", "Rooms shared with optimum"],
+                        [[i + 1, c, f"{100 * (c - eo['costs'][0]) / eo['costs'][0]:+.2f}%", eo["placed"][i],
                           "—" if i == 0 else f"{100 * eo['room_overlap_with_optimum'][i - 1]:.1f}%"]
                          for i, c in enumerate(eo["costs"])]))
         md.append(f"\nAll drafts are within ε = {int(100 * eo['epsilon'])}% of the first (negative = slightly better: "
@@ -224,7 +258,7 @@ def main():
                           pw["rooms_per_arm_clustered"]]]))
         md.append("\nBaseline and ICC are assumptions to replace with pilot data.\n")
     md.append(f"*Benchmark wall time: {RES.get('wall_seconds', '?')} s on {RES['machine']['cpus']} cores.*")
-    md += learning_sections() + instrument_sections() + fairness_sections() + ope_sections() + scarcity_sections()
+    md += learning_sections() + instrument_sections() + fairness_sections() + ope_sections() + scarcity_sections() + chemistry_sections()
 
     body = "\n".join(md)
     doc = DOC.read_text()

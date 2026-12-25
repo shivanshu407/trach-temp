@@ -3,13 +3,12 @@
 Order (design §4.5): one day in the hostel, topic by topic (``items.STORY``)
 
     morning:   early_alarm
-    afternoon: clutter, borrowing, food
+    afternoon: clutter, borrowing
     evening:   guests, in_room_audio
-    night:     late_activity, fan_ac
+    night:     late_activity, late_talk, fan_ac
         each topic: behaviour -> tolerance -> flexibility (only where it matters)
     [firm-limit resolution, after the last topic]
-    bedtime:   best-worst screens (6, + up to 2 tie-breaks) -> sociability
-               -> conflict style -> interests
+    bedtime:   best-worst screens (6, + up to 2 tie-breaks) -> interests
 
 with gentle confirm screens inserted right after the answer that triggers them.
 The firm-limit resolution waits until every topic has been seen: resolving as soon as
@@ -54,9 +53,13 @@ Answer values (``Session.answer(item_id, value)``)
     bws            (most_key, least_key)
     flex           int level <= behaviour (== behaviour: cannot change); None = no commitment
     confirm        "keep" or "edit:<item_id>"
-    sociability    int 0..4; conflict_style int 0..2 or None; interests iterable of keys
+    interests      iterable of keys
 Answering an earlier item again (an *edit*, e.g. from the completion screen) is
-allowed for behaviour, tolerance, flexibility and the profile items; checks re-run.
+allowed for behaviour, tolerance, flexibility and the interests; checks re-run.
+
+Two columns of a ``Cohort`` are not asked here since version 2.0: ``sociability`` and
+``conflict_style`` come from the deck's energy and voice cards (``persona.score.DeckResult``).
+A session on its own reports the neutral middle for both.
 """
 from __future__ import annotations
 
@@ -68,8 +71,8 @@ import numpy as np
 from ..model import INTENSITY, N_LEVELS, T, TOPIC_INDEX, TOPICS, UNKNOWN, firm_mask
 from . import bws
 from .items import (CONTENT, FIXED_SECONDS, INSTRUMENT_VERSION, INTERESTS, NOT_SURE, REVIEW_SECONDS, SECONDS,
-                    STORY, STORY_ORDER, Item, behaviour_item, bws_item, confirm_item, conflict_item,
-                    firm_resolve_item, flex_item, interests_item, sociability_item, tolerance_item)
+                    STORY, STORY_ORDER, Item, behaviour_item, bws_item, confirm_item, firm_resolve_item,
+                    flex_item, interests_item, tolerance_item)
 
 FIRM_BUDGET = 3
 TAU_QUANTILE = 0.0   # was 0.3: gating saved ~20 s but cost ~7% true burden (bench/instrument_bench)
@@ -78,7 +81,8 @@ MAX_PROMPTS_PER_CHECK = 2
 # Typical clock hour per level (24+ = after midnight), used only by the sleep check.
 LIGHTS_OFF_HOUR = (22.0, 23.0, 24.0, 25.0, 26.0)
 ALARM_HOUR = (8.5, 7.5, 6.5, 5.5, 4.5)
-EDITABLE = ("behaviour", "tolerance", "flex", "sociability", "conflict_style", "interests")
+EDITABLE = ("behaviour", "tolerance", "flex", "interests")
+NEUTRAL_SOCIABILITY, NEUTRAL_CONFLICT = 2, 1      # not asked here: the deck fills them in
 KEYS = tuple(t.key for t in TOPICS)
 # Expected share of intensity topics that get a flexibility screen (measured ~0.7 with
 # TAU_QUANTILE = 0). The time estimate charges this expectation for every topic not yet
@@ -181,8 +185,9 @@ def sleep_hours(late: int, alarm: int) -> float:
 
 
 def _clock(h: float) -> str:
-    h = h % 24
-    return f"{int(h):02d}:{int(round((h % 1) * 60)):02d}"
+    m = int(round((h % 24) * 60))
+    hour, minute = m // 60, m % 60
+    return f"{hour % 12 or 12}" + (f":{minute:02d}" if minute else "") + (" am" if hour < 12 else " pm")
 
 
 # ---------------------------------------------------------------- session
@@ -199,16 +204,13 @@ class Session:
         self.firm_budget = firm_budget
         self.max_tiebreak = max_tiebreak
         self.tier_quota = tier_quota
-        self.design: bws.Design = bws.relabel(design, seed, T)
+        self.design: bws.Design = bws.relabel(design, seed)
         self.beh: dict[str, int] = {}
         self.tol: dict[str, tuple[int, int] | None] = {}
         self.flex: dict[str, int | None] = {}
         self.bws_core: list[bws.Choice | None] = [None] * len(self.design)
         self.bws_extra: list[tuple[bws.Block, bws.Choice]] = []
         self.bws_done = False
-        self.sociability: int | None = None
-        self.conflict: int | None = None
-        self.conflict_answered = False
         self.interests: int | None = None
         self.pending: list[Item] = []
         self.asked: dict[str, Item] = {}
@@ -298,8 +300,8 @@ class Session:
         if self.complete and not self._reopened:
             return len(STORY) + 1, 1.0
         done = sum(c is not None for c in self.bws_core) + len(self.bws_extra) \
-            + (self.sociability is not None) + self.conflict_answered + (self.interests is not None)
-        total = len(self.bws_core) + EXPECTED_TIEBREAK + 3
+            + (self.interests is not None)
+        total = len(self.bws_core) + EXPECTED_TIEBREAK + 1
         return len(STORY), round(min(done / total, 0.95), 3)
 
     def remaining_seconds(self, review: bool = True) -> float:
@@ -322,8 +324,6 @@ class Session:
         rem += sum(c is None for c in self.bws_core) * S["bws"]
         if not self.bws_done:
             rem += min(EXPECTED_TIEBREAK, self.max_tiebreak - len(self.bws_extra)) * S["bws"]
-        rem += (self.sociability is None) * S["sociability"]
-        rem += (not self.conflict_answered) * S["conflict_style"]
         rem += (self.interests is None) * S["interests"]
         cur = self.next_item()
         rem += sum(p.kind == "confirm" for p in self.pending) * S["confirm"]
@@ -348,7 +348,7 @@ class Session:
                 return tolerance_item(k)
             if self.flex_relevant(t) and k not in self.flex:
                 # Propose the nearest stricter rule (one step below their own level), not the
-                # strictest one: "no food in the room" reads as loaded and doesn't match the
+                # strictest one: "no talking once someone's asleep" reads as loaded and doesn't match the
                 # in-between answers on offer.
                 return flex_item(k, self.beh[k], max(int(self.priors.tau[t]), self.beh[k] - 1))
         firm = self.firm_topics()
@@ -359,14 +359,10 @@ class Session:
                 return bws_item(f"bws:{s}", tuple(KEYS[i] for i in self.design[s]))
         if not self.bws_done:
             if len(self.bws_extra) < self.max_tiebreak:
-                block = bws.tiebreak_block(self._bws_rank(), self._firm_mask(), self.tier_quota)
+                block = bws.tiebreak_block(self._bws_rank(), self._firm_mask()[:bws.N_ITEMS], self.tier_quota)
                 if block is not None:
                     return bws_item(f"bws_tb:{len(self.bws_extra)}", tuple(KEYS[i] for i in block), True)
             self.bws_done = True
-        if self.sociability is None:
-            return sociability_item()
-        if not self.conflict_answered:
-            return conflict_item()
         if self.interests is None:
             return interests_item()
         return None
@@ -400,7 +396,7 @@ class Session:
 
     def _bws_rank(self) -> bws.BWSResult:
         return bws.rank(self.design, self.bws_core, [b for b, _ in self.bws_extra],
-                        [c for _, c in self.bws_extra], self._hint(), T)
+                        [c for _, c in self.bws_extra], self._hint()[:bws.N_ITEMS])
 
     # ------------------------------------------------------------ answers
 
@@ -446,7 +442,7 @@ class Session:
         else:
             if int(value) not in (1, 2, 3):
                 raise ValueError(f"shared-topic tolerance is a distance 1..3: {value!r}")
-            # "Anything - three or more steps is fine" means no limit at all.
+            # "On any setting" means no limit at all.
             self.tol[item.topic] = (0, L if int(value) >= 3 else int(value))
         self._run_checks(item.topic)
 
@@ -490,17 +486,6 @@ class Session:
         iid = value[5:]
         kind, key = iid.split(":")
         self.pending.insert(0, behaviour_item(key) if kind == "beh" else tolerance_item(key))
-
-    def _on_sociability(self, item: Item, value) -> None:
-        if not 0 <= int(value) <= 4:
-            raise ValueError("sociability is 0..4")
-        self.sociability = int(value)
-
-    def _on_conflict_style(self, item: Item, value) -> None:
-        if value is not NOT_SURE and int(value) not in (0, 1, 2):
-            raise ValueError("conflict style is 0..2 or None")
-        self.conflict = None if value is NOT_SURE else int(value)
-        self.conflict_answered = True
 
     def _on_interests(self, item: Item, value) -> None:
         if isinstance(value, (int, np.integer)):
@@ -594,12 +579,9 @@ class Session:
                 flex[t] = beh[t] if f is None else min(f, beh[t])
         firm = firm_mask(beh, acc)
         res = self._bws_rank()
-        weight = bws.tiers(res.order, firm, self.tier_quota)
-        if self.conflict is None:
-            flags.append("conflict_style_not_sure")
+        weight = bws.all_tiers(res.order, firm, self.tier_quota)
         return Responses(beh, flex.astype(np.int8), pref, acc, weight, flex_asked, answered,
-                         self.sociability, self.interests,
-                         1 if self.conflict is None else self.conflict,
+                         NEUTRAL_SOCIABILITY, self.interests, NEUTRAL_CONFLICT,
                          res.order, tuple(flags), self.n_items, self.seconds, self.taps)
 
 

@@ -1,7 +1,7 @@
 """Fictional-student generator.
 
-Profiles are drawn from a small latent model (chronotype, sociability, tidiness,
-diet) so answers are correlated the way real ones are; independent uniform
+Profiles are drawn from a small latent model (chronotype, sociability, tidiness, diet)
+so answers are correlated the way real ones are; independent uniform
 answers make matching look far easier than it is. Every student gets a budget of
 at most ``max_firm`` firm limits - the same rule the survey enforces (§4.3).
 """
@@ -24,7 +24,7 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
     chrono = rng.normal(0, 1, n)          # + = night owl
     social = rng.normal(0, 1, n)
     tidy = rng.normal(0, 1, n)
-    veg = rng.random(n) < 0.35           # keeps a vegetarian room (behaviour + tolerance)
+    veg = rng.random(n) < 0.35           # wants a vegetarian room (own habit and tolerance)
 
     beh = np.zeros((n, T), np.int8)
     beh[:, TI["late_activity"]] = _clip(1.6 + 1.0 * chrono + rng.normal(0, .6, n), 4)
@@ -32,9 +32,11 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
     beh[:, TI["in_room_audio"]] = _clip(1.5 + 0.6 * social + 0.3 * chrono + rng.normal(0, .8, n), 4)
     beh[:, TI["guests"]] = _clip(1.6 + 0.9 * social + rng.normal(0, .6, n), 4)
     beh[:, TI["clutter"]] = _clip(1.6 - 1.0 * tidy + rng.normal(0, .6, n), 4)
-    beh[:, TI["food"]] = np.where(veg, _clip(1 + rng.normal(0, .7, n), 2), _clip(2 + rng.normal(0, .9, n), 3))
+    beh[:, TI["late_talk"]] = _clip(1.2 + 0.5 * social + 0.4 * chrono + rng.normal(0, .8, n), 4)
     beh[:, TI["borrowing"]] = _clip(1.4 + 0.5 * social - 0.3 * tidy + rng.normal(0, .7, n), 3)
     beh[:, TI["fan_ac"]] = _clip(2.2 + rng.normal(0, 1.1, n), 4)
+
+    beh[:, TI["food"]] = np.where(veg, _clip(1 + rng.normal(0, .7, n), 2), _clip(2 + rng.normal(0, .9, n), 3))
 
     # Tolerance: people prefer roughly what they do themselves, plus slack.
     pref = np.zeros_like(beh)
@@ -62,7 +64,7 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
         cands = [t for t in range(T) if t != TI["fan_ac"] and pref[i, t] < N_LEVELS[t] - 1]
         cands.append(TI["fan_ac"])   # a strict fan/AC answer costs a firm limit too
         if veg[i] and TI["food"] in cands and rng.random() < 0.8:
-            acc[i, TI["food"]] = 2           # "no non-veg in my room" - a common real limit
+            acc[i, TI["food"]] = 2           # "no non-veg in my room", a common real limit
             k -= 1
             cands.remove(TI["food"])
         if k <= 0 or not cands:
@@ -84,6 +86,7 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
 
     # Importance tiers - firm topics are almost always top tier.
     weight = rng.choice(np.array([1, 2, 4], np.int8), (n, T), p=[.45, .35, .2])
+    weight[:, TI["food"]] = 1           # never ranked by the survey, so only a firm limit raises it
     weight = np.where(firm_mask(beh, acc), 4, weight).astype(np.int8)
 
     unk = rng.random((n, T)) < unknown_rate
@@ -94,9 +97,21 @@ def make_cohort(n: int, seed: int = 0, unknown_rate: float = 0.03, max_firm: int
     interests = rng.integers(0, 1 << 10, n, dtype=np.uint16) & rng.integers(0, 1 << 10, n, dtype=np.uint16)
     style = rng.choice(np.array([0, 1, 2], np.int8), n, p=[.4, .35, .25])
     ids = np.array([f"S{seed:02d}-{i:05d}" for i in range(n)])
-    c = Cohort(ids, beh, flex, pref, acc, weight, soc, interests, style, {"seed": seed})
+    c = Cohort(ids, beh, flex, pref, acc, weight, soc, interests, style, {"seed": seed},
+               _traits(social, style, seed))
     c.validate()
     return c
+
+
+def _traits(social: np.ndarray, style: np.ndarray, seed: int) -> np.ndarray:
+    """Relational traits (steer, close, voice) in -1..1. Drawn from their own stream, so adding
+    them left every earlier synthetic cohort unchanged."""
+    rng = np.random.default_rng([seed, 4242])
+    n = len(social)
+    z = np.stack([0.3 * social + rng.normal(0, .95, n),
+                  0.4 * social + rng.normal(0, .92, n),
+                  0.9 * (1 - style.astype(float)) + rng.normal(0, .7, n)], 1)
+    return np.clip(np.rint(np.tanh(0.6 * z) * 15) / 15, -1, 1).astype(np.float32)
 
 
 def make_rooms(n_students: int, triple_share: float = 0.25, slack: float = 0.0):

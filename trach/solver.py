@@ -133,6 +133,9 @@ def _solve_highs(n, cand, rooms_by_size, locked, fairness, time_limit, forbid, m
 
     h = highspy.Highs()
     h.setOptionValue("output_flag", False)
+    # One thread: set packing gains nothing from more, and on a busy machine HiGHS's waiting
+    # threads can stall a 30-second job for minutes, past its own time limit.
+    h.setOptionValue("threads", 1)
     h.setOptionValue("time_limit", float(time_limit))
     h.setOptionValue("mip_rel_gap", float(rel_gap))
     lp = highspy.HighsLp()
@@ -175,7 +178,7 @@ def _solve_highs(n, cand, rooms_by_size, locked, fairness, time_limit, forbid, m
     upper = min(n, sum(sz * cap for sz, cap in rooms_by_size.items()))
     plain = not forbid and max_cost is None and fairness != "minimax"
     obj = cost * 64 - np.minimum(cand["interest"], 63)
-    if plain and single_stage:
+    if fairness != "minimax" and single_stage:
         # One solve instead of two: friction minus a per-bed reward larger than any room's
         # cost per bed. If the answer fills every bed it can (the trivial upper bound), it is
         # exactly the lexicographic optimum (coverage is maximal, and among full-coverage
@@ -202,7 +205,13 @@ def _solve_highs(n, cand, rooms_by_size, locked, fairness, time_limit, forbid, m
     if int(size @ warm) >= upper and plain:
         x1, times["coverage"] = warm, 0.0
     else:
+        # Beds are whole numbers, so stop only when no further bed can be filled. A relative
+        # gap would accept leaving a student or two out of 1,000 without a room.
+        h.setOptionValue("mip_rel_gap", 0.0)
+        h.setOptionValue("mip_abs_gap", 0.99)
         x1, times["coverage"] = run(warm)
+        h.setOptionValue("mip_rel_gap", float(rel_gap))
+        h.setOptionValue("mip_abs_gap", 1e-6)
     placed = int(size @ x1)
     h.addRow(placed, highspy.kHighsInf, m, all_idx, size.astype(float))
 

@@ -1,19 +1,20 @@
 """Segregation / proxy-discrimination audit (docs §13.3).
 
 Lifestyle matching can rebuild identity-based enclaves without ever seeing identity: if
-diet, schedules or guest habits correlate with religion, caste, region or language, then
+schedules, calls home or guest habits correlate with religion, caste, region or language, then
 "compatible" rooms can also be homogeneous rooms. Matching never uses identity. The audit
 does, on separately stored, opt-in, access-restricted data, to measure and attribute that
 effect:
 
   * exposure        - average share of a student's roommates who share their group
   * isolation index - exposure rescaled so random placement = 0 and full separation = 1
-  * attribution     - re-run placement with one topic switched off at a time; the drop in
-                      the isolation index is the segregation that topic carries
+  * attribution     - which answer carries it. Before real data exists we don't know which habit
+                      goes with which group on a campus, so the benchmark tries every one: a
+                      fictional group that differs on that answer alone (``synthetic_groups``)
 
-The policy response to a high index is to change the *proxy* (e.g. split "food kept in the
-room" into storage vs. eating rules, or soften its firm-limit option), never to add identity
-to matching.
+The policy response to a high index is to change the *proxy* (drop the topic, keep only its firm
+limits, or keep it out of the importance ranking, as food is), never to add identity to
+matching.
 """
 from __future__ import annotations
 
@@ -21,19 +22,31 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .model import N_LEVELS, TOPIC_INDEX, Cohort
+from .model import INTENSITY, N_LEVELS, TOPIC_INDEX, TOPICS, Cohort
+from .persona.content import MATCH_TRAITS
 
 
-def synthetic_groups(c: Cohort, seed: int = 0, strength: float = 0.7, share: float = 0.35) -> np.ndarray:
-    """A fictional binary group label correlated with diet (a stand-in for any identity
-    attribute that a lifestyle topic can proxy). `strength` = P(group 1 | vegetarian room
-    preference) - the rest are drawn so the overall share is roughly `share`."""
+def carriers(c: Cohort) -> dict[str, np.ndarray]:
+    """Every answer matching reads that a group could differ on, as one number per student."""
+    # A shared setting's own row is the setting; for the rest, what the student prefers of others.
+    out = {t.key: (c.pref if INTENSITY[k] else c.behaviour)[:, k].astype(float) for k, t in enumerate(TOPICS)}
+    if c.traits is not None:
+        out |= {f"cards: {k}": c.traits[:, i].astype(float) for i, k in enumerate(MATCH_TRAITS)}
+    return out | {"one interest": -(c.interests.astype(np.int64) & 1).astype(float)}
+
+
+def synthetic_groups(c: Cohort, seed: int = 0, carrier: str = "early_alarm", strength: float = 0.7,
+                     share: float = 0.35) -> np.ndarray:
+    """A fictional binary group label that goes with one answer (a stand-in for any identity
+    attribute that answer can proxy). The ``share`` of students lowest on ``carrier`` (ties
+    drawn at random) belong to group 1 with probability ``strength``; everyone else just often
+    enough to keep the overall share at ``share``."""
     rng = np.random.default_rng(seed + 70_000)
-    t = TOPIC_INDEX["food"]
-    veg = (c.acc[:, t] <= 2) | (c.behaviour[:, t].clip(0) <= 1)
-    p_veg = veg.mean()
-    p_other = max(0.0, (share - strength * p_veg) / max(1e-9, 1 - p_veg))
-    return (rng.random(c.n) < np.where(veg, strength, p_other)).astype(np.int8)
+    order = np.lexsort((rng.random(c.n), carriers(c)[carrier]))
+    lean = np.zeros(c.n, bool)
+    lean[order[:round(share * c.n)]] = True
+    p_other = share * (1 - strength) / (1 - share)
+    return (rng.random(c.n) < np.where(lean, strength, p_other)).astype(np.int8)
 
 
 @dataclass

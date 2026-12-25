@@ -48,24 +48,29 @@ class Topic:
 
 
 TOPICS: tuple[Topic, ...] = (
-    Topic("late_activity", "Lights and activity late at night", "intensity", "sleep",
-          ("done by 22:30", "until 23:30", "until 00:30", "until 01:30", "after 01:30")),
+    Topic("late_activity", "Light or laptop on late at night", "intensity", "sleep",
+          ("off by 10:30 pm", "until 11:30 pm", "until 12:30 am", "until 1:30 am", "after 1:30 am")),
     Topic("early_alarm", "Early alarms and getting ready", "intensity", "sleep",
-          ("after 08:00", "07:00-08:00", "06:00-07:00", "05:00-06:00", "before 05:00")),
-    Topic("in_room_audio", "Calls, music or videos out loud in the room", "intensity", "focus",
-          ("never", "rarely", "some evenings", "most evenings", "much of the day"),
+          ("after 8 am", "7 to 8 am", "6 to 7 am", "5 to 6 am", "before 5 am")),
+    Topic("in_room_audio", "Music, videos or calls out loud before bedtime", "intensity", "focus",
+          ("never", "once or twice a month", "one or two evenings a week", "most evenings", "most of the day"),
           "sum", (0, 2, 8, 16, 30)),
-    Topic("guests", "Friends dropping by the room", "intensity", "space",
-          ("never", "monthly", "weekly", "several times a week", "daily"),
+    Topic("guests", "Friends coming over", "intensity", "space",
+          ("never", "once a month", "once a week", "a few times a week", "most days"),
           "sum", (0, 1, 4, 12, 30)),
-    Topic("clutter", "Clutter in shared space", "intensity", "space",
-          ("cleared same day", "cleared daily", "cleared weekly", "occasionally", "rarely")),
-    Topic("food", "Food kept or eaten in the room", "intensity", "space",
-          ("none", "packaged snacks", "home-cooked veg", "non-veg or eggs")),
+    Topic("clutter", "Things left in shared space", "intensity", "space",
+          ("cleared the same day", "cleared the next day", "cleared within a week", "cleared within two weeks",
+           "cleared when the space is needed")),
+    Topic("late_talk", "Talking in the room after someone's asleep", "intensity", "sleep",
+          ("never", "once or twice a month", "one night a week", "a few nights a week", "most nights"),
+          "sum", (0, 2, 4, 14, 30)),
     Topic("borrowing", "Using each other's things", "intensity", "privacy",
-          ("never", "always ask first", "ask for big things only", "share freely")),
-    Topic("fan_ac", "Fan / AC setting", "shared", "comfort",
-          ("off", "low", "medium", "high", "max")),
+          ("never", "ask every time", "ask for bigger things only", "share everything")),
+    Topic("fan_ac", "Fan or AC setting", "shared", "comfort",
+          ("off", "low", "medium", "high", "full")),
+    # Veg and non-veg. Last because the best-worst screens rank only the topics before it (instrument/bws.py).
+    Topic("food", "Food kept or eaten in the room", "intensity", "space",
+          ("none", "packed snacks", "veg food", "non-veg or eggs")),
 )
 T = len(TOPICS)
 TOPIC_INDEX = {t.key: i for i, t in enumerate(TOPICS)}
@@ -104,6 +109,9 @@ class Cohort:
     interests: np.ndarray      # (n,) uint16 bitmask - final tiebreak only
     conflict_style: np.ndarray  # (n,) int8 0=raises directly 1=hints 2=avoids - agreements/check-ins only
     meta: dict = field(default_factory=dict)
+    # (n,3) float32 relational traits in -1..1 (persona.MATCH_TRAITS) or None when not measured.
+    # Read only by ``chemistry``, and only when ``ScoringConfig.chemistry`` > 0.
+    traits: np.ndarray | None = None
 
     @property
     def n(self) -> int:
@@ -112,7 +120,8 @@ class Cohort:
     def subset(self, rows: np.ndarray) -> "Cohort":
         return Cohort(self.ids[rows], self.behaviour[rows], self.flex[rows], self.pref[rows],
                       self.acc[rows], self.weight[rows], self.sociability[rows],
-                      self.interests[rows], self.conflict_style[rows], dict(self.meta))
+                      self.interests[rows], self.conflict_style[rows], dict(self.meta),
+                      None if self.traits is None else self.traits[rows])
 
     def validate(self) -> None:
         n = self.n
@@ -124,6 +133,8 @@ class Cohort:
         assert np.all((self.pref <= self.acc)[:, INTENSITY]), "pref must not exceed acc"
         assert np.all(self.behaviour < N_LEVELS[None, :]), "behaviour level out of range"
         assert np.isin(self.weight, (1, 2, 4)).all(), "weights must be tiers 1/2/4"
+        if self.traits is not None:
+            assert self.traits.shape == (n, 3) and np.all(np.abs(self.traits) <= 1), "traits are (n,3) in -1..1"
 
 
 @dataclass(frozen=True)

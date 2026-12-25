@@ -30,6 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import chemistry
 from .model import CHANNELS, INTENSITY, N_LEVELS, T, TOPICS, UNKNOWN, Cohort
 
 INF = np.inf
@@ -65,6 +66,9 @@ class ScoringConfig:
     prior_keep: float = 0.75          # P(a commitment is actually kept)
     fragile_penalty: float = 15.0     # burden units charged when a sampled version is infeasible
     robust_seed: int = 0
+    # Who lives well together (trach.chemistry, docs §19.4): multiplier on a bounded per-room
+    # term. 0 = off (the published ruleset); the product ruleset turns it on.
+    chemistry: float = 0.0
 
     def channel_vector(self) -> np.ndarray:
         cw = self.channel_weight or {}
@@ -220,6 +224,8 @@ class Scorer:
         # Unknown behaviour carries no confirmed flexibility.
         self.flex_cons = np.where(self.unk, self.beh_cons, c.flex).astype(np.int16)
         self.flex_opt = np.where(self.unk, self.beh_opt, c.flex).astype(np.int16)
+        self._chem = self.cfg.chemistry > 0 and c.traits is not None
+        self._bits = chemistry.interest_bits(c.interests.astype(np.int64)) if c.traits is not None else None
         self.samples = self._draw_samples() if self.cfg.robust_samples else []
 
     def _draw_samples(self):
@@ -241,6 +247,10 @@ class Scorer:
             flex = np.where(broken, beh, np.minimum(flex, beh)).astype(np.int16)
             out.append((beh, flex, pref))
         return out
+
+    def chemistry(self, idx: np.ndarray) -> chemistry.ChemistryParts:
+        """The four who-lives-well-together parts per group (needs measured traits)."""
+        return chemistry.parts(self.c.traits, self.c.interests, np.asarray(idx, dtype=np.int64), self._bits)
 
     def score(self, idx: np.ndarray) -> GroupScores:
         idx = np.asarray(idx, dtype=np.int64)
@@ -273,6 +283,8 @@ class Scorer:
                 acc += np.where(f_s, phi(b_s, cfg.gamma).sum(1),
                                 phi(np.full(b_s.shape, cfg.fragile_penalty), cfg.gamma).sum(1))
             base = (1 - cfg.robust_weight) * base + cfg.robust_weight * acc / len(self.samples)
+        if self._chem:
+            base = base + PHI_SCALE * cfg.chemistry * self.chemistry(idx).units()
         cost = base + RISK_PER_UNKNOWN * unknowns + REVIEW_PENALTY * review
         cost = np.where(feasible, np.rint(cost), np.iinfo(np.int32).max).astype(np.int64)
         burden = np.where(feasible[:, None], burden, np.inf)

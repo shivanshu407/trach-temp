@@ -1,21 +1,26 @@
 """Tests for the survey instrument engine (run: python -m pytest -q tests/test_instrument.py)."""
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 
 from trach.instrument import bws
 from trach.instrument.adaptive import (DEFAULT_PRIORS, FIRM_BUDGET, KEYS, CohortPriors, RunningPriors,
                                        Session)
-from trach.instrument.items import INSTRUMENT_VERSION, NOT_SURE, check_content
+from trach.instrument.items import BWS_LABELS, CONTENT, INSTRUMENT_VERSION, INTRO, NOT_SURE, check_content
 from trach.instrument.profile import build_cohort, summary_fields, summary_text
 from trach.instrument.respondent import (NO_NOISE, REALISTIC, SimulatedRespondent, oracle_tiers,
                                          run_session)
-from trach.model import INTENSITY, N_LEVELS, T, TOPIC_INDEX as TI, UNKNOWN
+from trach.model import INTENSITY, N_LEVELS, T, TOPIC_INDEX as TI, TOPICS, UNKNOWN
 from trach.pipeline import run_job
 from trach.synth import make_cohort, make_rooms
 
-FLAT = CohortPriors(np.array([1, 1, 1, 1, 1, 1, 1, 4], np.int8), DEFAULT_PRIORS.pref_typical)
+FLAT = CohortPriors(np.array([1, 1, 1, 1, 1, 1, 1, 4, 1], np.int8), DEFAULT_PRIORS.pref_typical)
+
+
+R = bws.N_ITEMS       # topics the best-worst screens rank
 
 
 def drive(s: Session, answers: dict | None = None, max_items: int = 200) -> Session:
@@ -82,10 +87,10 @@ def test_relabelled_design_keeps_balance():
 
 def test_bws_noiseless_recovers_tiers_exactly_with_tiebreaks():
     rng = np.random.default_rng(0)
-    firm = np.zeros(T, bool)
+    firm = np.zeros(R, bool)
     extra_used = []
     for _ in range(400):
-        u = rng.normal(size=T)
+        u = rng.normal(size=R)
         ch = bws.simulate_choices(bws.DEFAULT_DESIGN, u, None, 0.0)
         ex, exc = [], []
         res = bws.rank(bws.DEFAULT_DESIGN, ch)
@@ -109,12 +114,12 @@ def test_bws_noiseless_sessions_match_oracle_tiers():
 
 
 def test_bws_tiers_force_firm_topics_to_top():
-    order = np.arange(T)
-    firm = np.zeros(T, bool)
+    order = np.arange(R)
+    firm = np.zeros(R, bool)
     firm[[5, 6, 7]] = True
     w = bws.tiers(order, firm)
     assert (w[[5, 6, 7]] == 4).all() and (w[:3] == 2).all() and (w[3:5] == 1).all()
-    w = bws.tiers(order, np.zeros(T, bool))
+    w = bws.tiers(order, np.zeros(R, bool))
     assert w.tolist() == [4, 4, 2, 2, 2, 1, 1, 1]
 
 
@@ -122,10 +127,10 @@ def test_bws_noisy_recovery_beats_chance():
     rng = np.random.default_rng(1)
     agree = []
     for _ in range(300):
-        u = rng.normal(size=T)
+        u = rng.normal(size=R)
         ch = bws.simulate_choices(bws.DEFAULT_DESIGN, u, rng, 0.5)
         res = bws.rank(bws.DEFAULT_DESIGN, ch)
-        agree.append((bws.tiers(res.order, np.zeros(T, bool)) == bws.tiers(np.argsort(-u), np.zeros(T, bool))).mean())
+        agree.append((bws.tiers(res.order, np.zeros(R, bool)) == bws.tiers(np.argsort(-u), np.zeros(R, bool))).mean())
     assert np.mean(agree) > 0.6                          # chance is (4+9+9)/64 = 0.34
 
 
@@ -133,29 +138,29 @@ def test_bws_noisy_recovery_beats_chance():
 
 def test_firm_limit_budget_forces_resolution():
     s = Session(FLAT)
-    strict = {f"tol:{k}": (0, 0) for t, k in enumerate(KEYS) if INTENSITY[t]}   # 7 firm limits
+    strict = {f"tol:{k}": (0, 0) for t, k in enumerate(KEYS) if INTENSITY[t]}   # 8 firm limits
     seen = []
 
     def resolve(it):
         seen.append(it.meta["firm"])
         with pytest.raises(ValueError):
             s.answer(it.id, it.meta["firm"][:4])           # over budget is refused
-        return ("food", "clutter", "guests")
+        return ("late_talk", "clutter", "guests")
 
     drive(s, {**strict, "firm_resolve": resolve})
-    assert len(seen) == 1 and len(seen[0]) == 7
+    assert len(seen) == 1 and len(seen[0]) == 8
     r = s.responses()
     firm = [k for t, k in enumerate(KEYS) if INTENSITY[t] and r.acc[t] < N_LEVELS[t] - 1]
-    assert sorted(firm) == ["clutter", "food", "guests"]
-    for k in ("late_activity", "early_alarm", "in_room_audio", "borrowing"):
+    assert sorted(firm) == ["clutter", "guests", "late_talk"]
+    for k in ("late_activity", "early_alarm", "in_room_audio", "borrowing", "food"):
         t = TI[k]
         assert r.pref[t] == 0 and r.acc[t] == N_LEVELS[t] - 1   # "rather not, but OK"
         assert f"firm_downgraded:{k}" in r.flags
-    assert (r.weight[[TI["food"], TI["clutter"], TI["guests"]]] == 4).all()
+    assert (r.weight[[TI["late_talk"], TI["clutter"], TI["guests"]]] == 4).all()
 
 
 def test_no_resolution_within_budget():
-    strict = {f"tol:{k}": (0, 0) for k in ("food", "clutter", "guests")}
+    strict = {f"tol:{k}": (0, 0) for k in ("late_talk", "clutter", "guests")}
     s = drive(Session(FLAT), strict)
     assert "firm_resolve" not in ids_of(s)
     assert FIRM_BUDGET == 3
@@ -163,10 +168,10 @@ def test_no_resolution_within_budget():
 
 def test_flexibility_asked_only_when_behaviour_exceeds_typical_tolerance():
     beh = {"late_activity": 3, "early_alarm": 1, "in_room_audio": 2, "guests": NOT_SURE,
-           "clutter": 0, "food": 3, "borrowing": 1, "fan_ac": 4}
+           "clutter": 0, "late_talk": 3, "borrowing": 1, "fan_ac": 4, "food": 0}
     s = drive(Session(FLAT), {f"beh:{k}": v for k, v in beh.items()})
     asked = sorted(i.split(":")[1] for i in ids_of(s) if i.startswith("flex:"))
-    assert asked == ["food", "in_room_audio", "late_activity"]      # b > tau = 1, known, intensity
+    assert asked == ["in_room_audio", "late_activity", "late_talk"]      # b > tau = 1, known, intensity
     r = s.responses()
     assert r.flex_asked.sum() == 3 and r.behaviour[TI["guests"]] == UNKNOWN
     assert r.flex[TI["guests"]] == UNKNOWN
@@ -240,7 +245,7 @@ def test_invalid_answers_are_refused():
     with pytest.raises(ValueError):
         s.answer(it.id, 9)
     with pytest.raises(KeyError):
-        s.answer("bws:0", ("food", "clutter"))
+        s.answer("bws:0", ("late_talk", "clutter"))
     s = drive(Session(FLAT), {"beh:clutter": 2})
     with pytest.raises(ValueError):
         s.answer("tol:clutter", (3, 1))
@@ -257,10 +262,38 @@ def test_edit_after_completion_reopens_what_it_affects():
     assert r.behaviour[TI["guests"]] == 3 and r.flex[TI["guests"]] == 1
 
 
+def test_the_survey_leaves_free_time_and_conflict_style_to_the_cards():
+    s = drive(Session(FLAT))
+    assert [i for i in ids_of(s) if ":" not in i] == ["interests"]
+    r = s.responses()
+    assert (r.sociability, r.conflict_style) == (2, 1)       # the neutral middle until a deck says more
+
+
+def test_food_is_asked_in_full_but_never_ranked_against_the_other_topics():
+    s = drive(Session(FLAT), {"beh:food": 3, "flex:food": 2, "tol:clutter": (0, 1)})
+    assert {"beh:food", "tol:food", "flex:food"} <= set(ids_of(s))
+    assert all("food" not in it.meta["block"] for it in s.asked.values() if it.kind == "bws")
+    r, t = s.responses(), TI["food"]
+    assert r.weight[t] == 1 and r.behaviour[t] == 3 and r.flex[t] == 2
+    veg_room = drive(Session(FLAT), {"tol:food": (2, 2)}).responses()
+    assert veg_room.weight[t] == 4 and veg_room.acc[t] == 2       # a limit is a limit, like on any topic
+
+
+def test_no_question_names_a_kind_of_person_or_uses_a_24_hour_clock():
+    text = [INTRO, *BWS_LABELS.values(), *(t.label for t in TOPICS), *(lv for t in TOPICS for lv in t.levels)]
+    for c in CONTENT.values():
+        for v in vars(c).values():
+            text += [v] if isinstance(v, str) else list(v)
+    s = drive(Session(FLAT), {"beh:late_activity": 4, "beh:early_alarm": 4})
+    text += [it.prompt for it in s.asked.values()]
+    hits = [x for x in text if re.search(r"\b(vegetarian|non-vegetarian|jain|halal|hindu|muslim|caste|religio\w*|pure)\b|\b[012]\d:\d\d\b(?! [ap]m)", x, re.I)]
+    assert not hits, hits
+
+
 def test_time_and_item_tracking():
     s = drive(Session(FLAT))
     r = s.responses()
-    assert r.n_items == len(s.log) >= 8 + 8 + 6 + 3 - 1   # fan tolerance may be skipped
+    assert r.n_items == len(s.log) >= 2 * T + 6 + 1 - 1   # fan tolerance may be skipped
     assert r.seconds > 0 and 2 < r.minutes < 10 and r.taps >= r.n_items
 
 
@@ -278,13 +311,13 @@ def test_running_priors_switch_from_default_to_cohort():
 
 def test_summary_text_reads_back_limits_and_commitments():
     s = drive(Session(FLAT), {"beh:late_activity": 3, "flex:late_activity": 1,
-                              "tol:food": (1, 2)})
+                              "tol:late_talk": (1, 2)})
     text = summary_text(s)
     assert text.startswith("Here's what we understood:")
-    assert "firm limit \u2013 the loosest rule you can accept: vegetarian food only" in text
-    assert "be done by 23:30" in text
+    assert "firm limit \u2013 the loosest rule you can accept: night-time talking one night a week" in text
+    assert "switch off by 11:30 pm" in text
     editable = {f.item_id for f in summary_fields(s) if f.item_id}
-    assert {"beh:late_activity", "tol:food", "flex:late_activity"} <= editable
+    assert {"beh:late_activity", "tol:late_talk", "flex:late_activity"} <= editable
 
 
 def test_profile_builder_feeds_the_matching_pipeline():

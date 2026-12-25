@@ -6,7 +6,7 @@ import pytest
 
 from trach.audit import summary
 from trach.candidates import exhaustive, score_all_pairs
-from trach.model import N_LEVELS, T, TOPIC_INDEX as TI, UNKNOWN, Cohort, Room
+from trach.model import N_LEVELS, T, TOPIC_INDEX as TI, TOPICS, UNKNOWN, Cohort, Room
 from trach.pipeline import run_job
 from trach.scoring import Scorer, ScoringConfig, phi
 from trach.solver import attach_rooms, build_candidates, solve
@@ -101,9 +101,9 @@ def test_threshold_topics_are_pairwise_decomposable():
     pairs are feasible is itself feasible. Checked on random cohorts with additive topics
     neutralised, so joint checks are only needed for additive load."""
     c = make_cohort(120, seed=11)
-    for key in ("guests", "in_room_audio"):
-        t = TI[key]
-        c.acc[:, t] = N_LEVELS[t] - 1
+    for t, topic in enumerate(TOPICS):
+        if topic.aggregate == "sum":
+            c.acc[:, t] = N_LEVELS[t] - 1
     sc = Scorer(c)
     pt = score_all_pairs(sc)
     rng = np.random.default_rng(0)
@@ -219,9 +219,42 @@ def test_shortlist_matches_exhaustive_on_small_cohort():
     assert sh.solve.cost <= ex.cost * 1.02
 
 
+def test_a_different_draft_leaves_no_more_students_without_a_room():
+    from collections import Counter
+    from trach.candidates import pair_candidates, score_all_pairs, shortlist, triple_candidates
+    n = 120
+    c = make_cohort(n, seed=3)
+    rbs = dict(Counter(x.capacity for x in make_rooms(n)))
+    sc = Scorer(c)
+    pt = score_all_pairs(sc)
+    near = shortlist(pt, 16)
+    cand = build_candidates(c, pair_candidates(sc, near), triple_candidates(sc, pt, near, 12))
+    first = solve(n, cand, rbs, time_limit=20)
+    drafts = [first]
+    for _ in range(3):
+        drafts.append(solve(n, cand, rbs, time_limit=20, max_cost=int(first.cost * 1.02),
+                            forbid=[set(d.chosen.tolist()) for d in drafts]))
+    assert [d.placed for d in drafts] == [first.placed] * 4
+    assert all(d.cost <= first.cost * 1.02 for d in drafts)
+    assert len({tuple(sorted(map(tuple, d.groups))) for d in drafts}) == 4
+
+
 def test_determinism():
     c = make_cohort(150, seed=10)
     rooms = make_rooms(150)
     a = run_job(c, rooms, time_limit=20)
     b = run_job(c, rooms, time_limit=20)
     assert sorted(a.solve.groups) == sorted(b.solve.groups)
+
+
+def test_a_veg_room_limit_is_never_crossed_and_a_kept_promise_can_open_it():
+    """Someone who can't share with non-veg food never gets a roommate who keeps it, unless that
+    roommate said they could reliably keep it out of the room."""
+    c = make_cohort(120, seed=3)
+    t, veg = TI["food"], np.arange(120) < 40
+    c.behaviour[:, t], c.flex[:, t], c.pref[:, t], c.acc[:, t] = 3, 3, 3, 3
+    c.behaviour[veg, t], c.flex[veg, t], c.pref[veg, t], c.acc[veg, t], c.weight[veg, t] = 2, 2, 2, 2, 4
+    c.flex[100:, t] = 2                                       # these twenty would keep it out of the room
+    groups = run_job(c, make_rooms(120, triple_share=0.0), time_limit=20).solve.groups
+    with_veg = [set(g) for g in groups if veg[list(g)].any()]
+    assert with_veg and all(all(veg[i] or i >= 100 for i in g) for g in with_veg)

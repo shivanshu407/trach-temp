@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!trach
+!web/app
+!web/roomverse/js/game.js
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.db-wal
+**/*.db-shm

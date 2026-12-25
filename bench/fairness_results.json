@@ -5,103 +5,304 @@
     2,
     3
   ],
-  "group_model": "binary label, P(group 1 | vegetarian) = 0.7, overall share ~35%",
-  "policies": {
-    "random placement (mean of 20 shuffles)": {
-      "exposure": 0.5278866666666667,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.006551666666666668,
-      "homogeneous_rooms": 0.4849583333333333,
-      "rooms_crossing_firm_limit_pct": 50.55833333333334,
-      "mean_burden": 6.356916666666666
+  "labels": {
+    "late_activity": "Light or laptop on late at night",
+    "early_alarm": "Early alarms and getting ready",
+    "in_room_audio": "Music, videos or calls out loud before bedtime",
+    "guests": "Friends coming over",
+    "clutter": "Things left in shared space",
+    "late_talk": "Talking in the room after someone's asleep",
+    "borrowing": "Using each other's things",
+    "fan_ac": "Fan or AC setting",
+    "food": "Food kept or eaten in the room",
+    "cards: steer": "Cards: making plans",
+    "cards: close": "Cards: sharing a room",
+    "cards: voice": "Cards: when something annoys you",
+    "one interest": "One interest (say, a sport)"
+  },
+  "group_model": "35% of students in the group; the third lowest on the answer belong to it with probability 0.7",
+  "carriers": {
+    "late_activity": {
+      "random": 0.002669548719924047,
+      "chemistry x0": 0.18184156414409045,
+      "chemistry x1": 0.18648974208272598,
+      "chemistry x3": 0.17934785331915468
     },
-    "Trach (all topics)": {
-      "exposure": 0.6089,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.17659999999999998,
-      "homogeneous_rooms": 0.5733333333333334,
+    "early_alarm": {
+      "random": -0.004031970174703319,
+      "chemistry x0": 0.16906753724162973,
+      "chemistry x1": 0.19124070419953362,
+      "chemistry x3": 0.20293526806496578
+    },
+    "in_room_audio": {
+      "random": -0.005063840341000384,
+      "chemistry x0": 0.16258221888115765,
+      "chemistry x1": 0.15526927177894023,
+      "chemistry x3": 0.16514234763485802
+    },
+    "guests": {
+      "random": 0.0006058246458031602,
+      "chemistry x0": 0.15903128192763008,
+      "chemistry x1": 0.161547123824162,
+      "chemistry x3": 0.15477500979264117
+    },
+    "clutter": {
+      "random": -0.006779722640097792,
+      "chemistry x0": 0.21771121196591836,
+      "chemistry x1": 0.19518513888517522,
+      "chemistry x3": 0.17532504068248977
+    },
+    "late_talk": {
+      "random": 0.005794872000439671,
+      "chemistry x0": 0.10127163196236638,
+      "chemistry x1": 0.06408532996253229,
+      "chemistry x3": 0.0912453590561547
+    },
+    "borrowing": {
+      "random": 0.0022637188734890307,
+      "chemistry x0": 0.15094761251297067,
+      "chemistry x1": 0.14086750035175546,
+      "chemistry x3": 0.12105080642378012
+    },
+    "fan_ac": {
+      "random": -0.0006585251475785516,
+      "chemistry x0": 0.11071062322287749,
+      "chemistry x1": 0.12023269690353237,
+      "chemistry x3": 0.11054251097377622
+    },
+    "food": {
+      "random": 0.002928443616282026,
+      "chemistry x0": 0.1505458474440437,
+      "chemistry x1": 0.11639527987620539,
+      "chemistry x3": 0.10892980297975242
+    },
+    "cards: steer": {
+      "random": 0.0037065381412026595,
+      "chemistry x0": 0.041854867704281006,
+      "chemistry x1": 0.02179017342602123,
+      "chemistry x3": -0.02311393884892941
+    },
+    "cards: close": {
+      "random": -0.004822277859648166,
+      "chemistry x0": 0.03144135553561268,
+      "chemistry x1": 0.045502922275798684,
+      "chemistry x3": 0.06106055564549378
+    },
+    "cards: voice": {
+      "random": -0.017246873911280998,
+      "chemistry x0": 0.03097534613578531,
+      "chemistry x1": 0.006551986818468217,
+      "chemistry x3": 0.03054212073724666
+    },
+    "one interest": {
+      "random": 0.0015746937010579418,
+      "chemistry x0": -0.027779320174068128,
+      "chemistry x1": -0.0012728562814790095,
+      "chemistry x3": 0.02051358335561953
+    }
+  },
+  "responses": {
+    "late_activity": {
+      "as it is": {
+        "isolation_index": 0.18184156414409045,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.006118051635940317,
+        "rooms_crossing_firm_limit_pct": 9.466666666666667,
+        "mean_burden": 2.1759999999999997
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.18673919627386537,
+        "rooms_crossing_firm_limit_pct": 0.13333333333333333,
+        "mean_burden": 1.8853333333333335
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.06809803952155787,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.2386666666666666
+      }
+    },
+    "early_alarm": {
+      "as it is": {
+        "isolation_index": 0.16906753724162973,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.07428595139682179,
+        "rooms_crossing_firm_limit_pct": 6.633333333333333,
+        "mean_burden": 2.1609999999999996
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.16196272512744406,
+        "rooms_crossing_firm_limit_pct": 0.3666666666666667,
+        "mean_burden": 1.8683333333333334
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.09391026895385413,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.2283333333333335
+      }
+    },
+    "in_room_audio": {
+      "as it is": {
+        "isolation_index": 0.16258221888115765,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.020216216754644013,
+        "rooms_crossing_firm_limit_pct": 7.166666666666667,
+        "mean_burden": 2.2246666666666663
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.17235014801508494,
+        "rooms_crossing_firm_limit_pct": 0.26666666666666666,
+        "mean_burden": 1.8863333333333332
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.0666744785617459,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.339
+      }
+    },
+    "guests": {
+      "as it is": {
+        "isolation_index": 0.15903128192763008,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": -0.009225816946722235,
+        "rooms_crossing_firm_limit_pct": 7.733333333333334,
+        "mean_burden": 2.1936666666666667
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.15903128192763008,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.047452158920634646,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.339
+      }
+    },
+    "clutter": {
+      "as it is": {
+        "isolation_index": 0.21771121196591836,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.032668117165784175,
+        "rooms_crossing_firm_limit_pct": 8.6,
+        "mean_burden": 2.2100000000000004
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.22028901958142474,
+        "rooms_crossing_firm_limit_pct": 0.26666666666666666,
+        "mean_burden": 1.8790000000000002
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.07708773183450966,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.296
+      }
+    },
+    "late_talk": {
+      "as it is": {
+        "isolation_index": 0.10127163196236638,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.027088409272521975,
+        "rooms_crossing_firm_limit_pct": 7.766666666666666,
+        "mean_burden": 2.1553333333333335
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.10127163196236638,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.02520120229068533,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.1983333333333337
+      }
+    },
+    "borrowing": {
+      "as it is": {
+        "isolation_index": 0.15094761251297067,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.045887593920920317,
+        "rooms_crossing_firm_limit_pct": 4.6,
+        "mean_burden": 2.124
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.1534311523242382,
+        "rooms_crossing_firm_limit_pct": 0.13333333333333333,
+        "mean_burden": 1.8849999999999998
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.05845265600773437,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.1313333333333335
+      }
+    },
+    "fan_ac": {
+      "as it is": {
+        "isolation_index": 0.11071062322287749,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.07397600878019317,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.9836666666666665
+      }
+    },
+    "food": {
+      "as it is": {
+        "isolation_index": 0.1505458474440437,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 1.8876666666666668
+      },
+      "switched off": {
+        "isolation_index": 0.03975490809788057,
+        "rooms_crossing_firm_limit_pct": 8.866666666666667,
+        "mean_burden": 2.185333333333333
+      },
+      "preference only, no firm limit": {
+        "isolation_index": 0.14309522801024102,
+        "rooms_crossing_firm_limit_pct": 0.2333333333333333,
+        "mean_burden": 1.881
+      },
+      "firm limits only, no preference pull": {
+        "isolation_index": 0.030149452303578073,
+        "rooms_crossing_firm_limit_pct": 0.0,
+        "mean_burden": 2.197333333333333
+      }
+    }
+  },
+  "friction": {
+    "chemistry x0": {
       "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.577
+      "mean_burden": 1.8876666666666668
     },
-    "Trach, 'Lights and activity late at night' switched off": {
-      "exposure": 0.6288666666666666,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.21903333333333333,
-      "homogeneous_rooms": 0.5951666666666666,
-      "rooms_crossing_firm_limit_pct": 8.6,
-      "mean_burden": 1.923
-    },
-    "Trach, 'Early alarms and getting ready' switched off": {
-      "exposure": 0.6377666666666667,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.2373333333333333,
-      "homogeneous_rooms": 0.6048333333333333,
-      "rooms_crossing_firm_limit_pct": 6.666666666666667,
-      "mean_burden": 1.8483333333333334
-    },
-    "Trach, 'Calls, music or videos out loud in the room' switched off": {
-      "exposure": 0.6022,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.16306666666666667,
-      "homogeneous_rooms": 0.5660666666666666,
-      "rooms_crossing_firm_limit_pct": 10.533333333333333,
-      "mean_burden": 1.984
-    },
-    "Trach, 'Friends dropping by the room' switched off": {
-      "exposure": 0.6288666666666667,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.21866666666666665,
-      "homogeneous_rooms": 0.5951666666666667,
-      "rooms_crossing_firm_limit_pct": 11.133333333333335,
-      "mean_burden": 1.931
-    },
-    "Trach, 'Clutter in shared space' switched off": {
-      "exposure": 0.6244333333333333,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.2091333333333333,
-      "homogeneous_rooms": 0.5902999999999999,
-      "rooms_crossing_firm_limit_pct": 9.433333333333334,
-      "mean_burden": 1.9536666666666667
-    },
-    "Trach, 'Food kept or eaten in the room' switched off": {
-      "exposure": 0.5366666666666666,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.024599999999999993,
-      "homogeneous_rooms": 0.4945333333333333,
-      "rooms_crossing_firm_limit_pct": 10.799999999999999,
-      "mean_burden": 1.9423333333333332
-    },
-    "Trach, 'Using each other's things' switched off": {
-      "exposure": 0.6466333333333333,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.2564,
-      "homogeneous_rooms": 0.6145333333333333,
-      "rooms_crossing_firm_limit_pct": 5.566666666666666,
-      "mean_burden": 1.82
-    },
-    "Trach, 'Fan / AC setting' switched off": {
-      "exposure": 0.6344333333333333,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.23063333333333333,
-      "homogeneous_rooms": 0.6012,
+    "chemistry x1": {
       "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.6613333333333333
+      "mean_burden": 1.8960000000000001
     },
-    "Trach, food kept as preference but no firm-limit option": {
-      "exposure": 0.6089,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.17659999999999998,
-      "homogeneous_rooms": 0.5733333333333334,
+    "chemistry x3": {
       "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.577
-    },
-    "Trach, food firm limits kept but no preference pull": {
-      "exposure": 0.5633,
-      "random_exposure": 0.5247666666666667,
-      "isolation_index": 0.08056666666666669,
-      "homogeneous_rooms": 0.5236333333333333,
-      "rooms_crossing_firm_limit_pct": 0.0,
-      "mean_burden": 1.9963333333333335
+      "mean_burden": 1.945
     }
   }
 }

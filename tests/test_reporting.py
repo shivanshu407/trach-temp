@@ -10,7 +10,7 @@ from trach.model import INTENSITY, N_LEVELS, T
 def test_recovers_per_topic_idealisation_despite_symmetric_slips():
     rng = np.random.default_rng(0)
     n = 20_000
-    q = np.array([0.25, 0.05, 0.30, 0.25, 0.45, 0.10, 0.20, 0.0])
+    q = np.array([0.25, 0.05, 0.30, 0.25, 0.45, 0.10, 0.20, 0.0, 0.15])
     hi = (N_LEVELS - 1)[None, :]
     true = rng.integers(1, 4, (n, T))                        # interior levels: no clipping bias
     self_rep = true - ((rng.random((n, T)) < q) & INTENSITY[None, :])

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff4f8b">
+<meta name="description" content="Trach matches first-year hostel roommates on how they affect each other in a room, drafts the house rules, and checks in after they move in.">
+<title>Trach: good rooms start with a match</title>
+<link rel="icon" href="/static/app/shared/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/app/shared/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/app/shared/fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app/shared/label.css">
+<link rel="stylesheet" href="/static/app/home/home.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="field ink-gulabi top">
+  <header><b>Trach</b><nav aria-label="Page"><a class="x" href="#how">How it works</a><a class="x" href="#privacy">Privacy</a><a class="x" href="#proof">What we know</a><a href="/staff">Staff sign in</a></nav></header>
+  <div class="hero">
+    <div class="words">
+      <h1>Good rooms start with a match.</h1>
+      <p>Trach pairs your first-years by how they’d affect each other in a room: alarms, fan speed, friends over, clothes on the chair. Your office approves every room.</p>
+      <div class="acts"><a class="strike" href="/try">Try the survey</a><a class="quiet" href="/staff">Open the office side</a><!-- demo: a finished room --></div>
+    </div>
+    <div class="wall" id="wall" aria-hidden="true"></div>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+<section class="field ink-dawn try" id="try" aria-labelledby="try-h">
+  <div class="wide duo">
+    <div class="say">
+      <h2 id="try-h">Two people, one lamp</h2>
+      <p class="lead">Drag the moon to where Asha’s light goes off. Then set how late Meera can sleep with it on.</p>
+    </div>
+    <div class="play">
+      <div class="lampbox" id="lampbox"></div>
+      <p class="ribbon" id="ribbon" aria-hidden="true">12:30</p>
+      <p class="ask" id="asha-q">Asha’s light goes off at</p>
+      <div class="steps" id="asha" aria-labelledby="asha-q"></div>
+      <p class="ask" id="meera-q">Meera can sleep with it on until</p>
+      <div class="steps" id="meera" role="radiogroup" aria-labelledby="meera-q"></div>
+    </div>
+    <div class="slip" role="status" aria-live="polite"><b id="res">House rule: light off by 11:30</b><span id="res2">Asha said an hour earlier is fine, and that’s early enough for Meera.</span></div>
+  </div>
+</section>
+
+<section class="paper" id="how" aria-labelledby="how-h">
+  <div class="wide">
+    <h2 id="how-h">From your list to a settled room</h2>
+    <ol class="path">
+      <li><h3>Bring your list</h3><p>Roll number, name and hostel, from your spreadsheet. Type the first room number and Trach numbers the rest.</p></li>
+      <li><h3>Send the links</h3><p>Each student gets a private link that opens on any phone, with nothing to install. Send it with the admission or fee message.</p></li>
+      <li><h3>Match the hostel</h3><p>Everyone is matched together, so nobody gets whatever is left over.</p></li>
+      <li><h3>Check it yourself</h3><p>Swap two students, lock a room, match again. Trach tells you before you save if a change won’t work.</p></li>
+      <li><h3>Publish</h3><p>Each student sees the room, a first name, what they both like, and house rules to start with.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="field ink-breeze decide" aria-labelledby="dec-h">
+  <div class="wide">
+    <h2 id="dec-h">How a room gets decided</h2>
+    <ul class="three">
+      <li><div class="pic" data-object="phonebed" data-level="4"></div><h3>Limits come first</h3><p>A student can say “past this, I can’t sleep”. Trach never puts anyone past a limit they told us about. If no room fits, it asks you.</p></li>
+      <li><div class="pic" data-object="chair" data-level="3"></div><h3>Then daily habits</h3><p>Lights, alarms, noise, late calls, friends over, veg and non-veg food, clutter, borrowing and the fan. We look for rooms where nobody has to give much, and nobody gives it all.</p></li>
+      <li><div class="pic" data-object="kettle"></div><h3>Then the two people</h3><p>A nudge towards pairs who want the same amount of company, who don’t both insist on deciding, and who share something to talk about.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="field ink-parrot night" aria-labelledby="week-h">
+  <div class="wide duo">
+    <div class="say">
+      <h2 id="week-h">The match is day one. The room is all year.</h2>
+      <p class="lead">Two strangers get a short list to talk through on the first night. It’s the same list in every room, so it says nothing about anyone.</p>
+      <p class="lead">Two weeks in, each student tells us privately how it’s going. You see which rooms need a talk, new house rules or a swap, while it’s still small.</p>
+    </div>
+    <div class="note"><h3>The first night</h3><ul>
+      <li>Whose bed is okay to sit on?</li><li>One alarm or a few snoozes?</li><li>Who sweeps, and on which day?</li><li>Who has the key when one of you is out?</li><li>What changes in exam week?</li><li>If something bothers one of us, how do we say it?</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy" aria-labelledby="priv-h">
+  <div class="sees"><div class="half">
+    <h2 id="priv-h">Your office sees</h2>
+    <ul><li>Who has finished the survey</li><li>Every room, and how easy the fit looks</li><li>House rules (except food) and what to talk about</li><li>Which rooms need help, and who asked to move</li></ul>
+  </div></div>
+  <div class="field ink-jamun never"><div class="half">
+    <h2>Your office never sees</h2>
+    <ul><li>What a student answered, food included</li><li>Their report</li><li>Whose limit stops a swap</li><li>What a pair is like as people</li></ul>
+  </div></div>
+</section>
+<div class="paper promise"><p class="wide">Students lock their answers with their own PIN. We never ask about health, caste, religion, region, language or family income. Your college sets one food rule for every room. Anyone can skip the survey and still get a room.</p></div>
+
+<section class="field ink-kesar gift" aria-labelledby="gift-h">
+  <div class="wide">
+    <h2 id="gift-h">Students get something back</h2>
+    <p class="lead">At the end they strike a label of their own and open a report only they can read: what they’re like to live with, the flip side, small things to try, and careers to be curious about.</p>
+  </div>
+  <ul class="shelf" id="shelf" tabindex="0" aria-label="The eight labels"></ul>
+</section>
+
+<section class="paper proof" id="proof" aria-labelledby="proof-h">
+  <div class="wide">
+    <h2 id="proof-h">What we know, and what we don’t</h2>
+    <div class="duo">
+      <div class="tablebox"><table>
+        <caption><b data-bench="n">999</b> beds filled four ways with computer-made students, two or three to a room</caption>
+        <thead><tr><td></td><th scope="col">Left without a room</th><th scope="col">Rooms past someone’s limit</th><th scope="col">Give and take</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pure chance</th><td data-bench="random.left">0</td><td data-bench="random.crossed">52.2%</td><td data-bench="random.burden">6.65</td></tr>
+          <tr><th scope="row">Chance, within limits</th><td data-bench="feasible.left">0</td><td data-bench="feasible.crossed">0.0%</td><td data-bench="feasible.burden">3.24</td></tr>
+          <tr><th scope="row">Best room first, one by one</th><td data-bench="greedy.left">76</td><td data-bench="greedy.crossed">0.0%</td><td data-bench="greedy.burden">1.80</td></tr>
+          <tr class="us"><th scope="row">Trach, all together</th><td data-bench="trach.left">0</td><td data-bench="trach.crossed">0.0%</td><td data-bench="trach.burden">1.72</td></tr>
+        </tbody></table>
+        <p class="small">Give and take is how far the average student has to bend, in our own units. Lower is easier.</p></div>
+      <div class="plainly">
+        <p><b>It does what it was built to do.</b> Respecting limits is the easy part, and a simple filter can do it. Finding easy rooms for everyone at once, with nobody left over, is the hard part.</p>
+        <p><b>People bend the truth.</b> When we made some students describe themselves as tidier or quieter than they are, <b data-bench="misreport">9.2%</b> of rooms still crossed a real limit. That’s why no one at the college reads the answers, and why the two-week check-in exists.</p>
+        <p><b>No real student has used it yet.</b> Computer-made students can’t show that real roommates get on better. We looked for a trial showing that a survey beats chance, and didn’t find one. So we want to run it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="field ink-chilli pilot" aria-labelledby="pilot-h">
+  <div class="wide">
+    <h2 id="pilot-h">Find out in your own hostel</h2>
+    <p class="lead">Be one of the first colleges to test it properly. Some rooms are drawn by chance, some use a short form, some use the full survey. All of them get house rules and the check-in. At week six, the students tell us which rooms went better, and you get the answer either way.</p>
+    <div class="acts"><a class="strike" href="/try">Try the survey</a><a class="quiet" href="/staff">Open the office side</a></div>
+  </div>
+</section>
+</main>
+<footer><p>Everyone in the demo is made up. Whether Trach fits India’s data protection rules at your college is for your lawyer to confirm before real students use it.</p></footer>
+<script src="/static/app/shared/ui.js"></script>
+<script src="/static/app/shared/objects2.js"></script>
+<script src="/static/app/shared/faces.js"></script>
+<script src="/static/app/student/controls.js"></script>
+<script src="/static/app/home/home.js"></script>
+</body>
+</html>

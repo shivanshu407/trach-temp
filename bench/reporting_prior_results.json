@@ -5,41 +5,43 @@
     "in_room_audio": 0.3,
     "guests": 0.25,
     "clutter": 0.45,
-    "food": 0.1,
+    "late_talk": 0.1,
     "borrowing": 0.2,
-    "fan_ac": 0.0
+    "fan_ac": 0.0,
+    "food": 0.15
   },
   "estimated_rates": {
-    "late_activity": 0.193,
-    "early_alarm": 0.045,
-    "in_room_audio": 0.258,
-    "guests": 0.225,
-    "clutter": 0.364,
-    "food": 0.091,
-    "borrowing": 0.169,
-    "fan_ac": 0.0
+    "late_activity": 0.191,
+    "early_alarm": 0.058,
+    "in_room_audio": 0.226,
+    "guests": 0.213,
+    "clutter": 0.348,
+    "late_talk": 0.097,
+    "borrowing": 0.152,
+    "fan_ac": 0.0,
+    "food": 0.125
   },
-  "estimate_mae": 0.03193833415398864,
+  "estimate_mae": 0.03966344018221048,
   "policies": {
     "rules v1": {
-      "student_disruption": 0.13113771630862692,
-      "room_disruption": 0.25936872907753356,
-      "students_past_true_firm_limit": 0.11777777777777777
+      "student_disruption": 0.14078645720056704,
+      "room_disruption": 0.27586647912596934,
+      "students_past_true_firm_limit": 0.10565972222222224
     },
     "robust, generic prior (0.2 everywhere)": {
-      "student_disruption": 0.11805011389599679,
-      "room_disruption": 0.2365508088609115,
-      "students_past_true_firm_limit": 0.07687500000000001
+      "student_disruption": 0.13788871430285074,
+      "room_disruption": 0.2717917905149266,
+      "students_past_true_firm_limit": 0.0876736111111111
     },
     "robust, prior learned from roommate reports": {
-      "student_disruption": 0.11856725067146423,
-      "room_disruption": 0.2370861586474389,
-      "students_past_true_firm_limit": 0.08326388888888889
+      "student_disruption": 0.13592030191706841,
+      "room_disruption": 0.2678069677910457,
+      "students_past_true_firm_limit": 0.08770833333333333
     },
     "robust, true per-topic rates": {
-      "student_disruption": 0.11826276821992836,
-      "room_disruption": 0.2372324729942253,
-      "students_past_true_firm_limit": 0.07916666666666668
+      "student_disruption": 0.1326651237937728,
+      "room_disruption": 0.26087385391860557,
+      "students_past_true_firm_limit": 0.07743055555555556
     }
   }
 }

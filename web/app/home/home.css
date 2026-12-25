@@ -1,0 +1,132 @@
+/* The front page. Full-bleed bands of label ink, one job each. The parts come from shared/label.css. */
+html{scroll-behavior:smooth;scroll-padding-top:10px}
+body{background:#fff;color:#2a0c33}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,.note h3{font-family:var(--show);font-weight:400;letter-spacing:-.01em}
+h2{font-size:clamp(38px,10.4vw,72px);line-height:.98;max-width:14em}
+h3{margin:0;font-size:24px;line-height:1.1;font-weight:780;font-stretch:86%}
+main:focus{outline:0;box-shadow:none}
+.skip{position:absolute;left:12px;top:-70px;z-index:9;background:#fff;padding:12px 18px;border:4px solid #2a0c33;border-radius:8px}
+.skip:focus{top:12px}
+.wide{max-width:1240px;margin:0 auto;padding-inline:clamp(18px,4.5vw,64px)}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.38;font-weight:600;max-width:36em;margin-top:18px;text-wrap:pretty}
+section{padding-block:clamp(60px,8vw,112px)}
+.duo{display:grid;gap:36px clamp(36px,6vw,96px);align-items:center}
+.duo>*{min-width:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:24px}
+.acts .strike{width:auto;padding-inline:30px}
+.ink-gulabi,.ink-dawn,.ink-breeze,.ink-kesar{color:var(--ink)}
+.ink-parrot,.ink-jamun,.ink-chilli{color:#fff}
+
+/* top */
+.top{min-height:100svh;display:flex;flex-direction:column;overflow:hidden}
+.top header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px clamp(18px,4.5vw,64px);font-weight:700}
+.top header b{font:400 31px/1 var(--show)}
+.top nav{display:flex;gap:28px}
+.top nav a{color:inherit;text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
+.hero{flex:1;display:grid;gap:14px;padding:8px clamp(18px,4.5vw,64px) 0;align-items:center}
+h1{font-size:clamp(46px,14.6vw,64px);line-height:.93}
+.words p{font-size:19px;line-height:1.34;font-weight:600;margin-top:16px;max-width:31em;text-wrap:pretty}
+.words .acts{margin-top:20px}
+.wall{position:relative;min-height:330px}
+.wall .label{position:absolute;width:48%;aspect-ratio:320/404;left:var(--l);top:var(--t);transform:rotate(var(--r))}
+.wall .label:last-child{width:54%}
+.face{position:absolute;inset:0;z-index:2;width:100%;height:100%}
+
+/* the lamp */
+.play{max-width:520px;width:100%;margin-inline:auto}
+.lampbox .label{height:clamp(270px,42svh,430px)}
+.play .ask{font-weight:750;font-size:18px;margin:18px 0 8px}
+.play .ribbon{margin-bottom:30px}
+.slip{background:var(--sheet);border:4px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);padding:18px 20px 20px;margin-right:6px;min-height:138px}
+.slip b{display:block;font:400 clamp(25px,6.6vw,32px)/1.05 var(--show);color:#b3141c}
+.slip span{display:block;margin-top:9px;font-size:18px;font-weight:600}
+
+/* five steps on one match, struck at the end */
+.paper{background:#fff;color:#2a0c33}
+.path{margin-top:44px;display:grid;gap:30px;counter-reset:s;position:relative;max-width:640px}
+.path::before{content:"";position:absolute;left:15px;top:8px;bottom:26px;width:12px;background:#f4c27a;border:4px solid #2a0c33;border-radius:2px}
+.path li{position:relative;padding-left:62px}
+.path li::before{content:"";position:absolute;left:5px;top:-1px;width:32px;height:32px;border-radius:50%;background:#14b1e7;border:4px solid #2a0c33}
+.path li:nth-child(2)::before{background:#ff4f8b}.path li:nth-child(3)::before{background:#ffc400}.path li:nth-child(4)::before{background:#0a8a43}
+.path li:last-child::before{background:#e5252a;width:42px;height:50px;left:0;top:-8px;border-radius:50% 50% 48% 48%/60% 60% 40% 40%}
+.path p,.three p{margin-top:8px;font-size:18px;line-height:1.4;text-wrap:pretty}
+
+/* how a room is decided */
+.three{display:grid;gap:44px;margin-top:40px}
+.three .pic{margin:0 6px 20px 0}
+.three .label{height:250px}
+.three .obj{cursor:default;touch-action:auto}
+.three p{font-weight:600}
+
+/* first night */
+.note{background:#fff6b8;color:#042f2b;border:4px solid #042f2b;border-radius:10px;box-shadow:6px 6px 0 #042f2b;padding:26px 22px 14px;margin-right:6px;transform:rotate(-1deg)}
+.note h3{font-size:34px;color:#b3141c}
+.note li{padding:13px 0 13px 40px;border-top:3px solid #042f2b;font-weight:650;font-size:18px;position:relative;line-height:1.25}
+.note ul{margin-top:14px}
+.note li::before{content:"";position:absolute;left:4px;top:13px;width:21px;height:21px;border:3px solid #042f2b;border-radius:4px;background:#fff}
+
+/* who sees what: two halves of one label */
+.privacy{padding:0;display:grid}
+.sees,.never{padding:clamp(56px,7vw,100px) clamp(18px,4.5vw,64px)}
+.sees{background:#ffe14d;color:#1c0750}
+.half{max-width:540px}
+.privacy h2{font-size:clamp(36px,9.4vw,58px)}
+.privacy ul{margin-top:26px}
+.privacy li{font-size:clamp(20px,2vw,25px);font-weight:700;font-stretch:90%;line-height:1.2;padding:15px 0;border-top:4px solid currentColor}
+.promise{padding-block:44px}
+.promise p{font-size:clamp(18px,1.7vw,21px);line-height:1.45;font-weight:600;text-wrap:pretty}
+
+/* the labels */
+.gift{padding-bottom:clamp(44px,6vw,80px)}
+.shelf{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x proximity;padding:44px max(clamp(18px,4.5vw,64px),calc((100vw - 1240px)/2 + 64px)) 26px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+.shelf li{flex:none;width:min(66vw,270px);scroll-snap-align:center}
+.shelf .label{aspect-ratio:352/436}
+
+/* proof */
+.proof .duo{margin-top:36px;align-items:start}
+.tablebox{border:4px solid #2a0c33;border-radius:10px;box-shadow:6px 6px 0 #2a0c33;padding:18px 16px 16px;margin-right:6px}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;font-size:16px;font-weight:600;line-height:1.35;padding-bottom:14px}
+th,td{padding:12px 0 12px 8px;text-align:right;line-height:1.15;vertical-align:bottom}
+tr>:first-child{text-align:left;padding-left:0}
+thead th{font-size:14px;font-weight:650;width:23%}
+tbody th{font-weight:650;font-size:16px}
+tbody tr{border-top:3px solid #2a0c33}
+tbody td{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.us{background:#ffe14d;box-shadow:-16px 0 #ffe14d,16px 0 #ffe14d}
+.small{font-size:15px;margin-top:14px;text-wrap:pretty}
+tr.us+tr{border:0}
+.plainly{display:grid;gap:22px}
+.plainly p{font-size:18px;line-height:1.45;text-wrap:pretty}
+.plainly p>b:first-child{display:block;font-size:22px;font-weight:780;font-stretch:88%;margin-bottom:3px}
+
+.pilot .strike{background-color:#ffc400;color:#3c0410;border-color:#3c0410;background-image:none}
+.pilot h2{color:#fff}
+footer{background:#3c0410;color:#fff;padding:26px clamp(18px,4.5vw,64px) 34px;font-size:15px}
+footer p{max-width:60em;text-wrap:pretty}
+.pilot :focus-visible,.night :focus-visible,.never :focus-visible{outline-color:#fff}
+
+@media(max-width:899px){.x{display:none!important}}
+@media(max-width:899px) and (max-height:700px){h1{font-size:44px}.words p{font-size:17px;margin-top:10px}.words .acts{margin-top:14px}}
+@media(min-width:900px){
+  .hero{grid-template-columns:1fr 1.1fr;padding-top:0}
+  h1{font-size:clamp(68px,7.2vw,112px)}
+  .words p{font-size:22px}
+  .wall{height:100%;min-height:620px}
+  .duo{grid-template-columns:1fr 1fr}
+  .privacy{grid-template-columns:1fr 1fr}
+  .sees .half{margin-left:auto}
+  .three{grid-template-columns:repeat(3,1fr);gap:40px}
+  .try .duo{grid-template-rows:1fr auto auto 1fr;row-gap:28px}
+  .try .say{grid-row:2}.try .play{grid-column:2;grid-row:1/5}.try .slip{grid-row:3;max-width:480px}
+  .three .label{height:300px}
+  .path{grid-template-columns:repeat(5,1fr);gap:28px;max-width:none;margin-top:56px}
+  .path::before{left:8px;right:10%;top:10px;bottom:auto;width:auto;height:14px}
+  .path li{padding:58px 0 0}
+  .path li:last-child::before{width:50px;height:42px;border-radius:40% 60% 60% 40%/50%;top:-5px}
+  .path p{font-size:17px}
+  .tablebox{padding:24px 26px 20px}.us{box-shadow:-26px 0 #ffe14d,26px 0 #ffe14d}
+  .gift .lead{max-width:44em}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

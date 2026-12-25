@@ -19,6 +19,10 @@ Design
     session relabels topics with a seeded permutation so that no particular
     topic pair is systematically compared more often than others.
 
+    Food (veg / non-veg) is not ranked. It goes with religion and caste, so it counts through a
+    student's firm limit and otherwise only at the lowest weight (design §13.3); ``all_tiers`` adds
+    it back. That also keeps the design at eight topics and six screens.
+
 Scoring
     Best-minus-worst *counts* are the textbook score, but with an unbalanced
     design they are not even order-consistent for a noiseless respondent (a
@@ -65,7 +69,7 @@ Block = tuple[int, ...]
 Design = tuple[Block, ...]
 Choice = tuple[int, int]            # (best, worst) item indices
 
-N_ITEMS = 8
+N_ITEMS = 8                         # the topics ranked: the first eight of ``trach.model.TOPICS``
 BLOCK_SIZE = 4
 N_SCREENS = 6
 TIER_QUOTA = (2, 3)                 # top-tier size (incl. firm topics), then mid-tier size
@@ -327,4 +331,11 @@ def tiers(order: np.ndarray, firm: np.ndarray, quota: tuple[int, int] = TIER_QUO
     for p, t in enumerate(free):
         w[t] = 4 if p < k4 else (2 if p < k4 + quota[1] else 1)
     return w
+
+
+def all_tiers(order: np.ndarray, firm: np.ndarray, quota: tuple[int, int] = TIER_QUOTA) -> np.ndarray:
+    """``tiers`` for the ranked topics, then x4 or x1 for the unranked rest. ``order`` covers the
+    ranked topics and ``firm`` every topic."""
+    m = len(order)
+    return np.r_[tiers(order, firm[:m], quota), np.where(firm[m:], 4, 1)].astype(np.int8)
 

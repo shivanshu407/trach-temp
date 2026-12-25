@@ -5,7 +5,7 @@ model (all probabilities per answered item):
 
   * ``idealise``  q - report disruptive behaviour one level lower (intensity topics)
   * ``error``       - a random +/-1 slip on any level answer (behaviour, tolerance
-                      handles that are actually moved, flexibility, sociability)
+                      handles that are actually moved, flexibility)
   * ``not_sure``    - answer "Not sure"
   * ``bws_scale``   - Gumbel scale of the MaxDiff logit (0 = noiseless)
   * latent importance per topic = log2(true weight tier) + N(0, ``importance_jitter``)
@@ -135,12 +135,6 @@ class SimulatedRespondent:
                 break
         return "keep"
 
-    def _sociability(self, item: Item):
-        return self._slip(int(self.truth.sociability[self.row]), 0, 4)
-
-    def _conflict_style(self, item: Item):
-        return NOT_SURE if self._not_sure() else int(self.truth.conflict_style[self.row])
-
     def _interests(self, item: Item):
         m = int(self.truth.interests[self.row])
         return tuple(k for i, k in enumerate(INTERESTS) if m >> i & 1)
@@ -168,4 +162,4 @@ def oracle_tiers(truth: Cohort, row: int, utility: np.ndarray,
     the quota rule over the latent importances. Separates BWS measurement error from the
     gap between the quota rule and the synthetic truth's tier distribution."""
     firm = firm_mask(truth.behaviour[row], truth.acc[row])
-    return bws.tiers(np.argsort(-utility, kind="stable"), firm, quota)
+    return bws.all_tiers(np.argsort(-utility[:bws.N_ITEMS], kind="stable"), firm, quota)

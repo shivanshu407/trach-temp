@@ -125,8 +125,7 @@ def test_roomverse_session_shows_the_same_screens_as_the_python_session():
         assert list(r.flags) == js["flags"]
         assert summary_text(s) == case["summary"]
         assert case["replay_ok"], "the JS session log must replay to the same answers"
-    assert {"behaviour", "tolerance", "flex", "bws", "confirm", "sociability", "conflict_style",
-            "interests"} <= kinds
+    assert {"behaviour", "tolerance", "flex", "bws", "confirm", "interests"} <= kinds
 
 
 @needs_node

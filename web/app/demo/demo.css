@@ -1,0 +1,13 @@
+/* Only for the browser demo: the strip on top of each page,  */
+body{--above:48px}
+.demo-strip{position:relative;z-index:5;display:flex;align-items:center;gap:6px 14px;min-height:48px;padding:2px 16px;background:#1b1035;color:#fff;font-size:15px;line-height:1.25}
+.demo-strip a{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:3px}
+.demo-strip span{opacity:.85}
+.demo-strip button{margin-left:auto;flex:none;min-height:40px;padding:4px 14px;border:0;border-radius:20px;background:#ffb526;color:#2a1a00;font-weight:650;cursor:pointer}
+.demo-note{display:flex;gap:12px;align-items:flex-start;padding:10px 16px;background:#fff3d6;color:#10292d;font-size:16px;line-height:1.35}
+.demo-note p{margin:0;flex:1;max-width:70ch}
+.demo-note button{flex:none;min-width:44px;min-height:44px;margin:-6px -8px -6px 0;border:0;background:none;color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:560px){.demo-strip span{display:none}}
+/* The demo page can't save files, so the picture is shared by pressing on it. */
+a[download^="my-room"]{display:none!important}
+.demo-file pre{margin:12px 0 0;padding:12px;max-height:45vh;overflow:auto;background:#f2f7f6;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre}

@@ -1,0 +1,75 @@
+{
+  "n": 1000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "arms": [
+    {
+      "arm": "random pairs",
+      "placed": 1000.0,
+      "seconds": 0.002496848333369902,
+      "rooms_past_reported_firm_limit": 0.3426666666666667,
+      "mean_burden": 5.638474623362224,
+      "p90_burden": 10.833333333333334,
+      "chemistry_units": 0.7255576563839754,
+      "both_strong_leaders": 0.02666666666666666,
+      "opposite_closeness": 0.128,
+      "share_an_interest": 0.5146666666666667,
+      "disruption_in_feasible_rooms": 0.23931983155467465
+    },
+    {
+      "arm": "house rules only",
+      "placed": 1000.0,
+      "seconds": 16.386923236333434,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.3261666695276897,
+      "p90_burden": 3.0,
+      "chemistry_units": 0.735113452952232,
+      "both_strong_leaders": 0.03266666666666667,
+      "opposite_closeness": 0.10999999999999999,
+      "share_an_interest": 0.48733333333333334,
+      "disruption_in_feasible_rooms": 0.11490001560830504
+    },
+    {
+      "arm": "+ chemistry x1",
+      "placed": 1000.0,
+      "seconds": 15.870461675665865,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.3315000136693318,
+      "p90_burden": 3.0,
+      "chemistry_units": 0.6749028867645054,
+      "both_strong_leaders": 0.029333333333333333,
+      "opposite_closeness": 0.09600000000000002,
+      "share_an_interest": 0.564,
+      "disruption_in_feasible_rooms": 0.1127984781457626
+    },
+    {
+      "arm": "+ chemistry x3",
+      "placed": 1000.0,
+      "seconds": 28.17316378799963,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.3774999777475994,
+      "p90_burden": 3.0,
+      "chemistry_units": 0.5769788580942121,
+      "both_strong_leaders": 0.023333333333333334,
+      "opposite_closeness": 0.06066666666666667,
+      "share_an_interest": 0.6613333333333333,
+      "disruption_in_feasible_rooms": 0.11465931425462576
+    },
+    {
+      "arm": "+ chemistry x6",
+      "placed": 1000.0,
+      "seconds": 17.6188302716655,
+      "rooms_past_reported_firm_limit": 0.0,
+      "mean_burden": 1.4945000410079956,
+      "p90_burden": 3.0,
+      "chemistry_units": 0.47219119443548935,
+      "both_strong_leaders": 0.013999999999999999,
+      "opposite_closeness": 0.035333333333333335,
+      "share_an_interest": 0.7626666666666667,
+      "disruption_in_feasible_rooms": 0.11687943266382293
+    }
+  ]
+}

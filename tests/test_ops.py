@@ -20,7 +20,7 @@ def test_edit_validation_blocks_firm_limit_and_names_the_topic():
     sc = Scorer(c)
     chk = validate_edit(sc, [(0, 1), (2, 3)], ("swap", 1, 3))   # puts owl with A
     assert not chk.allowed
-    assert any("Lights and activity late at night" in r for r in chk.reasons)
+    assert any("Light or laptop on late at night" in r for r in chk.reasons)
     ok = validate_edit(sc, [(0, 1), (2, 3)], ("swap", 1, 2))   # A with an early sleeper
     assert ok.allowed and ok.new_groups
 
