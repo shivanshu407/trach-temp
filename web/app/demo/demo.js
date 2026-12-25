@@ -12,10 +12,14 @@
   /** One line about what is real and what is not. Replaces the last one; '' removes it. */
   function tell(text) {
     if (note) { note.remove(); note = null; }
-    if (!text) return;
+    if (!text) return fit();
     note = h('div', { class: 'demo-note', role: 'status' }, h('p', {}, text), h('button', { type: 'button', onclick: function () { tell(''); } }, 'OK'));
     strip.insertAdjacentElement('afterend', note);
+    fit();
   }
+  /** Screens that fill the phone leave room for the strip and the line, so their button stays in view. */
+  function fit() { document.body.style.setProperty('--above', strip.offsetHeight + (note ? note.offsetHeight : 0) + 'px'); }
+  addEventListener('resize', fit);
   var KEY = 'trach-demo-student';
   TR.demo = {
     bar: bar, tell: tell,
