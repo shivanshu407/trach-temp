@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from trach.api import ApiError
+from trach.persona.content import CARDS
 from trach.product import demo
 from trach.product.service import Service
 from trach.product.store import Store
@@ -32,7 +33,7 @@ def fill(svc, hid, answered, seed=3):
         for row, st in enumerate(rows[:answered]):
             log, rec = demo.answer_survey(truth, row, 1000 + row, rng)
             svc.s.run("UPDATE students SET seed = ?, stage = 'submitted', consent = '{}', progress = ?, record = ? WHERE id = ?",
-                      1000 + row, json.dumps({"answers": log, **rec["deck"]}), json.dumps(rec), st["id"])
+                      1000 + row, json.dumps({"answers": log, **rec["deck"], "versions": rec["versions"]}), json.dumps(rec), st["id"])
 
 
 def record(svc, sid, **responses):
@@ -428,6 +429,30 @@ def test_a_failed_commit_does_not_jam_the_database():
     with s.tx():
         s.put("b", 2)
     assert s.get("a") is None and s.get("b") == 2
+
+
+def test_changed_questions_never_lock_a_student_out_or_change_their_report():
+    svc = college(4)
+    svc.match("w", 1); svc.approve("w", 1); svc.publish("w", 1)
+    t = token(svc, 1)
+    rec = json.loads(svc._student(1)["record"])
+    old = rec | {"versions": ["1.2.0", "1.1.0"], "deck": rec["deck"] | {"cards": {"curio1": 2}}}
+    given = svc.student_state(t)["report"]
+    for kept, expected in ((old | {"report": given}, given), (old, None)):
+        svc.s.run("UPDATE students SET record = ? WHERE id = 1", json.dumps(kept))
+        state = svc.student_state(t)
+        assert state.get("report") == expected and state["room"]
+
+
+def test_answers_to_older_questions_are_not_carried_on():
+    svc = college(2, answered=0)
+    t = token(svc, 1)
+    svc.consent(t, True, True)
+    svc.save_progress(t, {"answers": [], "cards": {CARDS[0].id: 1}})
+    p = json.loads(svc._student(1)["progress"])
+    assert svc.student_state(t)["progress"]["cards"] == {CARDS[0].id: 1}
+    svc.s.run("UPDATE students SET progress = ? WHERE id = 1", json.dumps(p | {"versions": ["1.2.0", "1.1.0"]}))
+    assert svc.student_state(t)["progress"] is None
 
 
 def test_older_databases_gain_the_new_columns(tmp_path):

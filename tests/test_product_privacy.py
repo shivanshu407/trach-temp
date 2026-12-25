@@ -269,7 +269,8 @@ def test_submitted_answers_are_replayed_and_give_the_same_record():
     svc.student_action("w", 1, "reopen")
     p = json.loads(svc._student(1)["progress"])
     out = svc.submit(token(svc, 1), p | {"record": {"traits": [9, 9, 9]}, "stage": "x"})
-    assert out["report"] and json.loads(svc._student(1)["record"]) == before
+    after = json.loads(svc._student(1)["record"])
+    assert out["report"] == after.pop("report") and after == before
 
 
 def test_tampered_logs_are_refused():

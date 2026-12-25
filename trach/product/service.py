@@ -41,6 +41,7 @@ STAGES = ("setup", "open", "closed")
 FEELING = ("great", "fine", "bumpy", "bad")
 WANTS = ("nothing", "rules", "talk", "move")
 CONSENT_VERSION = "1"
+VERSIONS = [INSTRUMENT_VERSION, DECK_VERSION]          # kept with every answer, because questions change
 PIN_TRIES, PIN_WAIT, PIN_WAIT_MAX = 5, 900, 86400      # free tries, then a wait that doubles up to a day
 ALIAS = {"roll": ("roll", "roll no", "roll number", "roll_no", "rollno", "id", "student id", "registration number", "reg no"),
          "name": ("name", "student name", "full name", "student"),
@@ -440,16 +441,24 @@ class Service:
                "consent": bool(st["consent"]), "dates": {k: cfg[k] for k in ("closes", "rooms_out", "move_in")},
                "instrument": INSTRUMENT_VERSION, "deck": DECK_VERSION}
         if st["stage"] == "started":
-            out["progress"] = json.loads(st["progress"]) if st["progress"] else None
+            p = json.loads(st["progress"]) if st["progress"] else {}
+            # Answers to an older set of questions can't be carried on: the survey starts again.
+            out["progress"] = p if p.pop("versions", None) == VERSIONS else None
         out["sealed"] = bool(st["sealed"])
         if st["stage"] == "submitted" and not st["sealed"]:
-            out["report"] = self._report(json.loads(st["record"]))
+            report = self._report(json.loads(st["record"]))
+            if report:
+                out["report"] = report
         room = self._room_of(st)
         if room:
             out["room"] = room
         return out
 
-    def _report(self, record: dict) -> dict:
+    @staticmethod
+    def _report(record: dict) -> dict | None:
+        """The report as it was made on submitting, so an upgrade never changes it or loses it."""
+        if "report" in record or record.get("versions") != VERSIONS:
+            return record.get("report")
         d = record["deck"]
         return build_report(score_deck(d["cards"], d["quests"], d["ms"]), record["responses"]["behaviour"])
 
@@ -491,7 +500,7 @@ class Service:
             answers = body.get("answers", [])
             replay(st["seed"], answers)
             self.s.run("UPDATE students SET progress = ? WHERE id = ?",
-                       json.dumps({"answers": answers, **self._deck(body)}), st["id"])
+                       json.dumps({"answers": answers, **self._deck(body), "versions": VERSIONS}), st["id"])
         return {"saved": True}
 
     def submit(self, token: str, body: dict) -> dict:
@@ -506,9 +515,10 @@ class Service:
             scored = score_deck(**deck)
             record = {"responses": responses_dict(s.responses(), scored), "deck": deck,
                       "traits": scored.match_row().round(4).tolist(),
-                      "versions": [INSTRUMENT_VERSION, DECK_VERSION]}
+                      "versions": VERSIONS}
+            record["report"] = self._report(record)
             self.s.run("UPDATE students SET stage = 'submitted', record = ?, progress = ?, submitted_at = ? WHERE id = ?",
-                       json.dumps(record), json.dumps({"answers": body["answers"], **deck}), now(), st["id"])
+                       json.dumps(record), json.dumps({"answers": body["answers"], **deck, "versions": VERSIONS}), now(), st["id"])
             return self.student_state(token)
 
     # ------------------------------------------------------------ matching

@@ -14,7 +14,7 @@
   function load() {
     return API.state().then(route, function (e) {
       if (e.status === 401 && e.data.pin) return pinScreen(e.data.name);
-      cover('kesar', 'Your hostel room', e.status === 404 ? 'This link doesn’t work.' : 'Can’t open your room.', [h('p', { class: 'under' }, e.message)],
+      cover('kesar', 'Your hostel room', e.status === 404 ? 'This link doesn’t work.' : 'Can’t open your room.', [h('p', { class: 'under' }, e instanceof Error ? 'Something went wrong on this page.' : e.message)],
         e.status === 404 ? null : S.strike('Try again', load));
     });
   }

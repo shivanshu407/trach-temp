@@ -22,7 +22,7 @@
   function report(fresh) {
     var r = state.report;
     if (!r) return show([band('kesar', null, [h('h1', { class: 'big' }, 'No report here.'), h('p', { class: 'under' },
-      state.sealed ? 'The office replaced your link, so your earlier report stays closed. Your answers still count for your room.' : 'You skipped the survey, so there’s nothing to report. Your room is still here.')])], 'kesar', 'report', 'report');
+      state.sealed ? 'The office replaced your link, so your earlier report stays closed. Your answers still count for your room.' : state.stage === 'submitted' ? 'The questions have changed since your report was made. Your room is still here.' : 'You skipped the survey, so there’s nothing to report. Your room is still here.')])], 'kesar', 'report', 'report');
     var p = r.persona, ink = TR.faceInk[p.id].replace('ink-', '');
     var first = h('section', { class: 'traits', id: 'read' });
     show([h('section', { class: 'hero' + (fresh === true && !TR.still() ? ' fresh' : '') }, h('p', { class: 'q' }, state.name + ', in a room you’re'), h('h1', { class: 'sr' }, p.name), TR.art(TR.label(TR.face(p.id, {}), 'card'), 'facebox'),

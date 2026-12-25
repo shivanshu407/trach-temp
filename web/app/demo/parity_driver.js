@@ -3,7 +3,8 @@
      {"decks": [{cards, quests, ms, behaviour}]}            -> [{score, report}]
      {"college": <college.json>, "calls": [[method, path, args]]} -> [answer | {"!": status, message, data}]
        args may hold {"$": [call number, key, ...]}, filled in from an earlier answer.
-     {"friends": <friends.json>, "surveys": [{answers, cards, quests, ms}]} -> [state] */
+     {"friends": <friends.json>, "surveys": [{answers, cards, quests, ms}]} -> [state]
+       with "saved": <what a browser kept from an earlier visit>, the state it opens on comes first. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const APP = path.join(__dirname, '..'), job = JSON.parse(fs.readFileSync(0, 'utf8'));
@@ -16,7 +17,7 @@ load(path.join(APP, '..', 'roomverse', 'js', 'game.js'));
 load(path.join(__dirname, 'persona-data.js'));
 load(path.join(__dirname, 'persona.js'));
 const TR = ctx.TR;
-TR.demo = { bar() {}, tell() {}, read: () => null, write() {}, json: () => Promise.resolve(JSON.parse(JSON.stringify(job.college || job.friends))),
+TR.demo = { bar() {}, tell() {}, read: () => job.saved || null, write() {}, json: () => Promise.resolve(JSON.parse(JSON.stringify(job.college || job.friends))),
   fail: (status, message, extra) => Promise.reject({ status, message, data: extra || {} }) };
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
 
@@ -33,6 +34,7 @@ const pause = ms => new Promise(ok => setTimeout(ok, ms));
     }
   } else {
     load(path.join(__dirname, 'student-api.js'));
+    if (job.saved) out.push(await TR.API.state());
     for (const s of job.surveys) {
       await TR.API.consent(false); await TR.API.consent(true, true, '1234');
       out.push(await TR.API.submit(s));

@@ -8,10 +8,29 @@
   var FEELING = ['great', 'fine', 'bumpy', 'bad'], WANTS = ['nothing', 'rules', 'talk', 'move'];
   var file = demo.json('friends.json');
   file.catch(function () { /* said again when it is needed */ });
-  var mine = demo.read() || fresh(), shown = {}, finished = { stage: 'submitted' };
+  var shown = {}, finished = { stage: 'submitted' }, NOW = G.INSTRUMENT_VERSION + '/' + TR.DECK.version;
+  var mine = kept(demo.read()) || fresh();
 
   function fresh() { return { stage: 'invited', guardian: 'not_needed', consent: false }; }
-  function keep() { demo.write(mine); }
+  function keep() { mine.v = NOW; demo.write(mine); }
+  /** What this browser saved earlier, or null when it answers an older set of questions: the demo changes
+      at the same address, so a returning visitor may bring those. They start again and are told why. */
+  function kept(o) {
+    if (!o || (o.stage !== 'started' && o.stage !== 'submitted')) return o;
+    if (o.v === NOW) return o;
+    try { if (!o.v && fitsNow(o)) return o; } catch (e) { /* not something this demo wrote */ }
+    shown.old = true;
+    return null;
+  }
+  /** Saved before versions were noted down. */
+  function fitsNow(o) {
+    var d = o.stage === 'submitted' ? o.record.deck : o.progress;
+    if (!d) return true;
+    try { if (JSON.parse(localStorage.getItem('trach:demo')).v !== NOW) return false; } catch (e) { /* the survey left no note of its own */ }
+    TR.persona.scoreDeck(d.cards, d.quests, d.ms);
+    if (o.stage === 'submitted') return o.record.responses.behaviour.length === G.KEYS.length;
+    return !new G.Session({ seed: SEED, answers: d.answers }).replayError;
+  }
   function visiting() { return location.hash === '#room'; }          // the ready-made room, not the visitor's own
   function wait(v, ms) { return new Promise(function (ok) { setTimeout(function () { ok(v); }, ms || 60); }); }
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
@@ -72,7 +91,7 @@
       }
       strip(out, f);
       return copy(out);
-    });
+    }).catch(function (e) { demo.bar(['Start over', startOver]); throw e; });
   }
 
   // ------------------------------------------------------------------ the strip: what a visitor can do next
@@ -88,6 +107,10 @@
     if (visiting()) {
       demo.bar(['Take the survey', function () { location.hash = ''; }]);
       return say('ready', s.name + ' is a fictional student, three weeks into the semester. Their room came from a real run of the matching.');
+    }
+    if (shown.old && s.stage === 'invited') {
+      demo.bar(['See a finished room', function () { location.hash = '#room'; }]);
+      return say('old', 'The questions have changed since you were last here, so your earlier answers no longer fit. Take the new survey, or see a finished room first.');
     }
     if (s.stage === 'submitted' && s.guardian === 'pending') {
       demo.bar(['Say guardian agreed', function () { mine.guardian = 'confirmed'; keep(); again(); }]);
@@ -120,6 +143,7 @@
       if (agree === false) { mine = fresh(); mine.stage = 'opted_out'; keep(); return state(); }
       if (agree !== true || typeof adult !== 'boolean') return fail(400, 'Please tick the box and say whether you’re 18 or older.');
       if (!/^[0-9]{4}$/.test(pin || '')) return fail(400, 'Choose a PIN of 4 digits');
+      if (shown.old) { shown.old = false; demo.tell(''); }
       mine.stage = 'started'; mine.consent = true; mine.guardian = adult ? 'not_needed' : 'pending'; keep();
       return state();
     },

@@ -84,7 +84,7 @@ def fill(svc: Service, scale: float = 1.0, seed: int = 11, after: bool = True) -
                 st.run("UPDATE students SET stage = 'submitted', guardian = ?, consent = ?, progress = ?, record = ?, "
                        "submitted_at = ? WHERE id = ?", ("pending" if rng.random() < .1 else "confirmed") if minor else "not_needed",
                        json.dumps({"at": now(), "version": "1", "adult": not minor}),
-                       json.dumps({"answers": log, **rec["deck"]}), json.dumps(rec), now(), s["id"])
+                       json.dumps({"answers": log, **rec["deck"], "versions": rec["versions"]}), json.dumps(rec), now(), s["id"])
         links[hostel] = hid
         if h == 1 and after:
             svc.match("demo", hid)

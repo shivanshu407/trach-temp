@@ -246,6 +246,26 @@ def test_demo_visitor_gets_the_best_fictional_roommate_the_engine_finds():
     assert placed >= 8 and len(MATCH_TRAITS) == 3
 
 
+@needs_node
+def test_a_visitor_with_answers_to_older_questions_starts_again_instead_of_getting_stuck():
+    from trach.product.service import replay, responses_dict
+    friends = json.loads((DEMO / "friends.json").read_text(encoding="utf-8"))
+    sv = _survey(np.random.default_rng(5), 1)
+    now = responses_dict(replay(20270715, sv["answers"]).responses(), score_deck(sv["cards"], sv["quests"], sv["ms"]))
+    deck = {k: sv[k] for k in ("cards", "quests", "ms")}
+    begun = {"consent": True, "guardian": "not_needed"}
+    sent = lambda deck, r=now, **k: {**begun, "stage": "submitted", "record": {"responses": r, "deck": deck}, **k}  # noqa: E731
+    older = [sent({**deck, "cards": {"curio1": 2}}), sent(deck, {**now, "behaviour": now["behaviour"][:-1]}), sent(deck, v="1.2.0/1.1.0"),
+             {**begun, "stage": "started", "progress": {"answers": [], **deck, "cards": {"curio1": 2}}},
+             {**begun, "stage": "started", "progress": {"answers": [["no_such_question", 1]], **deck}}, {"stage": "submitted"}]
+    for saved in older:
+        first, after = _node({"friends": friends, "saved": saved, "surveys": [sv]})
+        assert first["stage"] == "invited" and "report" not in first and not first["consent"], saved
+        assert after["stage"] == "submitted" and after["report"]
+    for saved in (sent(deck), {**begun, "stage": "started", "progress": {"answers": sv["answers"], **deck}}):
+        assert _node({"friends": friends, "saved": saved, "surveys": []})[0]["stage"] == saved["stage"]
+
+
 def test_recorded_demo_files_fit_the_current_survey_and_engine():
     """Stale recordings would show old rooms: re-run web/app/demo/record.py."""
     college = json.loads((DEMO / "college.json").read_text(encoding="utf-8"))

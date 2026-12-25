@@ -248,5 +248,7 @@ or a backup, can read the answers.** The PIN doesn't change that. So:
 ## 10. Upgrades
 
 Back up, stop, replace the code (or build a new image), start, then check `/healthz` and one room.
-Don't upgrade while a survey is open if the question or deck version changed: students
-part-way through may lose progress. To go back, restore both the old code and the backup.
+If the question or deck version changed, don't upgrade between opening a survey and publishing
+its rooms: students part-way through start the questions again, and answers to the old questions
+can't be matched with answers to the new ones. After rooms are out it is safe: every student keeps
+the report they were given. To go back, restore both the old code and the backup.
